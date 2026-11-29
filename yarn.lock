@@ -4963,10 +4963,15 @@ make-dir@^4.0.0:
   dependencies:
     semver "^7.5.3"
 
-mapbox-gl@*, mapbox-gl@~3.33.0:
+mapbox-gl@*:
   version "3.33.0"
   resolved "https://registry.yarnpkg.com/mapbox-gl/-/mapbox-gl-3.33.0.tgz#1b38dd38b6d371d037469598e3089a27e61b88bd"
   integrity sha512-2HpIrVedccHedolZyMVG/7FXdpgmsLTENgEDsX71x3/gKDGfYMf1FCRY0prntknkn/JXcraUKXlBTv7vkr0EXg==
+
+mapbox-gl@~3.36.0:
+  version "3.36.0"
+  resolved "https://registry.yarnpkg.com/mapbox-gl/-/mapbox-gl-3.36.0.tgz#46dd6852d05fe2fa66ef81ff2622f9cc87f0bf8b"
+  integrity sha512-hW22K2W+rMsxf2Xbs0RjgpDSC5mmQ2QRQGOVIsEff37wL9g7W0X3aIIPeVAWV/QEbOm/haxTv0mJW+SMDMa+Pw==
 
 marked@^18.2.1:
   version "18.2.1"
