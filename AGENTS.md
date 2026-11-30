@@ -61,7 +61,7 @@ squash, or otherwise rewrite its existing commits. Add new commits on top instea
 changed in response to their comments.
 
 Write each PR's first commit message so it can be used unchanged as the squash-merge message: an imperative title, then
-a body that says why the change is needed, wrapped at 79 columns. Later commits that address review comments can
+a body that says why the change is needed, wrapped at 72 columns. Later commits that address review comments can
 describe just their own change. Keep any `Co-authored-by:` trailer on its own unwrapped line at the end. When a human
 asks you to squash a PR, squash it to a single commit whose message describes the PR's final diff, not the first draft
 or the review history.
