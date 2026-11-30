@@ -94,6 +94,38 @@ const createRows = (rowCount: number): RowData[] =>
     }
   });
 
+const rowStateColumns: EditableTableColumnV2<RowData>[] = [
+  { id: 'name', header: 'Name', accessorKey: 'name' },
+  { id: 'occupation', header: 'Occupation', accessorKey: 'occupation' },
+];
+
+export const LoadingAndEmpty = () => (
+  <Box sx={{ display: 'grid', gap: 3 }}>
+    <Box
+      sx={{
+        '& .MuiLinearProgress-bar1Indeterminate': { animation: 'none', left: '20%', right: '45%' },
+        '& .MuiLinearProgress-bar2Indeterminate': { display: 'none' },
+      }}
+    >
+      <EditableTableV2
+        clearAllFiltersLabel='Clear'
+        columns={rowStateColumns}
+        data={createRows(3)}
+        enablePagination={false}
+        isLoading
+        showLoadingProgress
+      />
+    </Box>
+    <EditableTableV2
+      clearAllFiltersLabel='Clear'
+      columns={rowStateColumns}
+      data={[]}
+      enablePagination={false}
+      renderEmptyRowsFallback={() => 'No matching people found.'}
+    />
+  </Box>
+);
+
 const EditableTableWithStateV2 = ({
   rowCount = 50,
   scenario = 'default',
