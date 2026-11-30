@@ -339,6 +339,42 @@ export const WithClearAllFilters = () => <EditableTableWithStateV2 scenario='cle
 
 export const WithOccupationFilter = () => <EditableTableWithStateV2 scenario='occupationFilter' />;
 
+export const WithSavedFilters = () => (
+  <EditableTableV2
+    clearAllFiltersLabel='Clear filters'
+    columns={[
+      { id: 'name', header: 'Project', accessorKey: 'name' },
+      {
+        id: 'status',
+        header: 'Status',
+        accessorKey: 'status',
+        filterVariant: 'select',
+        filterSelectOptions: [
+          { value: 'active', label: 'In progress' },
+          { value: 'closed', label: 'Completed' },
+        ],
+      },
+      { id: 'date', header: 'Start date', accessorKey: 'date', filterVariant: 'date-range' },
+    ]}
+    data={[
+      { name: 'Riverside', status: 'active', date: '2025-01-10' },
+      { name: 'Hillside', status: 'closed', date: '2025-01-20' },
+      { name: 'Lakeside', status: 'active', date: '2025-02-01' },
+    ]}
+    enableColumnFilters
+    enablePagination={false}
+    showColumnFilters
+    tableOptions={{
+      initialState: {
+        columnFilters: [
+          { id: 'status', value: 'active' },
+          { id: 'date', value: ['2025-01-01T00:00:00Z', '2025-01-31T23:59:59Z'] },
+        ],
+      },
+    }}
+  />
+);
+
 export const WithoutPagination = () => <EditableTableWithStateV2 scenario='withoutPagination' rowCount={20} />;
 
 type Item = { id: string; name: string; status: string; target: number };
