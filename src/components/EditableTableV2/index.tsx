@@ -787,7 +787,8 @@ const EditableTableV2 = <TData extends object>({
   }
   const controlsEnabled = enableHiding || enableColumnOrdering || enableColumnPinning;
   const columnManagerReachable = columnsButtonCount > 0;
-  const hideableColumns = managerColumns.filter((column) => column.getCanHide());
+  const hideableColumns = allColumns.filter((column) => column.getCanHide());
+  const hideableManagerColumns = managerColumns.filter((column) => column.getCanHide());
   const filtersVisible = enableColumnFilters && columnFiltersVisible;
 
   useEffect(() => {
@@ -1067,12 +1068,9 @@ const EditableTableV2 = <TData extends object>({
           {menuColumnId && enableHiding && enableShowAllColumnsMenuItem && (
             <ColumnActionMenuItemV2
               icon={<ViewColumn />}
-              disabled={table.getAllLeafColumns().every((column) => column.getIsVisible() || !column.getCanHide())}
+              disabled={hideableColumns.every((column) => column.getIsVisible())}
               onClick={() => {
-                table
-                  .getAllLeafColumns()
-                  .filter((column) => column.getCanHide())
-                  .forEach((column) => column.toggleVisibility(true));
+                hideableColumns.forEach((column) => column.toggleVisibility(true));
                 setMenuAnchor(null);
               }}
             >
@@ -1084,10 +1082,11 @@ const EditableTableV2 = <TData extends object>({
               {enableHiding && (
                 <MuiButton
                   disabled={
-                    !hideableColumns.some((column) => column.getIsVisible()) ||
-                    (!columnManagerReachable && orderedColumns.every((column) => hideableColumns.includes(column)))
+                    !hideableManagerColumns.some((column) => column.getIsVisible()) ||
+                    (!columnManagerReachable &&
+                      orderedColumns.every((column) => hideableManagerColumns.includes(column)))
                   }
-                  onClick={() => hideableColumns.forEach((column) => column.toggleVisibility(false))}
+                  onClick={() => hideableManagerColumns.forEach((column) => column.toggleVisibility(false))}
                 >
                   {strings.TABLE_HIDE_ALL}
                 </MuiButton>

@@ -282,6 +282,7 @@ test('uses switches and bulk visibility controls while respecting non-hideable c
       columns={[{ ...columns[0], enableHiding: false }, columns[1], { id: 'id', header: '', accessorKey: 'id' }]}
       data={data}
       clearAllFiltersLabel='Clear'
+      enableColumnActions
       showColumnsButton
     />
   );
@@ -297,6 +298,13 @@ test('uses switches and bulk visibility controls while respecting non-hideable c
   expect(screen.getByRole('button', { name: 'Hide all' })).toBeDisabled();
   fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
   expect(screen.getByRole('switch', { name: 'Count' })).toBeChecked();
+  fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+  fireEvent.click(screen.getByRole('button', { name: 'Column actions:' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: /Hide\s+column/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Columns' }));
+  expect(screen.getByRole('button', { name: 'Show all' })).toBeEnabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+  expect(screen.getAllByRole('columnheader', { hidden: true })).toHaveLength(3);
 });
 
 test('can hide and restore all columns from the toolbar manager', () => {
