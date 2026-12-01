@@ -223,7 +223,8 @@ const EditableTableWithStateV2 = ({
       enableBottomToolbar={!withoutPagination}
       enableGlobalFilter={filtered || showTopToolbar}
       enableColumnDragging={columnDragging}
-      enableColumnOrdering={columnDragging}
+      enableColumnOrdering={showTopToolbar || columnDragging}
+      enableHeaderColumnDragging={columnDragging}
       showColumnsButton={showTopToolbar}
       showGlobalFilterButton={showTopToolbar}
       showColumnFiltersButton={filtered || scenario === 'occupationFilter'}
@@ -255,7 +256,7 @@ const EditableTableWithStateV2 = ({
       }
       enableColumnFilters={filtered || scenario === 'occupationFilter'}
       initialSorting={scenario === 'default' && !pinnedColumns ? [{ id: 'name', desc: false }] : undefined}
-      enableColumnPinning={pinnedColumns}
+      enableColumnPinning={showTopToolbar || pinnedColumns}
       sx={pinnedColumns ? { maxWidth: 900 } : undefined}
       tableOptions={
         pinnedColumns

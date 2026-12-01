@@ -23,7 +23,7 @@ test('keeps persisted left and right pin groups on their physical sides in RTL',
   expect(screen.getByRole('cell', { name: 'D' })).toHaveStyle({ position: 'sticky', insetInlineStart: '0px' });
 });
 
-test('disables the column-manager pin selector when the column cannot pin', () => {
+test('omits the column-manager pin actions when the column cannot pin', () => {
   render(
     <EditableTableV2
       clearAllFiltersLabel='Clear'
@@ -35,8 +35,6 @@ test('disables the column-manager pin selector when the column cannot pin', () =
     />
   );
   fireEvent.click(screen.getByRole('button', { name: 'Columns' }));
-  const selector = screen.getByRole('combobox', { name: 'Pin column' });
-  expect(selector).toHaveAttribute('aria-disabled', 'true');
-  fireEvent.mouseDown(selector);
-  expect(screen.queryByRole('option', { name: 'Pin left' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Pin to (left|right): Name$/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Unpin all' })).toBeDisabled();
 });

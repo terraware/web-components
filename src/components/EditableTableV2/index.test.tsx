@@ -30,9 +30,18 @@ const rowNames = () =>
     .slice(1)
     .map((row) => within(row).getAllByRole('cell')[0].textContent);
 
+const positionManagerRows = () => {
+  within(screen.getByRole('menu'))
+    .getAllByRole('menuitem')
+    .forEach((row, index) => {
+      row.getBoundingClientRect = () => new DOMRect(0, index * 50, 300, 50);
+    });
+};
+
 test.each(['left', 'right'] as const)(
   'moves columns within the %s pin group without crossing its boundaries',
-  (side) => {
+  async (side) => {
+    const user = userEvent.setup();
     render(
       <EditableTableV2
         columns={[...columns, { id: 'id', header: 'ID', accessorKey: 'id' }]}
@@ -50,15 +59,16 @@ test.each(['left', 'right'] as const)(
     };
     expectOrder(['Count', 'Name']);
     fireEvent.click(screen.getByRole('button', { name: 'Columns' }));
-    expect(screen.getByRole('button', { name: 'Move column backward: Count' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move column forward: Name' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move column backward: ID' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move column forward: ID' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Move column forward: Count' }));
+    positionManagerRows();
+    within(screen.getByRole('menu')).getByLabelText('Drag column: Count').focus();
+    await user.keyboard('[Space][ArrowDown][Space]');
     expectOrder(['Name', 'Count']);
-    expect(screen.getByRole('button', { name: 'Move column backward: Name' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move column forward: Count' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Move column backward: Count' }));
+    positionManagerRows();
+    within(screen.getByRole('menu')).getByLabelText('Drag column: ID').focus();
+    await user.keyboard(side === 'left' ? '[Space][ArrowUp][Space]' : '[Space][ArrowDown][Space]');
+    expectOrder(['Name', 'Count']);
+    within(screen.getByRole('menu')).getByLabelText('Drag column: Count').focus();
+    await user.keyboard('[Space][ArrowUp][Space]');
     expectOrder(['Count', 'Name']);
   }
 );
@@ -269,19 +279,21 @@ test.each([
 test('uses switches and bulk visibility controls while respecting non-hideable columns', () => {
   render(
     <EditableTableV2
-      columns={[{ ...columns[0], enableHiding: false }, columns[1]]}
+      columns={[{ ...columns[0], enableHiding: false }, columns[1], { id: 'id', header: '', accessorKey: 'id' }]}
       data={data}
       clearAllFiltersLabel='Clear'
       showColumnsButton
     />
   );
   fireEvent.click(screen.getByRole('button', { name: 'Columns' }));
+  expect(screen.getAllByRole('switch')).toHaveLength(2);
   expect(screen.getByRole('switch', { name: 'Name' })).toBeDisabled();
   expect(screen.getByRole('switch', { name: 'Count' }).closest('.MuiSwitch-root')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Show all' })).toBeDisabled();
   fireEvent.click(screen.getByRole('button', { name: 'Hide all' }));
   expect(screen.getByRole('switch', { name: 'Name' })).toBeChecked();
   expect(screen.getByRole('switch', { name: 'Count' })).not.toBeChecked();
+  expect(screen.getAllByRole('columnheader', { hidden: true })).toHaveLength(2);
   expect(screen.getByRole('button', { name: 'Hide all' })).toBeDisabled();
   fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
   expect(screen.getByRole('switch', { name: 'Count' })).toBeChecked();
@@ -809,7 +821,8 @@ test('persists filters and tolerates corrupt storage', () => {
   expect(localStorage.getItem('table_columnFilters')).toBe('[]');
 });
 
-test('moves and hides columns using the column controls', () => {
+test('resets column order and hides columns using the column manager', async () => {
+  const user = userEvent.setup();
   render(
     <EditableTableV2
       columns={columns}
@@ -820,11 +833,22 @@ test('moves and hides columns using the column controls', () => {
     />
   );
   fireEvent.click(screen.getByLabelText('Columns'));
-  fireEvent.click(screen.getByLabelText('Move column forward: Name'));
+  const reset = screen.getByRole('button', { name: 'Reset order' });
+  expect(reset).toBeDisabled();
+  positionManagerRows();
+  within(screen.getByRole('menu')).getByLabelText('Drag column: Name').focus();
+  await user.keyboard('[Space][ArrowDown][Space]');
   expect(screen.getAllByRole('columnheader', { hidden: true }).map((header) => header.textContent)).toEqual([
     'Count',
     'Name',
   ]);
+  expect(reset).toBeEnabled();
+  fireEvent.click(reset);
+  expect(screen.getAllByRole('columnheader', { hidden: true }).map((header) => header.textContent)).toEqual([
+    'Name',
+    'Count',
+  ]);
+  expect(reset).toBeDisabled();
   fireEvent.click(screen.getByRole('switch', { name: 'Name' }));
   expect(screen.getAllByRole('columnheader', { hidden: true })).toHaveLength(1);
 });
@@ -1173,10 +1197,13 @@ test('round trips controlled left/right pinning through menus and raw TanStack u
   act(() => table!.setColumnPinning((previous) => ({ start: previous.end, end: [] })));
   expect(screen.getByRole('status', { name: 'Pinning state' })).toHaveTextContent('{"left":["name"],"right":[]}');
   fireEvent.click(screen.getByLabelText('Columns'));
-  const selects = screen.getAllByRole('combobox', { name: 'Pin column' });
-  fireEvent.mouseDown(selects[0]);
-  fireEvent.click(screen.getByRole('option', { name: 'Pin to right' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Unpinned: Name' }));
+  expect(screen.getByRole('button', { name: 'Unpin all' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Pin to right: Name' }));
   expect(screen.getByLabelText('Pinning state')).toHaveTextContent('{"left":[],"right":["name"]}');
+  fireEvent.click(screen.getByRole('button', { name: 'Unpin all' }));
+  expect(screen.getByLabelText('Pinning state')).toHaveTextContent('{"left":[],"right":[]}');
+  expect(screen.getByRole('button', { name: 'Unpin all' })).toBeDisabled();
 });
 
 test('pins columns and restores hidden columns directly from header action menus', () => {
