@@ -57,18 +57,23 @@ test.each(['left', 'right'] as const)(
         side === 'left' ? [...pinned, 'ID'] : ['ID', ...pinned]
       );
     };
+    const dragColumn = async (column: string, id: string, direction: string, targetId: string) => {
+      within(screen.getByRole('menu')).getByLabelText(`Drag column: ${column}`).focus();
+      await user.keyboard('[Space]');
+      await screen.findByText(`Draggable item ${id} was moved over droppable area ${id}.`);
+      await user.keyboard(direction);
+      await screen.findByText(`Draggable item ${id} was moved over droppable area ${targetId}.`);
+      await user.keyboard('[Space]');
+    };
     expectOrder(['Count', 'Name']);
     fireEvent.click(screen.getByRole('button', { name: 'Columns' }));
     positionManagerRows();
-    within(screen.getByRole('menu')).getByLabelText('Drag column: Count').focus();
-    await user.keyboard('[Space][ArrowDown][Space]');
+    await dragColumn('Count', 'count', '[ArrowDown]', 'name');
     expectOrder(['Name', 'Count']);
     positionManagerRows();
-    within(screen.getByRole('menu')).getByLabelText('Drag column: ID').focus();
-    await user.keyboard(side === 'left' ? '[Space][ArrowUp][Space]' : '[Space][ArrowDown][Space]');
+    await dragColumn('ID', 'id', side === 'left' ? '[ArrowUp]' : '[ArrowDown]', side === 'left' ? 'count' : 'name');
     expectOrder(['Name', 'Count']);
-    within(screen.getByRole('menu')).getByLabelText('Drag column: Count').focus();
-    await user.keyboard('[Space][ArrowUp][Space]');
+    await dragColumn('Count', 'count', '[ArrowUp]', 'name');
     expectOrder(['Count', 'Name']);
   }
 );
