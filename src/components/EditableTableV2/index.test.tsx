@@ -64,6 +64,7 @@ test.each(['left', 'right'] as const)(
       await user.keyboard(direction);
       await screen.findByText(`Draggable item ${id} was moved over droppable area ${targetId}.`);
       await user.keyboard('[Space]');
+      await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
     };
     expectOrder(['Count', 'Name']);
     fireEvent.click(screen.getByRole('button', { name: 'Columns' }));
