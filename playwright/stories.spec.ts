@@ -153,6 +153,9 @@ for (const story of Object.values(index.entries)) {
         await previousStudies.click();
         await expect(showAll).toBeEnabled();
         await page.mouse.move(0, 0);
+        await menu.evaluate(async (element) => {
+          await Promise.allSettled(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
+        });
       }
       await expect(menu).toHaveScreenshot(`${story.id}-column-manager.png`);
       if (story.id === 'editable-table-v2--with-top-toolbar') {
