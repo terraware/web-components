@@ -52,7 +52,10 @@ import {
   Tooltip,
 } from '@mui/material';
 import { alpha, darken, lighten, useTheme } from '@mui/material/styles';
+import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
+import { AdapterLuxon } from '@mui/x-date-pickers/AdapterLuxon';
 import { Column, ColumnDef, ColumnFiltersState, Row, functionalUpdate, useTable } from '@tanstack/react-table';
+import { DateTime } from 'luxon';
 
 import { getLocale, useStrings } from '../../strings';
 import Button from '../Button/Button';
@@ -294,8 +297,43 @@ const ColumnFilter = <TData extends object>({
   const label = `${strings.FILTER}: ${definition.header}`;
   const placeholder = strings.FILTER_BY_COLUMN.replace('{column}', definition.header);
   const value = column.getFilterValue();
-  if (definition.filterVariant === 'range' || definition.filterVariant === 'date-range') {
-    const isDate = definition.filterVariant === 'date-range';
+  if (definition.filterVariant === 'date-range') {
+    const range = Array.isArray(value) ? value : ['', ''];
+    return (
+      <LocalizationProvider dateAdapter={AdapterLuxon} adapterLocale={getLocale()}>
+        <Box display='grid' gridTemplateColumns='1fr 1fr' gap='1rem'>
+          {[strings.MIN, strings.MAX].map((bound, index) => {
+            const date = DateTime.fromISO(toDateInputValue(range[index]));
+            return (
+              <DatePicker
+                key={index}
+                value={date.isValid ? date : null}
+                onChange={(nextDate) => {
+                  if (nextDate && !nextDate.isValid) {
+                    return;
+                  }
+                  const next = [...range];
+                  next[index] = nextDate?.toISODate() ?? '';
+                  column.setFilterValue(isActiveFilter({ value: next }) ? next : undefined);
+                }}
+                slotProps={{
+                  field: { clearable: true },
+                  clearButton: { 'aria-label': `${strings.CLEAR_FILTER}: ${definition.header} ${bound}` },
+                  textField: {
+                    fullWidth: true,
+                    InputProps: { 'aria-label': `${label} ${bound}` },
+                    variant: 'standard',
+                    sx: { minWidth: '160px', mx: '-2px', p: 0, width: 'calc(100% + 4px)' },
+                  },
+                }}
+              />
+            );
+          })}
+        </Box>
+      </LocalizationProvider>
+    );
+  }
+  if (definition.filterVariant === 'range') {
     const range = Array.isArray(value) ? value : ['', ''];
     return (
       <Box display='flex' gap={1}>
@@ -305,8 +343,8 @@ const ColumnFilter = <TData extends object>({
             size='small'
             variant='standard'
             placeholder={index === 0 ? strings.MIN : strings.MAX}
-            type={isDate ? 'date' : 'number'}
-            value={isDate ? toDateInputValue(range[index]) : (range[index] ?? '')}
+            type='number'
+            value={range[index] ?? ''}
             slotProps={{
               htmlInput: { 'aria-label': `${label} ${index === 0 ? strings.MIN : strings.MAX}` },
             }}
@@ -925,7 +963,11 @@ const EditableTableV2 = <TData extends object>({
                   const header = Array.from(tableRef.current?.querySelectorAll<HTMLElement>('thead th') ?? []).find(
                     (cell) => cell.dataset.columnId === id
                   );
-                  header?.querySelector<HTMLElement>('[role="combobox"], input:not([aria-hidden="true"])')?.focus();
+                  header
+                    ?.querySelector<HTMLElement>(
+                      '[role="combobox"], [role="spinbutton"][contenteditable="true"], input:not([aria-hidden="true"])'
+                    )
+                    ?.focus();
                 }
               },
             },

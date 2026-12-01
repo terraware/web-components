@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import EditableTableV2 from '.';
 
@@ -24,7 +24,10 @@ test.each(['2025-01-02', '2025-01-02T12:00:00Z'])('applies the date upper bound 
       tableOptions={{ initialState: { columnFilters: [{ id: 'date', value: [undefined, max] }] } }}
     />
   );
-  expect(screen.getByLabelText('Filter: Date Max')).toHaveValue('2025-01-02');
+  const maxField = screen.getByRole('group', { name: 'Filter: Date Max' });
+  expect(within(maxField).getByRole('spinbutton', { name: 'Month' })).toHaveTextContent('01');
+  expect(within(maxField).getByRole('spinbutton', { name: 'Day' })).toHaveTextContent('02');
+  expect(within(maxField).getByRole('spinbutton', { name: 'Year' })).toHaveTextContent('2025');
   expect(screen.getByText('Start')).toBeInTheDocument();
   expect(screen.getByText('Noon')).toBeInTheDocument();
   if (max === '2025-01-02') {
@@ -34,6 +37,6 @@ test.each(['2025-01-02', '2025-01-02T12:00:00Z'])('applies the date upper bound 
   }
   expect(screen.queryByText('Next')).not.toBeInTheDocument();
   expect(screen.queryByText('Undated')).not.toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText('Filter: Date Max'), { target: { value: '' } });
+  fireEvent.click(screen.getByLabelText('Clear filter: Date Max'));
   expect(screen.getByText('Undated')).toBeInTheDocument();
 });
