@@ -297,6 +297,7 @@ const ColumnFilter = <TData extends object>({
   const label = `${strings.FILTER}: ${definition.header}`;
   const placeholder = strings.FILTER_BY_COLUMN.replace('{column}', definition.header);
   const value = column.getFilterValue();
+  const openedDateBounds = useRef<Record<number, unknown>>({});
   if (definition.filterVariant === 'date-range') {
     const range = Array.isArray(value) ? value : ['', ''];
     return (
@@ -308,12 +309,20 @@ const ColumnFilter = <TData extends object>({
               <DatePicker
                 key={index}
                 value={date.isValid ? date : null}
+                onOpen={() => {
+                  openedDateBounds.current[index] = range[index];
+                }}
+                onClose={() => {
+                  delete openedDateBounds.current[index];
+                }}
                 onChange={(nextDate) => {
                   if (nextDate && !nextDate.isValid) {
                     return;
                   }
                   const next = [...range];
-                  next[index] = nextDate?.toISODate() ?? '';
+                  const day = nextDate?.toISODate();
+                  const openedBound = openedDateBounds.current[index];
+                  next[index] = day && day === toDateInputValue(openedBound) ? openedBound : (day ?? '');
                   column.setFilterValue(isActiveFilter({ value: next }) ? next : undefined);
                 }}
                 slotProps={{

@@ -4,7 +4,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import EditableTableV2 from '.';
 
-test.each(['2025-01-02', '2025-01-02T12:00:00Z'])('applies the date upper bound %s precisely', (max) => {
+const renderUpperBound = (max: string) =>
   render(
     <EditableTableV2
       clearAllFiltersLabel='Clear'
@@ -24,6 +24,9 @@ test.each(['2025-01-02', '2025-01-02T12:00:00Z'])('applies the date upper bound 
       tableOptions={{ initialState: { columnFilters: [{ id: 'date', value: [undefined, max] }] } }}
     />
   );
+
+test.each(['2025-01-02', '2025-01-02T12:00:00Z'])('applies the date upper bound %s precisely', (max) => {
+  renderUpperBound(max);
   const maxField = screen.getByRole('group', { name: 'Filter: Date Max' });
   expect(within(maxField).getByRole('spinbutton', { name: 'Month' })).toHaveTextContent('01');
   expect(within(maxField).getByRole('spinbutton', { name: 'Day' })).toHaveTextContent('02');
@@ -39,4 +42,31 @@ test.each(['2025-01-02', '2025-01-02T12:00:00Z'])('applies the date upper bound 
   expect(screen.queryByText('Undated')).not.toBeInTheDocument();
   fireEvent.click(screen.getByLabelText('Clear filter: Date Max'));
   expect(screen.getByText('Undated')).toBeInTheDocument();
+});
+
+test('restores a precise saved upper bound when the mobile calendar is cancelled', () => {
+  const matchMedia = window.matchMedia;
+  window.matchMedia = (media) => ({
+    matches: false,
+    media,
+    onchange: null,
+    addListener() {},
+    removeListener() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent: () => true,
+  });
+  try {
+    renderUpperBound('2025-01-02T12:00:00Z');
+    expect(screen.queryByText('Late')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Choose date, selected date is Jan 2/ }));
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.click(dialog.getByRole('gridcell', { name: '3' }));
+    expect(screen.getByText('Late')).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText('Noon')).toBeInTheDocument();
+    expect(screen.queryByText('Late')).not.toBeInTheDocument();
+  } finally {
+    window.matchMedia = matchMedia;
+  }
 });
