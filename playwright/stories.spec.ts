@@ -146,8 +146,18 @@ for (const story of Object.values(index.entries)) {
       const menu = page.getByRole('menu');
       await expect(menu.getByLabel('Name', { exact: true })).toBeChecked();
       await expect(menu.getByRole('button', { name: 'Hide all', exact: true })).toBeEnabled();
-      await expect(menu.getByRole('button', { name: 'Show all', exact: true })).toBeDisabled();
+      const showAll = menu.getByRole('button', { name: 'Show all', exact: true });
+      const previousStudies = menu.getByRole('switch', { name: 'Previous Studies' });
+      await expect(showAll).toBeDisabled();
+      if (story.id === 'editable-table-v2--with-top-toolbar') {
+        await previousStudies.click();
+        await expect(showAll).toBeEnabled();
+        await page.mouse.move(0, 0);
+      }
       await expect(menu).toHaveScreenshot(`${story.id}-column-manager.png`);
+      if (story.id === 'editable-table-v2--with-top-toolbar') {
+        await previousStudies.click();
+      }
       await page.keyboard.press('Escape');
       await expect(menu).not.toBeVisible();
     }
