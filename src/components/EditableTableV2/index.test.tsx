@@ -1113,6 +1113,23 @@ test.each([false, true])('closes actions when their column disappears (no remain
   expect(screen.getByRole('menuitem', { name: 'Hide Count column' })).toBeInTheDocument();
 });
 
+test('keeps the last header menu available to restore hidden columns', () => {
+  render(
+    <EditableTableV2
+      columns={[...columns, { id: 'actions', header: '', enableColumnActions: false }]}
+      data={data}
+      clearAllFiltersLabel='Clear'
+      enableTopToolbar={false}
+    />
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Column actions: Count' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Hide Count column' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Column actions: Name' }));
+  expect(screen.getByRole('menuitem', { name: 'Hide Name column' })).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Show all columns' }));
+  expect(screen.getByRole('columnheader', { name: /Count/ })).toBeVisible();
+});
+
 test('offers per-column sorting and visibility actions without a top toolbar', () => {
   render(<EditableTableV2 columns={columns} data={data} clearAllFiltersLabel='Clear' enableTopToolbar={false} />);
   const actions = () => fireEvent.click(screen.getByLabelText('Column actions: Count'));

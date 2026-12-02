@@ -787,6 +787,14 @@ const EditableTableV2 = <TData extends object>({
     }
   }
   const controlsEnabled = enableHiding || enableColumnOrdering || enableColumnPinning;
+  const hasColumnActions = (column: Column<typeof editableTableFeatures, TData>) => {
+    const enabled = definitions.get(column.id)?.enableColumnActions;
+    return (
+      (enableColumnActions || enabled) &&
+      enabled !== false &&
+      (column.getCanSort() || column.getCanFilter() || controlsEnabled)
+    );
+  };
   const columnManagerReachable = columnsButtonCount > 0;
   const hideableColumns = allColumns.filter((column) => column.getCanHide());
   const hideableManagerColumns = managerColumns.filter((column) => column.getCanHide());
@@ -1057,7 +1065,8 @@ const EditableTableV2 = <TData extends object>({
             <ColumnActionMenuItemV2
               icon={<VisibilityOff />}
               disabled={
-                !table.getColumn(menuColumnId)?.getCanHide() || (!columnManagerReachable && orderedColumns.length === 1)
+                !table.getColumn(menuColumnId)?.getCanHide() ||
+                (!columnManagerReachable && orderedColumns.filter(hasColumnActions).length <= 1)
               }
               onClick={() => {
                 table.getColumn(menuColumnId)?.toggleVisibility(false);
@@ -1252,29 +1261,27 @@ const EditableTableV2 = <TData extends object>({
                           header
                         )}
                         <ColumnDragHandle />
-                        {(enableColumnActions || definition.enableColumnActions) &&
-                          definition.enableColumnActions !== false &&
-                          (column.getCanSort() || column.getCanFilter() || controlsEnabled) && (
-                            <IconButton
-                              size='small'
-                              sx={{
-                                height: '2rem',
-                                width: '2rem',
-                                m: '-8px -4px',
-                                opacity: 0.3,
-                                transition: 'all 150ms',
-                              }}
-                              aria-label={`${strings.TABLE_COLUMN_ACTIONS}: ${definitions.get(column.id)?.header}`}
-                              aria-haspopup='menu'
-                              aria-expanded={!!menuAnchor && menuColumnId === column.id}
-                              onClick={(event) => {
-                                setMenuColumnId(column.id);
-                                setMenuAnchor(event.currentTarget);
-                              }}
-                            >
-                              <MoreVert sx={{ transform: 'scale(0.9)' }} />
-                            </IconButton>
-                          )}
+                        {hasColumnActions(column) && (
+                          <IconButton
+                            size='small'
+                            sx={{
+                              height: '2rem',
+                              width: '2rem',
+                              m: '-8px -4px',
+                              opacity: 0.3,
+                              transition: 'all 150ms',
+                            }}
+                            aria-label={`${strings.TABLE_COLUMN_ACTIONS}: ${definitions.get(column.id)?.header}`}
+                            aria-haspopup='menu'
+                            aria-expanded={!!menuAnchor && menuColumnId === column.id}
+                            onClick={(event) => {
+                              setMenuColumnId(column.id);
+                              setMenuAnchor(event.currentTarget);
+                            }}
+                          >
+                            <MoreVert sx={{ transform: 'scale(0.9)' }} />
+                          </IconButton>
+                        )}
                       </Box>
                       {filtersVisible && column.getCanFilter() && (
                         <ColumnFilter key='filter' column={column} definition={definitions.get(column.id)!} />
