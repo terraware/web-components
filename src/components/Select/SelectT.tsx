@@ -1,4 +1,14 @@
-import React, { ChangeEvent, type JSX, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  ChangeEvent,
+  type JSX,
+  KeyboardEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { Box, SxProps, TooltipProps } from '@mui/material';
 import classNames from 'classnames';
@@ -122,7 +132,9 @@ export default function SelectT<T>(props: SelectTProps<T>): JSX.Element {
     [fixedMenu, openedOptions, hasOptions]
   );
 
-  useEffect(() => {
+  // Position the menu before the browser paints it, so it doesn't appear at its
+  // unpositioned size and place and then jump to its final ones.
+  useLayoutEffect(() => {
     repositionMenu(true);
   }, [repositionMenu]);
 

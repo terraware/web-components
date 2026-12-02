@@ -259,10 +259,10 @@
     overflow-y: auto;
 
     &.fixed-menu {
-      visibility: 'hidden';
+      visibility: hidden;
 
       &.positioned {
-        visibility: 'visible';
+        visibility: visible;
         position: fixed;
         z-index: 11;
       }
