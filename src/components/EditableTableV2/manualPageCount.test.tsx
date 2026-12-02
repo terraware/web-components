@@ -30,7 +30,8 @@ test.each([
   const { rerender } = render(table(rows));
   expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled();
   if (pageCount === -1) {
-    expect(screen.getByRole('button', { name: 'Last page' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'First page' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Last page' })).not.toBeInTheDocument();
   } else {
     expect(screen.getByRole('button', { name: 'Last page' })).toBeEnabled();
   }
@@ -38,7 +39,7 @@ test.each([
   expect(screen.getByText('11–20')).toBeInTheDocument();
   if (pageCount === -1) {
     expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Last page' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Last page' })).not.toBeInTheDocument();
     return;
   }
   fireEvent.click(screen.getByRole('button', { name: 'Last page' }));

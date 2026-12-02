@@ -72,6 +72,8 @@ ROWS_PER_PAGE,Lignes par page,ff461aa5
 UNABLE_TO_SAVE_CHANGES_PLEASE_TRY_AGAIN,Impossible d’enregistrer les modifications. Veuillez réessayer.,85668916
 SEARCH,Rechercher,9f30c236
 TABLE_SHOW_ALL,Tout afficher,3208186f
+RESET_ORDER,Réinitialiser l’ordre,0c60e525
+UNPIN_ALL,Tout détacher,60c1e517
 TABLE_SHOW_ALL_COLUMNS,Afficher toutes les colonnes,2a5e28e5
 TABLE_SORT_ASCENDING,Trier par {column} croissant,a9a8f74e
 TABLE_SORT_DESCENDING,Trier par {column} décroissant,48cf7e0a
