@@ -20,6 +20,7 @@ import {
 import {
   Box,
   Checkbox,
+  Collapse,
   Divider,
   FormControlLabel,
   IconButton,
@@ -845,32 +846,40 @@ const EditableTableV2 = <TData extends object>({
     }
   };
 
-  const searchField = table.options.enableGlobalFilter && globalFilterVisible && (
-    <TextField
-      autoFocus
-      placeholder={strings.SEARCH}
-      size='small'
-      slotProps={{
-        htmlInput: { 'aria-label': strings.SEARCH },
-        input: {
-          startAdornment: <Search sx={{ mr: '4px' }} />,
-          endAdornment: (
-            <InputAdornment position='end'>
-              <IconButton
-                size='small'
-                aria-label={strings.CLEAR_SEARCH}
-                disabled={!table.state.globalFilter}
-                onClick={() => table.setGlobalFilter('')}
-              >
-                <Close />
-              </IconButton>
-            </InputAdornment>
-          ),
-        },
-      }}
-      value={table.state.globalFilter ?? ''}
-      onChange={(event) => table.setGlobalFilter(event.target.value)}
-    />
+  const searchField = table.options.enableGlobalFilter && (
+    <Collapse
+      in={globalFilterVisible}
+      mountOnEnter
+      orientation='horizontal'
+      unmountOnExit
+      onEnter={(node) => node.querySelector('input')?.focus()}
+    >
+      <TextField
+        autoFocus
+        placeholder={strings.SEARCH}
+        size='small'
+        slotProps={{
+          htmlInput: { 'aria-label': strings.SEARCH },
+          input: {
+            startAdornment: <Search sx={{ mr: '4px' }} />,
+            endAdornment: (
+              <InputAdornment position='end'>
+                <IconButton
+                  size='small'
+                  aria-label={strings.CLEAR_SEARCH}
+                  disabled={!table.state.globalFilter}
+                  onClick={() => table.setGlobalFilter('')}
+                >
+                  <Close />
+                </IconButton>
+              </InputAdornment>
+            ),
+          },
+        }}
+        value={table.state.globalFilter ?? ''}
+        onChange={(event) => table.setGlobalFilter(event.target.value)}
+      />
+    </Collapse>
   );
 
   return (

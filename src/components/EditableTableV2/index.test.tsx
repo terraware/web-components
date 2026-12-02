@@ -397,7 +397,7 @@ test('keeps a column visible when custom actions replace the columns button', ()
   expect(screen.getAllByRole('columnheader', { hidden: true })).toHaveLength(2);
 });
 
-test('composes exported toolbar buttons in consumer order and drives shared table state', () => {
+test('composes exported toolbar buttons in consumer order and drives shared table state', async () => {
   const view = render(<WithCustomToolbarOrder />);
   const wrapper = view.container.firstElementChild!;
   const toolbar = within(view.container.querySelector('.MuiToolbar-root')!);
@@ -413,7 +413,7 @@ test('composes exported toolbar buttons in consumer order and drives shared tabl
     'Show/Hide search',
   ]);
   fireEvent.click(screen.getByRole('button', { name: 'Show/Hide search' }));
-  expect(screen.queryByLabelText('Search')).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByLabelText('Search')).not.toBeInTheDocument());
   fireEvent.click(screen.getByRole('button', { name: 'Show/Hide search' }));
   expect(screen.getByLabelText('Search')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Show/Hide filters' }));
@@ -517,7 +517,7 @@ test.each([false, true])('keeps scroll locked until the last fullscreen table ex
   }
 });
 
-test('toggles search, column filters, density, and fullscreen in the full V2 toolbar story', () => {
+test('toggles search, column filters, density, and fullscreen in the full V2 toolbar story', async () => {
   const view = render(<WithTopToolbar />);
   const wrapper = view.container.firstElementChild!;
   expect(getComputedStyle(wrapper).padding).toBe('16px');
@@ -525,7 +525,7 @@ test('toggles search, column filters, density, and fullscreen in the full V2 too
   const searchToggle = screen.getByRole('button', { name: 'Show/Hide search' });
   expect(within(searchToggle).getByTestId('SearchOffIcon')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Show/Hide search' }));
-  expect(screen.queryByPlaceholderText('Search')).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByPlaceholderText('Search')).not.toBeInTheDocument());
   expect(within(searchToggle).getByTestId('SearchIcon')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Show/Hide search' }));
   expect(screen.getByPlaceholderText('Search')).toBeInTheDocument();
