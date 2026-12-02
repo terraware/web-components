@@ -68,6 +68,9 @@ export type EditableTableColumn<TData extends Record<string, any>> = {
   enableEditing?: boolean | ((row: MRT_Row<TData>) => boolean);
   /** Whether the column can be hidden */
   enableHiding?: boolean;
+  enableSorting?: boolean;
+  enableColumnDragging?: boolean;
+  enableColumnActions?: boolean;
   /** Edit configuration for this column */
   editConfig?: ColumnEditConfig<TData>;
   /** Custom cell renderer */
@@ -221,6 +224,9 @@ export default function EditableTable<TData extends Record<string, any>>({
         size: col.size,
         enableEditing: col.enableEditing ?? enableEditing,
         enableHiding: col.enableHiding ?? true,
+        ...(col.enableSorting !== undefined && { enableSorting: col.enableSorting }),
+        ...(col.enableColumnDragging !== undefined && { enableColumnDragging: col.enableColumnDragging }),
+        ...(col.enableColumnActions !== undefined && { enableColumnActions: col.enableColumnActions }),
         Cell: col.Cell,
         filterVariant: col.filterVariant,
         filterSelectOptions: col.filterSelectOptions,

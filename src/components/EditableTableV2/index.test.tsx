@@ -529,6 +529,7 @@ test('toggles search, column filters, density, and fullscreen in the full V2 too
   expect(within(searchToggle).getByTestId('SearchIcon')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Show/Hide search' }));
   expect(screen.getByPlaceholderText('Search')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('Search')).toHaveFocus();
   expect(within(searchToggle).getByTestId('SearchOffIcon')).toBeInTheDocument();
   expect(screen.queryByLabelText('Filter: Name')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Show/Hide filters' }));
@@ -777,10 +778,10 @@ test('sticks pinned headers and body cells at their column offsets', () => {
 });
 
 test('paginates with first, last, next and previous controls', () => {
-  render(
+  const table = (rows: Item[]) => (
     <EditableTableV2
       columns={columns}
-      data={data}
+      data={rows}
       clearAllFiltersLabel='Clear'
       enableColumnPinning
       tableOptions={{
@@ -791,21 +792,54 @@ test('paginates with first, last, next and previous controls', () => {
       }}
     />
   );
+  const { rerender } = render(table([...data, { id: 'c', name: 'Cedar', count: 2 }]));
   expect(rowNames()).toEqual(['Zebra']);
-  expect(screen.getByText('1-1 of 2')).toBeVisible();
+  expect(screen.getByText('1-1 of 3')).toBeVisible();
   expect(screen.getByLabelText('First page')).toBeDisabled();
   expect(screen.getByLabelText('Last page')).toBeEnabled();
   expect(screen.getByText('Zebra').style.position).toBe('');
   fireEvent.click(screen.getByLabelText('Last page'));
-  expect(rowNames()).toEqual(['Acacia']);
-  expect(screen.getByText('2-2 of 2')).toBeVisible();
+  expect(rowNames()).toEqual(['Cedar']);
+  expect(screen.getByText('3-3 of 3')).toBeVisible();
   expect(screen.getByLabelText('Last page')).toBeDisabled();
   expect(screen.getByLabelText('First page')).toBeEnabled();
-  expect(getComputedStyle(screen.getByText('Acacia')).position).toBe('sticky');
+  expect(getComputedStyle(screen.getByText('Cedar')).position).toBe('sticky');
   fireEvent.click(screen.getByLabelText('First page'));
   expect(rowNames()).toEqual(['Zebra']);
   fireEvent.click(screen.getByLabelText('Next page'));
   expect(rowNames()).toEqual(['Acacia']);
+  rerender(table(data));
+  expect(screen.queryByLabelText('First page')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('Last page')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText('Previous page'));
+  expect(rowNames()).toEqual(['Zebra']);
+});
+
+test('omits disabled header controls without removing the row action', () => {
+  render(
+    <EditableTableV2
+      columns={[
+        ...columns,
+        {
+          id: 'actions',
+          header: '',
+          accessorFn: () => null,
+          enableSorting: false,
+          enableColumnDragging: false,
+          enableColumnActions: false,
+          Cell: () => <button>Row options</button>,
+        },
+      ]}
+      data={data}
+      clearAllFiltersLabel='Clear'
+      enableColumnOrdering
+    />
+  );
+  const actionHeader = within(screen.getByRole('columnheader', { name: '' }));
+  expect(actionHeader.queryByRole('button')).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Drag column: Name')).toBeVisible();
+  expect(screen.getByLabelText('Column actions: Name')).toBeVisible();
+  expect(screen.getAllByRole('button', { name: 'Row options' })).toHaveLength(data.length);
 });
 
 test('persists filters and tolerates corrupt storage', () => {

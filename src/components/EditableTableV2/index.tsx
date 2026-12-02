@@ -740,6 +740,7 @@ const EditableTableV2 = <TData extends object>({
     table.options.pageCount !== undefined &&
     table.options.pageCount >= -1 &&
     table.options.rowCount === undefined;
+  const showFirstLastPageButtons = table.getPageCount() > 2;
   const nextPageButton = { disabled: !table.getCanNextPage() };
   const lastPageButton = {
     disabled: table.getPageCount() < 0 || !table.getCanNextPage(),
@@ -838,6 +839,7 @@ const EditableTableV2 = <TData extends object>({
 
   const searchField = table.options.enableGlobalFilter && globalFilterVisible && (
     <TextField
+      autoFocus
       placeholder={strings.SEARCH}
       size='small'
       slotProps={{
@@ -1127,7 +1129,7 @@ const EditableTableV2 = <TData extends object>({
                   key={column.id}
                   id={column.id}
                   label={label}
-                  enabled={enableColumnOrdering}
+                  enabled={enableColumnOrdering && definitions.get(column.id)?.enableColumnDragging !== false}
                   disableRipple
                   sx={{ gap: '8px', my: 0, py: '6px', pl: '16px' }}
                 >
@@ -1179,6 +1181,7 @@ const EditableTableV2 = <TData extends object>({
             <TableHead>
               <TableRow>
                 {orderedColumns.map((column) => {
+                  const definition = definitions.get(column.id)!;
                   const headCellProps =
                     typeof muiTableHeadCellProps === 'function'
                       ? muiTableHeadCellProps({ column, table })
@@ -1209,7 +1212,7 @@ const EditableTableV2 = <TData extends object>({
                       data-pinned={column.getIsPinned() ? 'true' : undefined}
                       dragId={column.id}
                       label={definitions.get(column.id)!.header}
-                      enabled={enableHeaderColumnDragging}
+                      enabled={enableHeaderColumnDragging && definition.enableColumnDragging !== false}
                       sortDirection={column.getIsSorted() || false}
                       sx={[
                         (theme) => ({
@@ -1249,27 +1252,29 @@ const EditableTableV2 = <TData extends object>({
                           header
                         )}
                         <ColumnDragHandle />
-                        {enableColumnActions && (column.getCanSort() || column.getCanFilter() || controlsEnabled) && (
-                          <IconButton
-                            size='small'
-                            sx={{
-                              height: '2rem',
-                              width: '2rem',
-                              m: '-8px -4px',
-                              opacity: 0.3,
-                              transition: 'all 150ms',
-                            }}
-                            aria-label={`${strings.TABLE_COLUMN_ACTIONS}: ${definitions.get(column.id)?.header}`}
-                            aria-haspopup='menu'
-                            aria-expanded={!!menuAnchor && menuColumnId === column.id}
-                            onClick={(event) => {
-                              setMenuColumnId(column.id);
-                              setMenuAnchor(event.currentTarget);
-                            }}
-                          >
-                            <MoreVert sx={{ transform: 'scale(0.9)' }} />
-                          </IconButton>
-                        )}
+                        {(enableColumnActions || definition.enableColumnActions) &&
+                          definition.enableColumnActions !== false &&
+                          (column.getCanSort() || column.getCanFilter() || controlsEnabled) && (
+                            <IconButton
+                              size='small'
+                              sx={{
+                                height: '2rem',
+                                width: '2rem',
+                                m: '-8px -4px',
+                                opacity: 0.3,
+                                transition: 'all 150ms',
+                              }}
+                              aria-label={`${strings.TABLE_COLUMN_ACTIONS}: ${definitions.get(column.id)?.header}`}
+                              aria-haspopup='menu'
+                              aria-expanded={!!menuAnchor && menuColumnId === column.id}
+                              onClick={(event) => {
+                                setMenuColumnId(column.id);
+                                setMenuAnchor(event.currentTarget);
+                              }}
+                            >
+                              <MoreVert sx={{ transform: 'scale(0.9)' }} />
+                            </IconButton>
+                          )}
                       </Box>
                       {filtersVisible && column.getCanFilter() && (
                         <ColumnFilter key='filter' column={column} definition={definitions.get(column.id)!} />
@@ -1393,8 +1398,8 @@ const EditableTableV2 = <TData extends object>({
               boxShadow: `0 1px 2px -1px ${alpha(theme.palette.grey[700], 0.5)} inset`,
               '& .MuiTablePagination-displayedRows': { ...theme.typography.body2, color: 'text.primary' },
             })}
-            showFirstButton
-            showLastButton
+            showFirstButton={showFirstLastPageButtons}
+            showLastButton={showFirstLastPageButtons}
             count={pageCountWithoutRowCount ? -1 : table.getRowCount()}
             slots={{ selectLabel: InputLabel, select: Select }}
             slotProps={{

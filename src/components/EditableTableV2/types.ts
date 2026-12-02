@@ -79,7 +79,6 @@ export type EditableTableColumnV2<TData extends object> = Omit<
   EditableTableColumn<TData>,
   'Cell' | 'enableEditing' | 'editConfig'
 > & {
-  enableSorting?: boolean;
   enableGlobalFilter?: boolean;
   enableFilterMatchHighlighting?: boolean;
   enableEditing?: boolean | Renderer<{ original: TData; id: string }, boolean>;
