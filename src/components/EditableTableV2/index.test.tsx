@@ -1106,6 +1106,37 @@ test('supports custom renderers, custom editors and row clicks', async () => {
   expect(onCustomRowClick).toHaveBeenCalledTimes(1);
 });
 
+test('keeps a controlled draft below sorted data and renders it in an empty table', () => {
+  const table = (items: Item[]) => (
+    <EditableTableV2
+      columns={[
+        {
+          ...columns[0],
+          renderDraftCell: ({ row }) => <input aria-label='Draft name' value={row.original.name} readOnly />,
+        },
+        { id: 'mrt-row-actions', header: '', Cell: () => <button>Remove</button> },
+      ]}
+      data={items}
+      creatingRow={{ id: 'draft', name: 'Ash', count: 0 }}
+      clearAllFiltersLabel='Clear'
+      initialSorting={[{ id: 'name', desc: false }]}
+      enableColumnPinning
+      tableOptions={{ initialState: { columnPinning: { right: ['mrt-row-actions'] } } }}
+    />
+  );
+  const view = render(table(data));
+  expect(rowNames()).toEqual(['Acacia', 'Zebra', '']);
+  expect(screen.getByRole('textbox', { name: 'Draft name' })).toHaveValue('Ash');
+  expect(screen.getAllByRole('button', { name: 'Remove' })).toHaveLength(2);
+  expect(screen.getAllByRole('row').at(-1)?.lastElementChild).toHaveStyle({
+    position: 'sticky',
+    insetInlineEnd: '0px',
+  });
+  view.rerender(table([]));
+  expect(screen.getByRole('textbox', { name: 'Draft name' })).toBeVisible();
+  expect(screen.queryByText(getStrings().NO_RECORDS_TO_DISPLAY)).not.toBeInTheDocument();
+});
+
 test('renders bottom actions without pagination and respects the toolbar toggle', () => {
   const table = (enableBottomToolbar: boolean) => (
     <EditableTableV2

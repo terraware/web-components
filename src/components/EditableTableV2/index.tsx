@@ -105,6 +105,7 @@ let fullScreenTableCount = 0;
 let originalBodyOverflow = '';
 
 export type {
+  EditableTableDraftCellContextV2,
   EditableTableColumnPinningV2,
   EditableTableCellV2,
   EditableTableCellContextV2,
@@ -153,6 +154,7 @@ export type EditableTablePropsV2<TData extends object> = {
   data: TData[];
   enableClearAllFilters?: boolean;
   enableEditing?: boolean;
+  creatingRow?: TData | null;
   enableColumnOrdering?: boolean;
   enableColumnDragging?: boolean;
   /** Override header dragging without changing the reorder controls in the columns menu. */
@@ -475,6 +477,7 @@ const EditableTableV2 = <TData extends object>({
   data,
   enableClearAllFilters = true,
   enableEditing = false,
+  creatingRow,
   enableColumnOrdering = false,
   enableColumnDragging = false,
   enableHeaderColumnDragging = enableColumnDragging || enableColumnOrdering,
@@ -1601,7 +1604,32 @@ const EditableTableV2 = <TData extends object>({
                   })}
                 </TableRow>
               ))}
-              {!isLoading && rows.length === 0 && (
+              {creatingRow != null && (
+                <TableRow>
+                  {orderedColumns.map((column) => {
+                    const definition = definitions.get(column.id)!;
+                    return (
+                      <TableCell
+                        key={column.id}
+                        data-pinned={column.getIsPinned() ? 'true' : undefined}
+                        sx={(theme) => ({
+                          ...pinnedStyles(column, theme, pinnedOffsets),
+                          bgcolor: rows.length % 2 === 0 ? 'TwClrBaseGray025' : 'background.paper',
+                          borderBottom: 'none',
+                        })}
+                      >
+                        {definition.renderDraftCell?.({
+                          row: { id: 'mrt-row-create', original: creatingRow },
+                          column,
+                          isEditing: true,
+                          isCreating: true,
+                        })}
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              )}
+              {!isLoading && rows.length === 0 && creatingRow == null && (
                 <TableRow>
                   <TableCell colSpan={Math.max(1, visibleColumns.length)}>
                     {renderEmptyRowsFallback?.({ table }) ?? strings.NO_RECORDS_TO_DISPLAY}
