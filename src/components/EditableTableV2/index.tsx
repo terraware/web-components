@@ -122,6 +122,12 @@ type SelectionBannerContext<TData extends object> = {
   selectedAlert: ReactNode;
   groupedAlert: null;
 };
+type DraftToolbarContext = {
+  canSave: boolean;
+  isSaving: boolean;
+  save: () => Promise<void>;
+  cancel: () => void;
+};
 type Density = 'compact' | 'comfortable' | 'spacious';
 const densities = ['compact', 'comfortable', 'spacious'] as const;
 const selectionColumnId = 'mrt-row-select';
@@ -155,6 +161,9 @@ export type EditableTablePropsV2<TData extends object> = {
   enableClearAllFilters?: boolean;
   enableEditing?: boolean;
   creatingRow?: TData | null;
+  canSaveCreatingRow?: boolean;
+  onCreatingRowSave?: (row: TData) => void | Promise<void>;
+  onCreatingRowCancel?: () => void;
   enableColumnOrdering?: boolean;
   enableColumnDragging?: boolean;
   /** Override header dragging without changing the reorder controls in the columns menu. */
@@ -192,7 +201,10 @@ export type EditableTablePropsV2<TData extends object> = {
   onRowClick?: (row: TData) => void;
   renderToolbarInternalActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
   renderTopToolbarCustomActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
-  renderBottomToolbarCustomActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
+  renderBottomToolbarCustomActions?: Callback<
+    EditableTableToolbarContext<TData> & { draft: DraftToolbarContext | null },
+    ReactNode
+  >;
   renderRowSelectionCheckbox?: Callback<{ row: TData; checkbox: ReactNode }, ReactNode>;
   positionToolbarAlertBanner?: 'top' | 'bottom' | 'none';
   renderToolbarAlertBannerContent?: Callback<SelectionBannerContext<TData>, ReactNode>;
@@ -478,6 +490,9 @@ const EditableTableV2 = <TData extends object>({
   enableClearAllFilters = true,
   enableEditing = false,
   creatingRow,
+  canSaveCreatingRow = true,
+  onCreatingRowSave,
+  onCreatingRowCancel,
   enableColumnOrdering = false,
   enableColumnDragging = false,
   enableHeaderColumnDragging = enableColumnDragging || enableColumnOrdering,
@@ -530,6 +545,62 @@ const EditableTableV2 = <TData extends object>({
   sx,
 }: EditableTablePropsV2<TData>) => {
   const strings = useStrings();
+  const draftRef = useRef<HTMLTableRowElement>(null);
+  const saveRequest = useRef<object | null>(null);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
+  const [draftSaveFailed, setDraftSaveFailed] = useState(false);
+  const hasDraft = creatingRow != null;
+  useLayoutEffect(() => {
+    if (!hasDraft) {
+      setIsSavingDraft(false);
+      setDraftSaveFailed(false);
+      return;
+    }
+    const row = draftRef.current;
+    if (row && !row.contains(document.activeElement)) {
+      row
+        .querySelector<HTMLElement>(
+          'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), [tabindex="0"]'
+        )
+        ?.focus();
+    }
+    return () => {
+      saveRequest.current = null;
+    };
+  }, [hasDraft]);
+  const draft =
+    creatingRow == null
+      ? null
+      : {
+          canSave: !!onCreatingRowSave && canSaveCreatingRow && !isSavingDraft,
+          isSaving: isSavingDraft,
+          cancel: () => {
+            if (!saveRequest.current) {
+              onCreatingRowCancel?.();
+            }
+          },
+          save: async () => {
+            if (!onCreatingRowSave || !canSaveCreatingRow || saveRequest.current) {
+              return;
+            }
+            const request = {};
+            saveRequest.current = request;
+            setIsSavingDraft(true);
+            setDraftSaveFailed(false);
+            try {
+              await onCreatingRowSave(creatingRow);
+            } catch {
+              if (saveRequest.current === request) {
+                setDraftSaveFailed(true);
+              }
+            } finally {
+              if (saveRequest.current === request) {
+                saveRequest.current = null;
+                setIsSavingDraft(false);
+              }
+            }
+          },
+        };
   const theme = useTheme();
   const selectionEnabled = !!tableOptions?.enableRowSelection;
   const columns = useMemo<EditableTableColumnV2<TData>[]>(
@@ -1605,7 +1676,7 @@ const EditableTableV2 = <TData extends object>({
                 </TableRow>
               ))}
               {creatingRow != null && (
-                <TableRow>
+                <TableRow ref={draftRef}>
                   {orderedColumns.map((column) => {
                     const definition = definitions.get(column.id)!;
                     return (
@@ -1623,6 +1694,7 @@ const EditableTableV2 = <TData extends object>({
                           column,
                           isEditing: true,
                           isCreating: true,
+                          isSaving: isSavingDraft,
                         })}
                       </TableCell>
                     );
@@ -1640,8 +1712,11 @@ const EditableTableV2 = <TData extends object>({
           </Table>
         </ColumnDragTableContainer>
         {enableBottomToolbar && positionToolbarAlertBanner === 'bottom' && selectionBanner}
+        {hasDraft && draftSaveFailed && (
+          <Alert severity='error'>{strings.UNABLE_TO_SAVE_CHANGES_PLEASE_TRY_AGAIN}</Alert>
+        )}
         {enableBottomToolbar && renderBottomToolbarCustomActions && (
-          <Toolbar>{renderBottomToolbarCustomActions({ table })}</Toolbar>
+          <Toolbar>{renderBottomToolbarCustomActions({ table, draft })}</Toolbar>
         )}
         {enablePagination && enableBottomToolbar && (
           <TablePagination
