@@ -10,6 +10,7 @@ import {
   WithMrtProps,
   WithTopToolbar,
 } from '../../stories/EditableTableV2.stories';
+import { getStrings } from '../../strings';
 import { EditableTableToolbarContext, isMrtTable } from '../EditableTable/tableSettings';
 import { EditableTableToggleDensePaddingButtonV2 } from './ToolbarButtons';
 
@@ -195,6 +196,7 @@ test.each([
   { enableColumnDragging: false, enableColumnOrdering: false, handles: 0 },
   { enableColumnDragging: true, enableColumnOrdering: false, handles: 2 },
   { enableColumnDragging: false, enableColumnOrdering: true, handles: 2 },
+  { enableColumnDragging: false, enableColumnOrdering: true, enableHeaderColumnDragging: false, handles: 0 },
 ])('gates header and manager dragging: %j', (props) => {
   render(<EditableTableV2 columns={columns} data={[]} clearAllFiltersLabel='Clear' showColumnsButton {...props} />);
   expect(screen.queryAllByLabelText(/^Drag column:/)).toHaveLength(props.handles);
@@ -429,6 +431,36 @@ test('custom density control cycles all padding sizes without the default-button
     fireEvent.click(screen.getByRole('button', { name: 'Toggle density' }));
     expect(getComputedStyle(cell).paddingTop).toBe(padding);
   }
+});
+
+test('opens and focuses a controlled column filter from the column menu', async () => {
+  const ControlledTable = () => {
+    const [showColumnFilters, setShowColumnFilters] = useState(false);
+    const [showGlobalFilter, setShowGlobalFilter] = useState(false);
+    return (
+      <EditableTableV2
+        columns={columns}
+        data={data}
+        clearAllFiltersLabel='Clear'
+        enableColumnFilters
+        enableFilterByColumnMenuItem
+        enableGlobalFilter
+        showColumnFilters={showColumnFilters}
+        onShowColumnFiltersChange={setShowColumnFilters}
+        showGlobalFilter={showGlobalFilter}
+        onShowGlobalFilterChange={setShowGlobalFilter}
+        showGlobalFilterButton
+      />
+    );
+  };
+  render(<ControlledTable />);
+  expect(screen.queryByRole('textbox', { name: 'Search' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('textbox', { name: 'Filter: Name' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Show/Hide search' }));
+  expect(screen.getByRole('textbox', { name: 'Search' })).toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText('Column actions: Name'));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Filter by Name' }));
+  await waitFor(() => expect(screen.getByRole('textbox', { name: 'Filter: Name' })).toHaveFocus());
 });
 
 test.each([false, true])('keeps scroll locked until the last fullscreen table exits (reverse: %s)', (reverse) => {
@@ -797,10 +829,35 @@ test('moves and hides columns using the column controls', () => {
   expect(screen.getAllByRole('columnheader', { hidden: true })).toHaveLength(1);
 });
 
+test('does not show the empty message during a load or after results arrive', () => {
+  const defaultEmptyMessage = getStrings().NO_RECORDS_TO_DISPLAY;
+  const table = (isLoading: boolean, rows: Item[]) => (
+    <EditableTableV2
+      columns={columns}
+      data={rows}
+      clearAllFiltersLabel='Clear'
+      isLoading={isLoading}
+      renderEmptyRowsFallback={() => 'No items found'}
+    />
+  );
+  const view = render(table(true, []));
+  expect(screen.getByRole('progressbar')).toBeInTheDocument();
+  expect(screen.queryByText('No items found')).not.toBeInTheDocument();
+  expect(screen.queryByText(defaultEmptyMessage)).not.toBeInTheDocument();
+  view.rerender(table(false, []));
+  expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  expect(screen.getByText('No items found')).toBeInTheDocument();
+  expect(screen.queryByText(defaultEmptyMessage)).not.toBeInTheDocument();
+  view.rerender(table(false, data));
+  expect(screen.queryByText('No items found')).not.toBeInTheDocument();
+  expect(screen.getByText('Zebra')).toBeInTheDocument();
+});
+
 test('supports custom renderers, custom editors and row clicks', async () => {
   const user = userEvent.setup();
   const onSave = rstest.fn();
   const onRowClick = rstest.fn();
+  const onCustomRowClick = rstest.fn();
   render(
     <EditableTableV2
       columns={[
@@ -819,6 +876,7 @@ test('supports custom renderers, custom editors and row clicks', async () => {
       clearAllFiltersLabel='Clear'
       enableEditing
       onRowClick={onRowClick}
+      muiTableBodyRowProps={({ row }) => ({ 'aria-label': row.original.name, onClick: onCustomRowClick })}
     />
   );
   await user.click(screen.getByText('Zebra!'));
@@ -828,9 +886,11 @@ test('supports custom renderers, custom editors and row clicks', async () => {
   await user.click(screen.getByText('Save custom'));
   await waitFor(() => expect(onSave).toHaveBeenCalledWith(data[0], 'Oak', 'name'));
   expect(onRowClick).not.toHaveBeenCalled();
+  expect(screen.getByRole('row', { name: 'Zebra' })).toContainElement(screen.getByText('3'));
   await user.click(screen.getByText('3'));
   expect(onRowClick).toHaveBeenCalledWith(data[0]);
   expect(onRowClick).toHaveBeenCalledTimes(1);
+  expect(onCustomRowClick).toHaveBeenCalledTimes(1);
 });
 
 test('lets custom editor buttons handle Enter without restarting cell editing', async () => {
@@ -1042,7 +1102,7 @@ test('exposes typed filter metadata on generated TanStack columns', () => {
     if (!isMrtTable(table)) {
       table.getAllLeafColumns().forEach((column, index) => {
         const variant: EditableTableColumnV2<Item>['filterVariant'] = column.columnDef.meta?.filterVariant;
-        const options: string[] | undefined = column.columnDef.meta?.filterSelectOptions;
+        const options: EditableTableColumnV2<Item>['filterSelectOptions'] = column.columnDef.meta?.filterSelectOptions;
         expect(variant).toBe(variants[index]);
         expect(options).toEqual(definitions[index].filterSelectOptions);
       });

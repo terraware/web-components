@@ -26,6 +26,7 @@ import {
   IconButton,
   InputAdornment,
   InputLabel,
+  LinearProgress,
   ListItemIcon,
   MenuItem,
   Button as MuiButton,
@@ -35,16 +36,19 @@ import {
   SxProps,
   Table,
   TableBody,
+  TableBodyProps,
   TableCell,
   TableCellProps,
   TableContainerProps,
   TableHead,
   TablePagination,
   TableRow,
+  TableRowProps,
   TableSortLabel,
   TextField,
   Theme,
   Toolbar,
+  ToolbarProps,
   Tooltip,
 } from '@mui/material';
 import { alpha, darken, lighten, useTheme } from '@mui/material/styles';
@@ -72,6 +76,7 @@ import {
   EditableTableToolbarRoot,
 } from './ToolbarButtons';
 import { filterTooltip } from './filterTooltip';
+import { getFilterOptionLabel, getFilterOptionValue, toDateInputValue } from './filterValues';
 import { namedFilterFns, namedSortFns } from './functions';
 import { highlightValue } from './highlightValue';
 import { toInternalPinning, toPublicPinning } from './pinning';
@@ -98,6 +103,19 @@ export type {
 
 type Callback<TArgs, TResult> = (args: TArgs) => TResult;
 type CallbackArgs<T> = T extends (args: infer TArgs) => unknown ? TArgs : never;
+type Density = 'compact' | 'comfortable' | 'spacious';
+const densities = ['compact', 'comfortable', 'spacious'] as const;
+
+const useToolbarState = <T, TInitial>(controlled: T | undefined, initial: TInitial, onChange?: (value: T) => void) => {
+  const [uncontrolled, setUncontrolled] = useState<T | TInitial>(initial);
+  const update = (value: T) => {
+    if (controlled === undefined) {
+      setUncontrolled(value);
+    }
+    onChange?.(value);
+  };
+  return [controlled ?? uncontrolled, update] as const;
+};
 
 export type EditableTablePropsV2<TData extends object> = {
   clearAllFiltersLabel: string;
@@ -107,11 +125,20 @@ export type EditableTablePropsV2<TData extends object> = {
   enableEditing?: boolean;
   enableColumnOrdering?: boolean;
   enableColumnDragging?: boolean;
+  /** Override header dragging without changing the reorder controls in the columns menu. */
+  enableHeaderColumnDragging?: boolean;
   enableColumnActions?: boolean;
+  enableFilterByColumnMenuItem?: boolean;
   enableShowAllColumnsMenuItem?: boolean;
   showColumnsButton?: boolean;
   showGlobalFilterButton?: boolean;
   showColumnFiltersButton?: boolean;
+  showColumnFilters?: boolean;
+  onShowColumnFiltersChange?: (show: boolean) => void;
+  showGlobalFilter?: boolean;
+  onShowGlobalFilterChange?: (show: boolean) => void;
+  density?: Density;
+  onDensityChange?: (density: Density) => void;
   showDensityButton?: boolean;
   showFullScreenButton?: boolean;
   enableColumnPinning?: boolean;
@@ -126,11 +153,23 @@ export type EditableTablePropsV2<TData extends object> = {
   enablePagination?: boolean;
   enableBottomToolbar?: boolean;
   enableTopToolbar?: boolean;
+  isLoading?: boolean;
+  showLoadingProgress?: boolean;
   initialSorting?: { id: string; desc: boolean }[];
   onClearAllFilters?: () => void;
   onRowClick?: (row: TData) => void;
   renderToolbarInternalActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
   renderTopToolbarCustomActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
+  renderEmptyRowsFallback?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
+  muiTopToolbarProps?: ToolbarProps;
+  muiTableBodyProps?: TableBodyProps;
+  muiTableBodyRowProps?:
+    | TableRowProps
+    | Callback<
+        | CallbackArgs<NonNullable<EditableTableProps<TData>['tableOptions']>['muiTableBodyRowProps']>
+        | { row: Row<typeof editableTableFeatures, TData>; table: EditableTableInstanceV2<TData> },
+        TableRowProps
+      >;
   muiTableHeadCellProps?:
     | TableCellProps
     | Callback<
@@ -256,6 +295,7 @@ const ColumnFilter = <TData extends object>({
   const placeholder = strings.FILTER_BY_COLUMN.replace('{column}', definition.header);
   const value = column.getFilterValue();
   if (definition.filterVariant === 'range' || definition.filterVariant === 'date-range') {
+    const isDate = definition.filterVariant === 'date-range';
     const range = Array.isArray(value) ? value : ['', ''];
     return (
       <Box display='flex' gap={1}>
@@ -265,15 +305,15 @@ const ColumnFilter = <TData extends object>({
             size='small'
             variant='standard'
             placeholder={index === 0 ? strings.MIN : strings.MAX}
-            type={definition.filterVariant === 'date-range' ? 'date' : 'number'}
-            value={range[index] ?? ''}
+            type={isDate ? 'date' : 'number'}
+            value={isDate ? toDateInputValue(range[index]) : (range[index] ?? '')}
             slotProps={{
               htmlInput: { 'aria-label': `${label} ${index === 0 ? strings.MIN : strings.MAX}` },
             }}
             onChange={(event) => {
               const next = [...range];
               next[index] = event.target.value;
-              column.setFilterValue(next.some((entry) => entry !== '') ? next : undefined);
+              column.setFilterValue(isActiveFilter({ value: next }) ? next : undefined);
             }}
           />
         ))}
@@ -282,6 +322,7 @@ const ColumnFilter = <TData extends object>({
   }
   const multiple = definition.filterVariant === 'multi-select';
   const select = multiple || definition.filterVariant === 'select';
+  const optionLabel = (optionValue: unknown) => getFilterOptionLabel(definition.filterSelectOptions, optionValue);
   return (
     <TextField
       fullWidth
@@ -319,7 +360,7 @@ const ColumnFilter = <TData extends object>({
           displayEmpty: true,
           'aria-label': label,
           renderValue: (selected) =>
-            (Array.isArray(selected) ? selected.join(', ') : String(selected ?? '')) || (
+            (Array.isArray(selected) ? selected.map(optionLabel).join(', ') : optionLabel(selected)) || (
               <Box sx={{ opacity: 0.5 }}>{placeholder}</Box>
             ),
         },
@@ -327,11 +368,14 @@ const ColumnFilter = <TData extends object>({
     >
       {select && !multiple && <MenuItem value=''>{strings.ALL}</MenuItem>}
       {select &&
-        definition.filterSelectOptions?.map((option) => (
-          <MenuItem key={option} value={option}>
-            {option}
-          </MenuItem>
-        ))}
+        definition.filterSelectOptions?.map((option) => {
+          const optionValue = getFilterOptionValue(option);
+          return (
+            <MenuItem key={optionValue} value={optionValue}>
+              {typeof option === 'string' ? option : option.label}
+            </MenuItem>
+          );
+        })}
     </TextField>
   );
 };
@@ -354,11 +398,19 @@ const EditableTableV2 = <TData extends object>({
   enableEditing = false,
   enableColumnOrdering = false,
   enableColumnDragging = false,
+  enableHeaderColumnDragging = enableColumnDragging || enableColumnOrdering,
   enableColumnActions = true,
+  enableFilterByColumnMenuItem = false,
   enableShowAllColumnsMenuItem = true,
   showColumnsButton = false,
   showGlobalFilterButton = false,
   showColumnFiltersButton = false,
+  showColumnFilters,
+  onShowColumnFiltersChange,
+  showGlobalFilter,
+  onShowGlobalFilterChange,
+  density: controlledDensity,
+  onDensityChange,
   showDensityButton = false,
   showFullScreenButton = false,
   enableColumnPinning = false,
@@ -373,11 +425,17 @@ const EditableTableV2 = <TData extends object>({
   enablePagination = true,
   enableBottomToolbar = true,
   enableTopToolbar = true,
+  isLoading = false,
+  showLoadingProgress = true,
   initialSorting,
   onClearAllFilters,
   onRowClick,
   renderToolbarInternalActions,
   renderTopToolbarCustomActions,
+  renderEmptyRowsFallback,
+  muiTopToolbarProps,
+  muiTableBodyProps,
+  muiTableBodyRowProps,
   muiTableHeadCellProps,
   muiTableBodyCellProps,
   tableOptions,
@@ -387,12 +445,22 @@ const EditableTableV2 = <TData extends object>({
   const strings = useStrings();
   const theme = useTheme();
   const [editingCell, setEditingCell] = useState<{ id: string; original: TData } | null>(null);
-  const [globalFilterVisible, setGlobalFilterVisible] = useState(true);
-  const [columnFiltersVisible, setColumnFiltersVisible] = useState(false);
-  const [density, setDensity] = useState<number>();
+  const [globalFilterVisible, setGlobalFilterVisible] = useToolbarState(
+    showGlobalFilter,
+    true,
+    onShowGlobalFilterChange
+  );
+  const [columnFiltersVisible, setColumnFiltersVisible] = useToolbarState(
+    showColumnFilters,
+    false,
+    onShowColumnFiltersChange
+  );
+  const [density, setDensity] = useToolbarState(controlledDensity, undefined, onDensityChange);
+  const densityIndex = densities.indexOf(density ?? 'comfortable');
   const [fullScreen, setFullScreen] = useState(false);
   const [actionMenuColumnId, setMenuColumnId] = useState<string | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const filterFocusColumn = useRef<string | null>(null);
   const [columnsButtonCount, setColumnsButtonCount] = useState(0);
   const registerColumnsButton = useCallback(() => {
     setColumnsButtonCount((count) => count + 1);
@@ -581,6 +649,36 @@ const EditableTableV2 = <TData extends object>({
     theme.direction
   );
   const rows = table.getRowModel().rows;
+  const getBodyRowProps = (row: Row<typeof editableTableFeatures, TData>): TableRowProps => {
+    const { onClick, sx, ...props } =
+      (typeof muiTableBodyRowProps === 'function' ? muiTableBodyRowProps({ row, table }) : muiTableBodyRowProps) ?? {};
+    return {
+      ...props,
+      onClick:
+        onClick || onRowClick
+          ? (event) => {
+              onClick?.(event);
+              if (!event.defaultPrevented) {
+                onRowClick?.(row.original);
+              }
+            }
+          : undefined,
+      sx: [
+        (theme) => {
+          const background = theme.palette.background.default;
+          const hoverColor = alpha(
+            theme.palette.mode === 'dark' ? lighten(background, 0.3) : darken(background, 0.3),
+            0.3
+          );
+          return {
+            cursor: onRowClick || onClick ? 'pointer' : 'default',
+            '&:hover > td': { backgroundImage: `linear-gradient(${hoverColor}, ${hoverColor})` },
+          };
+        },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ],
+    };
+  };
   useEffect(() => {
     if (editingCell && !rows.some((row) => row.getVisibleCells().some((cell) => cell.id === editingCell.id))) {
       setEditingCell(null);
@@ -744,12 +842,12 @@ const EditableTableV2 = <TData extends object>({
         table,
         globalFilterVisible,
         columnFiltersVisible,
-        density: density ?? 1,
+        density: densityIndex,
         fullScreen,
         registerColumnsButton,
-        toggleGlobalFilter: () => setGlobalFilterVisible((visible) => !visible),
-        toggleColumnFilters: () => setColumnFiltersVisible((visible) => !visible),
-        toggleDensity: () => setDensity((value) => ((value ?? 1) + 2) % 3),
+        toggleGlobalFilter: () => setGlobalFilterVisible(!globalFilterVisible),
+        toggleColumnFilters: () => setColumnFiltersVisible(!columnFiltersVisible),
+        toggleDensity: () => setDensity(densities[(densityIndex + 2) % densities.length]),
         toggleFullScreen: () => setFullScreen((value) => !value),
         openColumns: (anchor) => {
           setMenuColumnId(null);
@@ -761,7 +859,7 @@ const EditableTableV2 = <TData extends object>({
       sx={[
         ...(Array.isArray(sx) ? sx : [sx]),
         ...(showDensityButton || density !== undefined
-          ? [{ '& td': { py: density === 0 ? '4px' : density === 2 ? '24px' : '16px' } }]
+          ? [{ '& td': { py: density === 'compact' ? '4px' : density === 'spacious' ? '24px' : '16px' } }]
           : []),
         ...(fullScreen
           ? [{ position: 'fixed', inset: 0, m: 0, p: 0, zIndex: 1200, bgcolor: 'background.paper', overflow: 'auto' }]
@@ -772,14 +870,18 @@ const EditableTableV2 = <TData extends object>({
         {enableTopToolbar && (
           <Toolbar
             disableGutters
-            sx={{
-              gap: 1,
-              flexWrap: 'wrap',
-              alignItems: 'flex-start',
-              p: 1,
-              minHeight: '56px !important',
-              boxSizing: 'border-box',
-            }}
+            {...muiTopToolbarProps}
+            sx={[
+              {
+                gap: 1,
+                flexWrap: 'wrap',
+                alignItems: 'flex-start',
+                p: 1,
+                minHeight: '56px !important',
+                boxSizing: 'border-box',
+              },
+              ...(Array.isArray(muiTopToolbarProps?.sx) ? muiTopToolbarProps.sx : [muiTopToolbarProps?.sx]),
+            ]}
           >
             {positionGlobalFilter === 'left' && searchField}
             {renderTopToolbarCustomActions?.({ table })}
@@ -807,12 +909,27 @@ const EditableTableV2 = <TData extends object>({
             </Box>
           </Toolbar>
         )}
+        {isLoading && showLoadingProgress && <LinearProgress />}
         <ColumnDragMenu
           ids={allColumns.map((column) => column.id)}
           onDragEnd={reorderColumns}
           anchorEl={menuAnchor}
           open={!!menuAnchor && (!actionMenuColumnId || !!menuColumnId)}
           onClose={() => setMenuAnchor(null)}
+          slotProps={{
+            transition: {
+              onExited: () => {
+                const id = filterFocusColumn.current;
+                filterFocusColumn.current = null;
+                if (id !== null) {
+                  const header = Array.from(tableRef.current?.querySelectorAll<HTMLElement>('thead th') ?? []).find(
+                    (cell) => cell.dataset.columnId === id
+                  );
+                  header?.querySelector<HTMLElement>('[role="combobox"], input:not([aria-hidden="true"])')?.focus();
+                }
+              },
+            },
+          }}
         >
           {menuColumnId &&
             table.getColumn(menuColumnId)?.getCanSort() &&
@@ -863,7 +980,18 @@ const EditableTableV2 = <TData extends object>({
             </ColumnActionMenuItemV2>
           )}
           {menuColumnId && table.getColumn(menuColumnId)?.getCanFilter() && (
-            <ColumnActionMenuItemV2 icon={<FilterList />} disabled divider={enableHiding || enableColumnPinning}>
+            <ColumnActionMenuItemV2
+              icon={<FilterList />}
+              disabled={!enableFilterByColumnMenuItem}
+              divider={enableHiding || enableColumnPinning}
+              onClick={() => {
+                filterFocusColumn.current = menuColumnId;
+                if (!columnFiltersVisible) {
+                  setColumnFiltersVisible(true);
+                }
+                setMenuAnchor(null);
+              }}
+            >
               {strings.FILTER_BY_COLUMN.replace('{column}', definitions.get(menuColumnId)!.header)}
             </ColumnActionMenuItemV2>
           )}
@@ -1014,7 +1142,7 @@ const EditableTableV2 = <TData extends object>({
           ids={orderedColumns.map((column) => column.id)}
           onDragEnd={reorderColumns}
         >
-          <Table ref={tableRef} sx={{ minWidth: table.getTotalSize() }}>
+          <Table ref={tableRef} aria-busy={isLoading || undefined} sx={{ minWidth: table.getTotalSize() }}>
             <TableHead>
               <TableRow>
                 {orderedColumns.map((column) => {
@@ -1048,7 +1176,7 @@ const EditableTableV2 = <TData extends object>({
                       data-pinned={column.getIsPinned() ? 'true' : undefined}
                       dragId={column.id}
                       label={definitions.get(column.id)!.header}
-                      enabled={enableColumnDragging || enableColumnOrdering}
+                      enabled={enableHeaderColumnDragging}
                       sortDirection={column.getIsSorted() || false}
                       sx={[
                         (theme) => ({
@@ -1118,23 +1246,9 @@ const EditableTableV2 = <TData extends object>({
                 })}
               </TableRow>
             </TableHead>
-            <TableBody>
+            <TableBody {...muiTableBodyProps}>
               {rows.map((row, rowIndex) => (
-                <TableRow
-                  key={row.id}
-                  onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                  sx={(theme) => {
-                    const background = theme.palette.background.default;
-                    const hoverColor = alpha(
-                      theme.palette.mode === 'dark' ? lighten(background, 0.3) : darken(background, 0.3),
-                      0.3
-                    );
-                    return {
-                      cursor: onRowClick ? 'pointer' : 'default',
-                      '&:hover > td': { backgroundImage: `linear-gradient(${hoverColor}, ${hoverColor})` },
-                    };
-                  }}
-                >
+                <TableRow {...getBodyRowProps(row)} key={row.id}>
                   {physicalColumnOrder(
                     row.getStartVisibleCells(),
                     row.getCenterVisibleCells(),
@@ -1229,9 +1343,11 @@ const EditableTableV2 = <TData extends object>({
                   })}
                 </TableRow>
               ))}
-              {!rows.length && (
+              {!isLoading && rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={Math.max(1, visibleColumns.length)}>{strings.NO_RECORDS_TO_DISPLAY}</TableCell>
+                  <TableCell colSpan={Math.max(1, visibleColumns.length)}>
+                    {renderEmptyRowsFallback?.({ table }) ?? strings.NO_RECORDS_TO_DISPLAY}
+                  </TableCell>
                 </TableRow>
               )}
             </TableBody>

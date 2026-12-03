@@ -94,6 +94,38 @@ const createRows = (rowCount: number): RowData[] =>
     }
   });
 
+const rowStateColumns: EditableTableColumnV2<RowData>[] = [
+  { id: 'name', header: 'Name', accessorKey: 'name' },
+  { id: 'occupation', header: 'Occupation', accessorKey: 'occupation' },
+];
+
+export const LoadingAndEmpty = () => (
+  <Box sx={{ display: 'grid', gap: 3 }}>
+    <Box
+      sx={{
+        '& .MuiLinearProgress-bar1Indeterminate': { animation: 'none', left: '20%', right: '45%' },
+        '& .MuiLinearProgress-bar2Indeterminate': { display: 'none' },
+      }}
+    >
+      <EditableTableV2
+        clearAllFiltersLabel='Clear'
+        columns={rowStateColumns}
+        data={createRows(3)}
+        enablePagination={false}
+        isLoading
+        showLoadingProgress
+      />
+    </Box>
+    <EditableTableV2
+      clearAllFiltersLabel='Clear'
+      columns={rowStateColumns}
+      data={[]}
+      enablePagination={false}
+      renderEmptyRowsFallback={() => 'No matching people found.'}
+    />
+  </Box>
+);
+
 const EditableTableWithStateV2 = ({
   rowCount = 50,
   scenario = 'default',
@@ -306,6 +338,42 @@ export const WithPinnedColumns = () => <EditableTableWithStateV2 rowCount={50} p
 export const WithClearAllFilters = () => <EditableTableWithStateV2 scenario='clearAllFilters' />;
 
 export const WithOccupationFilter = () => <EditableTableWithStateV2 scenario='occupationFilter' />;
+
+export const WithSavedFilters = () => (
+  <EditableTableV2
+    clearAllFiltersLabel='Clear filters'
+    columns={[
+      { id: 'name', header: 'Project', accessorKey: 'name' },
+      {
+        id: 'status',
+        header: 'Status',
+        accessorKey: 'status',
+        filterVariant: 'select',
+        filterSelectOptions: [
+          { value: 'active', label: 'In progress' },
+          { value: 'closed', label: 'Completed' },
+        ],
+      },
+      { id: 'date', header: 'Start date', accessorKey: 'date', filterVariant: 'date-range' },
+    ]}
+    data={[
+      { name: 'Riverside', status: 'active', date: '2025-01-10' },
+      { name: 'Hillside', status: 'closed', date: '2025-01-20' },
+      { name: 'Lakeside', status: 'active', date: '2025-02-01' },
+    ]}
+    enableColumnFilters
+    enablePagination={false}
+    showColumnFilters
+    tableOptions={{
+      initialState: {
+        columnFilters: [
+          { id: 'status', value: 'active' },
+          { id: 'date', value: ['2025-01-01T00:00:00Z', '2025-01-31T23:59:59Z'] },
+        ],
+      },
+    }}
+  />
+);
 
 export const WithoutPagination = () => <EditableTableWithStateV2 scenario='withoutPagination' rowCount={20} />;
 
