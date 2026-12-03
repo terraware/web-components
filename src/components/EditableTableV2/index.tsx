@@ -4,7 +4,6 @@ import { DragEndEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import {
   ArrowDownward,
-  ArrowUpward,
   ClearAll,
   Close,
   FilterAlt,
@@ -21,6 +20,7 @@ import {
 import {
   Box,
   Checkbox,
+  Collapse,
   Divider,
   FormControlLabel,
   IconButton,
@@ -689,6 +689,11 @@ const EditableTableV2 = <TData extends object>({
   }, [actionMenuColumnId, menuColumnId]);
   const visibleColumns = table.getVisibleLeafColumns();
   const allColumns = [...table.getStartLeafColumns(), ...table.getCenterLeafColumns(), ...table.getEndLeafColumns()];
+  const managerColumns = allColumns.filter((column) => definitions.get(column.id)?.header.trim());
+  const initialOrder = [
+    ...new Set([...(initialState?.columnOrder ?? []).filter((id) => definitions.has(id)), ...definitions.keys()]),
+  ];
+  const canResetOrder = table.getAllLeafColumns().some((column, index) => column.id !== initialOrder[index]);
   const orderedColumns = physicalColumnOrder(
     table.getStartVisibleLeafColumns(),
     table.getCenterVisibleLeafColumns(),
@@ -736,6 +741,7 @@ const EditableTableV2 = <TData extends object>({
     table.options.pageCount !== undefined &&
     table.options.pageCount >= -1 &&
     table.options.rowCount === undefined;
+  const showFirstLastPageButtons = table.getPageCount() > 2;
   const nextPageButton = { disabled: !table.getCanNextPage() };
   const lastPageButton = {
     disabled: table.getPageCount() < 0 || !table.getCanNextPage(),
@@ -782,8 +788,17 @@ const EditableTableV2 = <TData extends object>({
     }
   }
   const controlsEnabled = enableHiding || enableColumnOrdering || enableColumnPinning;
+  const hasColumnActions = (column: Column<typeof editableTableFeatures, TData>) => {
+    const enabled = definitions.get(column.id)?.enableColumnActions;
+    return (
+      (enableColumnActions || enabled) &&
+      enabled !== false &&
+      (column.getCanSort() || column.getCanFilter() || controlsEnabled)
+    );
+  };
   const columnManagerReachable = columnsButtonCount > 0;
-  const hideableColumns = table.getAllLeafColumns().filter((column) => column.getCanHide());
+  const hideableColumns = allColumns.filter((column) => column.getCanHide());
+  const hideableManagerColumns = managerColumns.filter((column) => column.getCanHide());
   const filtersVisible = enableColumnFilters && columnFiltersVisible;
 
   useEffect(() => {
@@ -810,31 +825,6 @@ const EditableTableV2 = <TData extends object>({
     };
   }, [fullScreen]);
 
-  const moveColumn = (id: string, offset: number) => {
-    const index = allColumns.findIndex((column) => column.id === id);
-    const column = allColumns[index];
-    const target = allColumns[index + offset];
-    if (!column || !target || column.getIsPinned() !== target.getIsPinned()) {
-      return;
-    }
-    const swap = (order: string[]) => {
-      const from = order.indexOf(id);
-      const to = order.indexOf(target.id);
-      if (from < 0 || to < 0) {
-        return order;
-      }
-      const next = [...order];
-      [next[from], next[to]] = [next[to], next[from]];
-      return next;
-    };
-    const pinned = column.getIsPinned();
-    if (pinned) {
-      table.setColumnPinning((current) => ({ ...current, [pinned]: swap(current[pinned]) }));
-    } else {
-      table.setColumnOrder(swap(table.getAllLeafColumns().map((column) => column.id)));
-    }
-  };
-
   const reorderColumns = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) {
       return;
@@ -856,31 +846,40 @@ const EditableTableV2 = <TData extends object>({
     }
   };
 
-  const searchField = table.options.enableGlobalFilter && globalFilterVisible && (
-    <TextField
-      placeholder={strings.SEARCH}
-      size='small'
-      slotProps={{
-        htmlInput: { 'aria-label': strings.SEARCH },
-        input: {
-          startAdornment: <Search sx={{ mr: '4px' }} />,
-          endAdornment: (
-            <InputAdornment position='end'>
-              <IconButton
-                size='small'
-                aria-label={strings.CLEAR_SEARCH}
-                disabled={!table.state.globalFilter}
-                onClick={() => table.setGlobalFilter('')}
-              >
-                <Close />
-              </IconButton>
-            </InputAdornment>
-          ),
-        },
-      }}
-      value={table.state.globalFilter ?? ''}
-      onChange={(event) => table.setGlobalFilter(event.target.value)}
-    />
+  const searchField = table.options.enableGlobalFilter && (
+    <Collapse
+      in={globalFilterVisible}
+      mountOnEnter
+      orientation='horizontal'
+      unmountOnExit
+      onEnter={(node) => node.querySelector('input')?.focus()}
+    >
+      <TextField
+        autoFocus
+        placeholder={strings.SEARCH}
+        size='small'
+        slotProps={{
+          htmlInput: { 'aria-label': strings.SEARCH },
+          input: {
+            startAdornment: <Search sx={{ mr: '4px' }} />,
+            endAdornment: (
+              <InputAdornment position='end'>
+                <IconButton
+                  size='small'
+                  aria-label={strings.CLEAR_SEARCH}
+                  disabled={!table.state.globalFilter}
+                  onClick={() => table.setGlobalFilter('')}
+                >
+                  <Close />
+                </IconButton>
+              </InputAdornment>
+            ),
+          },
+        }}
+        value={table.state.globalFilter ?? ''}
+        onChange={(event) => table.setGlobalFilter(event.target.value)}
+      />
+    </Collapse>
   );
 
   return (
@@ -958,7 +957,7 @@ const EditableTableV2 = <TData extends object>({
         )}
         {isLoading && showLoadingProgress && <LinearProgress />}
         <ColumnDragMenu
-          ids={allColumns.map((column) => column.id)}
+          ids={managerColumns.map((column) => column.id)}
           onDragEnd={reorderColumns}
           anchorEl={menuAnchor}
           open={!!menuAnchor && (!actionMenuColumnId || !!menuColumnId)}
@@ -1075,7 +1074,8 @@ const EditableTableV2 = <TData extends object>({
             <ColumnActionMenuItemV2
               icon={<VisibilityOff />}
               disabled={
-                !table.getColumn(menuColumnId)?.getCanHide() || (!columnManagerReachable && orderedColumns.length === 1)
+                !table.getColumn(menuColumnId)?.getCanHide() ||
+                (!columnManagerReachable && orderedColumns.filter(hasColumnActions).length <= 1)
               }
               onClick={() => {
                 table.getColumn(menuColumnId)?.toggleVisibility(false);
@@ -1088,105 +1088,107 @@ const EditableTableV2 = <TData extends object>({
           {menuColumnId && enableHiding && enableShowAllColumnsMenuItem && (
             <ColumnActionMenuItemV2
               icon={<ViewColumn />}
-              disabled={table.getAllLeafColumns().every((column) => column.getIsVisible() || !column.getCanHide())}
+              disabled={hideableColumns.every((column) => column.getIsVisible())}
               onClick={() => {
-                table
-                  .getAllLeafColumns()
-                  .filter((column) => column.getCanHide())
-                  .forEach((column) => column.toggleVisibility(true));
+                hideableColumns.forEach((column) => column.toggleVisibility(true));
                 setMenuAnchor(null);
               }}
             >
               {strings.TABLE_SHOW_ALL_COLUMNS}
             </ColumnActionMenuItemV2>
           )}
-          {!menuColumnId && enableHiding && (
+          {!menuColumnId && controlsEnabled && (
             <Box display='flex' justifyContent='space-between' px={1} pb={1}>
-              <MuiButton
-                disabled={
-                  !hideableColumns.some((column) => column.getIsVisible()) ||
-                  (!columnManagerReachable && orderedColumns.every((column) => column.getCanHide()))
-                }
-                onClick={() => hideableColumns.forEach((column) => column.toggleVisibility(false))}
-              >
-                {strings.TABLE_HIDE_ALL}
-              </MuiButton>
-              <MuiButton
-                disabled={hideableColumns.every((column) => column.getIsVisible())}
-                onClick={() => hideableColumns.forEach((column) => column.toggleVisibility(true))}
-              >
-                {strings.TABLE_SHOW_ALL}
-              </MuiButton>
+              {enableHiding && (
+                <MuiButton
+                  disabled={
+                    !hideableManagerColumns.some((column) => column.getIsVisible()) ||
+                    (!columnManagerReachable &&
+                      orderedColumns.every((column) => hideableManagerColumns.includes(column)))
+                  }
+                  onClick={() => hideableManagerColumns.forEach((column) => column.toggleVisibility(false))}
+                >
+                  {strings.TABLE_HIDE_ALL}
+                </MuiButton>
+              )}
+              {enableColumnOrdering && (
+                <MuiButton disabled={!canResetOrder} onClick={() => table.setColumnOrder(initialOrder)}>
+                  {strings.RESET_ORDER}
+                </MuiButton>
+              )}
+              {enableColumnPinning && (
+                <MuiButton disabled={!table.getIsSomeColumnsPinned()} onClick={() => table.resetColumnPinning(true)}>
+                  {strings.UNPIN_ALL}
+                </MuiButton>
+              )}
+              {enableHiding && (
+                <MuiButton
+                  disabled={hideableColumns.every((column) => column.getIsVisible())}
+                  onClick={() => hideableColumns.forEach((column) => column.toggleVisibility(true))}
+                >
+                  {strings.TABLE_SHOW_ALL}
+                </MuiButton>
+              )}
             </Box>
           )}
           {!menuColumnId && controlsEnabled && <Divider />}
-          {allColumns.map(
-            (column, index) =>
-              !menuColumnId &&
-              controlsEnabled && (
+          {!menuColumnId &&
+            controlsEnabled &&
+            managerColumns.map((column) => {
+              const label = definitions.get(column.id)!.header;
+              const pins = column.getIsPinned()
+                ? [{ direction: false, title: strings.TABLE_UNPIN, rotation: 0 } as const]
+                : ([
+                    { direction: 'start', title: strings.TABLE_PIN_LEFT, rotation: 90 },
+                    { direction: 'end', title: strings.TABLE_PIN_RIGHT, rotation: -90 },
+                  ] as const);
+              return (
                 <DraggableColumnItem
                   key={column.id}
                   id={column.id}
-                  label={definitions.get(column.id)!.header}
-                  enabled={enableColumnOrdering}
+                  label={label}
+                  enabled={enableColumnOrdering && definitions.get(column.id)?.enableColumnDragging !== false}
                   disableRipple
-                  sx={{ my: 0, py: '6px', pl: '16px' }}
+                  sx={{ gap: '8px', my: 0, py: '6px', pl: '16px' }}
                 >
                   <ColumnDragHandle />
-                  <FormControlLabel
-                    label={definitions.get(column.id)?.header}
-                    slotProps={{ typography: { sx: { mb: 0 } } }}
-                    control={
-                      <Switch
-                        checked={column.getIsVisible()}
-                        disabled={
-                          !enableHiding ||
-                          !column.getCanHide() ||
-                          (!columnManagerReachable && column.getIsVisible() && orderedColumns.length === 1)
-                        }
-                        onChange={column.getToggleVisibilityHandler()}
-                      />
-                    }
-                  />
-                  {enableColumnOrdering && (
-                    <>
-                      <IconButton
-                        aria-label={`${strings.TABLE_MOVE_BACK}: ${definitions.get(column.id)?.header}`}
-                        disabled={allColumns[index - 1]?.getIsPinned() !== column.getIsPinned()}
-                        onClick={() => moveColumn(column.id, -1)}
-                      >
-                        <ArrowUpward />
-                      </IconButton>
-                      <IconButton
-                        aria-label={`${strings.TABLE_MOVE_FORWARD}: ${definitions.get(column.id)?.header}`}
-                        disabled={allColumns[index + 1]?.getIsPinned() !== column.getIsPinned()}
-                        onClick={() => moveColumn(column.id, 1)}
-                      >
-                        <ArrowDownward />
-                      </IconButton>
-                    </>
-                  )}
                   {enableColumnPinning && (
-                    <TextField
-                      select
-                      size='small'
-                      label={strings.TABLE_PIN}
-                      disabled={!column.getCanPin()}
-                      value={column.getIsPinned() === 'start' ? 'left' : column.getIsPinned() === 'end' ? 'right' : ''}
-                      onChange={(event) =>
-                        column.pin(
-                          event.target.value === 'left' ? 'start' : event.target.value === 'right' ? 'end' : false
-                        )
+                    <Box minWidth={70} textAlign='center'>
+                      {column.getCanPin() &&
+                        pins.map(({ direction, title, rotation }) => (
+                          <Tooltip key={title} title={title}>
+                            <IconButton
+                              aria-label={`${title}: ${label}`}
+                              size='small'
+                              onClick={() => column.pin(direction)}
+                            >
+                              <PushPin sx={{ transform: `rotate(${rotation}deg)` }} />
+                            </IconButton>
+                          </Tooltip>
+                        ))}
+                    </Box>
+                  )}
+                  {enableHiding ? (
+                    <FormControlLabel
+                      label={label}
+                      slotProps={{ typography: { sx: { mb: 0 } } }}
+                      control={
+                        <Switch
+                          checked={column.getIsVisible()}
+                          disabled={
+                            !column.getCanHide() ||
+                            (!columnManagerReachable && column.getIsVisible() && orderedColumns.length === 1)
+                          }
+                          onChange={column.getToggleVisibilityHandler()}
+                        />
                       }
-                    >
-                      <MenuItem value=''>{strings.TABLE_UNPIN}</MenuItem>
-                      <MenuItem value='left'>{strings.TABLE_PIN_LEFT}</MenuItem>
-                      <MenuItem value='right'>{strings.TABLE_PIN_RIGHT}</MenuItem>
-                    </TextField>
+                    />
+                  ) : (
+                    label
                   )}
                 </DraggableColumnItem>
-              )
-          )}
+              );
+            })}
         </ColumnDragMenu>
         <ColumnDragTableContainer
           {...containerProps}
@@ -1197,6 +1199,7 @@ const EditableTableV2 = <TData extends object>({
             <TableHead>
               <TableRow>
                 {orderedColumns.map((column) => {
+                  const definition = definitions.get(column.id)!;
                   const headCellProps =
                     typeof muiTableHeadCellProps === 'function'
                       ? muiTableHeadCellProps({ column, table })
@@ -1227,7 +1230,7 @@ const EditableTableV2 = <TData extends object>({
                       data-pinned={column.getIsPinned() ? 'true' : undefined}
                       dragId={column.id}
                       label={definitions.get(column.id)!.header}
-                      enabled={enableHeaderColumnDragging}
+                      enabled={enableHeaderColumnDragging && definition.enableColumnDragging !== false}
                       sortDirection={column.getIsSorted() || false}
                       sx={[
                         (theme) => ({
@@ -1267,7 +1270,7 @@ const EditableTableV2 = <TData extends object>({
                           header
                         )}
                         <ColumnDragHandle />
-                        {enableColumnActions && (column.getCanSort() || column.getCanFilter() || controlsEnabled) && (
+                        {hasColumnActions(column) && (
                           <IconButton
                             size='small'
                             sx={{
@@ -1411,8 +1414,8 @@ const EditableTableV2 = <TData extends object>({
               boxShadow: `0 1px 2px -1px ${alpha(theme.palette.grey[700], 0.5)} inset`,
               '& .MuiTablePagination-displayedRows': { ...theme.typography.body2, color: 'text.primary' },
             })}
-            showFirstButton
-            showLastButton
+            showFirstButton={showFirstLastPageButtons}
+            showLastButton={showFirstLastPageButtons}
             count={pageCountWithoutRowCount ? -1 : table.getRowCount()}
             slots={{ selectLabel: InputLabel, select: Select }}
             slotProps={{

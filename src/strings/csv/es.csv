@@ -72,6 +72,8 @@ ROWS_PER_PAGE,Filas por página,ff461aa5
 UNABLE_TO_SAVE_CHANGES_PLEASE_TRY_AGAIN,"No se pudieron guardar los cambios. Por favor, inténtelo de nuevo.",85668916
 SEARCH,Buscar,9f30c236
 TABLE_SHOW_ALL,Mostrar todo,3208186f
+RESET_ORDER,Restablecer orden,0c60e525
+UNPIN_ALL,Desanclar todo,60c1e517
 TABLE_SHOW_ALL_COLUMNS,Mostrar todas las columnas,2a5e28e5
 TABLE_SORT_ASCENDING,Ordenar por {column} ascendente,a9a8f74e
 TABLE_SORT_DESCENDING,Ordenar por {column} descendente,48cf7e0a
