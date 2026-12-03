@@ -70,6 +70,8 @@ export type EditableTableOptionsV2<TData extends object> = Partial<
   };
   onColumnPinningChange?: (updater: Updater<EditableTableColumnPinningV2>) => void;
   onRowSelectionChange?: (updater: Updater<RowSelection>) => void;
+  enableSelectAll?: boolean;
+  selectAllMode?: 'page' | 'all';
 };
 export type EditableTableCellContextV2<TData extends object> = EditableTableCellContext<TData> & {
   table?: EditableTableInstance<TData>;
