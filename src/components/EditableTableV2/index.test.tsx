@@ -69,6 +69,50 @@ test('uses controlled selection and does not activate the row when selecting it'
   expect(opened).toBe(false);
 });
 
+test('selects only the current page and retains selections on other pages', async () => {
+  const user = userEvent.setup();
+  const strings = getStrings();
+  render(
+    <EditableTableV2
+      columns={columns}
+      data={[...data, { id: 'c', name: 'Cedar', count: 2 }, { id: 'd', name: 'Oak', count: 4 }]}
+      clearAllFiltersLabel='Clear'
+      tableOptions={{
+        getRowId: (item) => item.id,
+        enableRowSelection: (row) => row.original.id !== 'd',
+        initialState: { pagination: { pageIndex: 0, pageSize: 2 } },
+      }}
+    />
+  );
+  const selectAll = screen.getByRole('checkbox', { name: strings.TABLE_SELECT_ALL_ROWS });
+  const rowCheckbox = (name: string) =>
+    within(screen.getByText(name).closest('tr')!).getByRole('checkbox', { name: strings.TABLE_SELECT_ROW });
+  await user.click(rowCheckbox('Zebra'));
+  expect(selectAll).toBePartiallyChecked();
+  await user.click(selectAll);
+  expect(rowCheckbox('Acacia')).toBeChecked();
+  await user.click(screen.getByLabelText(strings.NEXT_PAGE));
+  expect(rowCheckbox('Cedar')).not.toBeChecked();
+  await user.click(selectAll);
+  expect(rowCheckbox('Cedar')).toBeChecked();
+  expect(rowCheckbox('Oak')).toBeDisabled();
+  expect(rowCheckbox('Oak')).not.toBeChecked();
+  await user.click(selectAll);
+  expect(rowCheckbox('Cedar')).not.toBeChecked();
+  await user.click(screen.getByLabelText(strings.PREVIOUS_PAGE));
+  expect(selectAll).toBeChecked();
+  await user.click(rowCheckbox('Zebra'));
+  await user.click(rowCheckbox('Zebra'));
+  await user.click(selectAll);
+  expect(rowCheckbox('Zebra')).not.toBeChecked();
+  expect(rowCheckbox('Acacia')).not.toBeChecked();
+  await user.keyboard('{Shift>}');
+  await user.click(rowCheckbox('Acacia'));
+  await user.keyboard('{/Shift}');
+  expect(rowCheckbox('Zebra')).not.toBeChecked();
+  expect(rowCheckbox('Acacia')).toBeChecked();
+});
+
 test.each(['left', 'right'] as const)(
   'moves columns within the %s pin group without crossing its boundaries',
   async (side) => {

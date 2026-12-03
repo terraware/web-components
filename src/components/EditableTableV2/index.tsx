@@ -667,7 +667,15 @@ const EditableTableV2 = <TData extends object>({
   );
 
   const persistFilters = stickyFilters && !!storageKey && tableOptions?.state?.columnFilters === undefined;
-  const { state, initialState, onColumnPinningChange, onRowSelectionChange, ...options } = tableOptions ?? {};
+  const {
+    state,
+    initialState,
+    onColumnPinningChange,
+    onRowSelectionChange,
+    enableSelectAll = true,
+    selectAllMode = 'page',
+    ...options
+  } = tableOptions ?? {};
   const { columnPinning: controlledPinning, rowSelection: controlledSelection, ...controlledState } = state ?? {};
   const { columnPinning: initialPinning, rowSelection: initialSelection, ...initialTableState } = initialState ?? {};
   const normalizedSelection = useMemo(
@@ -755,6 +763,34 @@ const EditableTableV2 = <TData extends object>({
     theme.direction
   );
   const rows = table.getRowModel().rows;
+  const showSelectAll = selectionEnabled && enableSelectAll && options.enableMultiRowSelection !== false;
+  const selectAllRows = !showSelectAll
+    ? []
+    : selectAllMode === 'all'
+      ? table.getFilteredRowModel().flatRows
+      : table.getRowModel().flatRows;
+  const selectableRows = selectAllRows.filter((row) => row.getCanSelect());
+  const allSelected = selectableRows.length > 0 && selectableRows.every((row) => row.getIsSelected());
+  const someSelected = !allSelected && selectableRows.some((row) => row.getIsSelected());
+  const selectAll = (selected: boolean) => {
+    if (selected) {
+      if (selectAllMode === 'all') {
+        table.toggleAllRowsSelected(true);
+      } else {
+        table.toggleAllPageRowsSelected(true);
+      }
+    } else {
+      const row = selectAllRows[0];
+      if (row) {
+        row.table._lastSelectedRowId = null;
+      }
+      table.setRowSelection((previous) => {
+        const next = { ...previous };
+        selectAllRows.forEach((row) => delete next[row.id]);
+        return next;
+      });
+    }
+  };
   const renderSelectionCell = (row: Row<typeof editableTableFeatures, TData>) => {
     const checkbox = (
       <Checkbox
@@ -1275,24 +1311,42 @@ const EditableTableV2 = <TData extends object>({
                     typeof muiTableHeadCellProps === 'function'
                       ? muiTableHeadCellProps({ column, table })
                       : muiTableHeadCellProps;
-                  const header = (
-                    <>
-                      <span className='Mui-TableHeadCell-Content-Wrapper'>{definitions.get(column.id)?.header}</span>
-                      {column.getIsFiltered() && (
-                        <Tooltip
-                          placement='top'
-                          title={filterTooltip(definitions.get(column.id)!, column.getFilterValue(), strings)}
-                        >
-                          <FilterAlt
-                            sx={{ color: 'action.active', ml: '4px', width: '18px', height: '18px' }}
-                            role='img'
-                            aria-label={`${strings.FILTERED}: ${definitions.get(column.id)?.header}`}
-                            onClick={(event) => event.stopPropagation()}
-                          />
-                        </Tooltip>
-                      )}
-                    </>
-                  );
+                  const header =
+                    column.id === selectionColumnId && selectionEnabled ? (
+                      showSelectAll && (
+                        <Checkbox
+                          size='small'
+                          disableRipple
+                          checked={allSelected}
+                          indeterminate={someSelected}
+                          disabled={!selectableRows.length}
+                          onChange={(_, checked) => selectAll(checked)}
+                          slotProps={{
+                            input: {
+                              'aria-label': strings.TABLE_SELECT_ALL_ROWS,
+                              'aria-checked': someSelected ? 'mixed' : allSelected,
+                            },
+                          }}
+                        />
+                      )
+                    ) : (
+                      <>
+                        <span className='Mui-TableHeadCell-Content-Wrapper'>{definitions.get(column.id)?.header}</span>
+                        {column.getIsFiltered() && (
+                          <Tooltip
+                            placement='top'
+                            title={filterTooltip(definitions.get(column.id)!, column.getFilterValue(), strings)}
+                          >
+                            <FilterAlt
+                              sx={{ color: 'action.active', ml: '4px', width: '18px', height: '18px' }}
+                              role='img'
+                              aria-label={`${strings.FILTERED}: ${definitions.get(column.id)?.header}`}
+                              onClick={(event) => event.stopPropagation()}
+                            />
+                          </Tooltip>
+                        )}
+                      </>
+                    );
                   return (
                     <DraggableColumnHeader
                       {...headCellProps}
