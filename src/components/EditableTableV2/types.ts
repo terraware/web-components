@@ -88,6 +88,7 @@ export type EditableTableDraftCellContextV2<TData extends object> = {
   column: { id: string };
   isEditing: true;
   isCreating: true;
+  isSaving: boolean;
 };
 
 type Renderer<TContext, TResult = ReactNode> = { render(context: TContext): TResult }['render'];
