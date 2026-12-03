@@ -54,7 +54,15 @@ import {
 import { alpha, darken, lighten, useTheme } from '@mui/material/styles';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterLuxon } from '@mui/x-date-pickers/AdapterLuxon';
-import { Column, ColumnDef, ColumnFiltersState, Row, functionalUpdate, useTable } from '@tanstack/react-table';
+import {
+  Column,
+  ColumnDef,
+  ColumnFiltersState,
+  Row,
+  RowSelectionState,
+  functionalUpdate,
+  useTable,
+} from '@tanstack/react-table';
 import { DateTime } from 'luxon';
 
 import { getLocale, useStrings } from '../../strings';
@@ -108,6 +116,18 @@ type Callback<TArgs, TResult> = (args: TArgs) => TResult;
 type CallbackArgs<T> = T extends (args: infer TArgs) => unknown ? TArgs : never;
 type Density = 'compact' | 'comfortable' | 'spacious';
 const densities = ['compact', 'comfortable', 'spacious'] as const;
+const selectionColumnId = 'mrt-row-select';
+const normalizeSelection = (selection: Record<string, boolean>): RowSelectionState =>
+  Object.fromEntries(
+    Object.keys(selection)
+      .filter((id) => selection[id])
+      .map((id) => [id, true as const])
+  );
+
+const selectionFirst = <T,>(items: T[], getId: (item: T) => string): T[] => {
+  const index = items.findIndex((item) => getId(item) === selectionColumnId);
+  return index > 0 ? [items[index], ...items.slice(0, index), ...items.slice(index + 1)] : items;
+};
 
 const useToolbarState = <T, TInitial>(controlled: T | undefined, initial: TInitial, onChange?: (value: T) => void) => {
   const [uncontrolled, setUncontrolled] = useState<T | TInitial>(initial);
@@ -163,6 +183,7 @@ export type EditableTablePropsV2<TData extends object> = {
   onRowClick?: (row: TData) => void;
   renderToolbarInternalActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
   renderTopToolbarCustomActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
+  renderRowSelectionCheckbox?: Callback<{ row: TData; checkbox: ReactNode }, ReactNode>;
   renderEmptyRowsFallback?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
   muiTopToolbarProps?: ToolbarProps;
   muiTableBodyProps?: TableBodyProps;
@@ -439,7 +460,7 @@ const physicalColumnOrder = <T,>(start: T[], center: T[], end: T[], direction: T
 
 const EditableTableV2 = <TData extends object>({
   clearAllFiltersLabel,
-  columns,
+  columns: dataColumns,
   data,
   enableClearAllFilters = true,
   enableEditing = false,
@@ -479,6 +500,7 @@ const EditableTableV2 = <TData extends object>({
   onRowClick,
   renderToolbarInternalActions,
   renderTopToolbarCustomActions,
+  renderRowSelectionCheckbox,
   renderEmptyRowsFallback,
   muiTopToolbarProps,
   muiTableBodyProps,
@@ -491,6 +513,25 @@ const EditableTableV2 = <TData extends object>({
 }: EditableTablePropsV2<TData>) => {
   const strings = useStrings();
   const theme = useTheme();
+  const selectionEnabled = !!tableOptions?.enableRowSelection;
+  const columns = useMemo<EditableTableColumnV2<TData>[]>(
+    () =>
+      selectionEnabled
+        ? [
+            {
+              id: selectionColumnId,
+              header: '',
+              size: 64,
+              enableHiding: false,
+              enableGlobalFilter: false,
+              enableColumnActions: false,
+              enableColumnDragging: false,
+            },
+            ...dataColumns,
+          ]
+        : dataColumns,
+    [dataColumns, selectionEnabled]
+  );
   const [editingCell, setEditingCell] = useState<{ id: string; original: TData } | null>(null);
   const [globalFilterVisible, setGlobalFilterVisible] = useToolbarState(
     showGlobalFilter,
@@ -626,9 +667,13 @@ const EditableTableV2 = <TData extends object>({
   );
 
   const persistFilters = stickyFilters && !!storageKey && tableOptions?.state?.columnFilters === undefined;
-  const { state, initialState, onColumnPinningChange, ...options } = tableOptions ?? {};
-  const { columnPinning: controlledPinning, ...controlledState } = state ?? {};
-  const { columnPinning: initialPinning, ...initialTableState } = initialState ?? {};
+  const { state, initialState, onColumnPinningChange, onRowSelectionChange, ...options } = tableOptions ?? {};
+  const { columnPinning: controlledPinning, rowSelection: controlledSelection, ...controlledState } = state ?? {};
+  const { columnPinning: initialPinning, rowSelection: initialSelection, ...initialTableState } = initialState ?? {};
+  const normalizedSelection = useMemo(
+    () => controlledSelection && normalizeSelection(controlledSelection),
+    [controlledSelection]
+  );
   const table = useTable({
     features: editableTableFeatures,
     columns: tableColumns,
@@ -639,16 +684,19 @@ const EditableTableV2 = <TData extends object>({
     enableHiding,
     enableColumnFilters,
     enableGlobalFilter,
+    enableRowSelection: false,
     manualPagination: !enablePagination,
     ...options,
     initialState: {
       sorting: initialSorting ?? [],
       ...initialTableState,
       ...(initialPinning && { columnPinning: toInternalPinning(initialPinning) }),
+      ...(initialSelection && { rowSelection: normalizeSelection(initialSelection) }),
     },
     state: {
       ...controlledState,
       ...(controlledPinning && { columnPinning: toInternalPinning(controlledPinning) }),
+      ...(normalizedSelection && { rowSelection: normalizedSelection }),
       ...(persistFilters && { columnFilters }),
     },
     ...(onColumnPinningChange && {
@@ -657,6 +705,10 @@ const EditableTableV2 = <TData extends object>({
           const next = functionalUpdate(updater, toInternalPinning(previous));
           return toPublicPinning(next);
         }),
+    }),
+    ...(onRowSelectionChange && {
+      onRowSelectionChange: (updater) =>
+        onRowSelectionChange((previous) => functionalUpdate(updater, normalizeSelection(previous))),
     }),
     ...(persistFilters && {
       onColumnFiltersChange: (updater) => {
@@ -696,11 +748,30 @@ const EditableTableV2 = <TData extends object>({
   const canResetOrder = table.getAllLeafColumns().some((column, index) => column.id !== initialOrder[index]);
   const orderedColumns = physicalColumnOrder(
     table.getStartVisibleLeafColumns(),
-    table.getCenterVisibleLeafColumns(),
+    selectionEnabled
+      ? selectionFirst(table.getCenterVisibleLeafColumns(), (column) => column.id)
+      : table.getCenterVisibleLeafColumns(),
     table.getEndVisibleLeafColumns(),
     theme.direction
   );
   const rows = table.getRowModel().rows;
+  const renderSelectionCell = (row: Row<typeof editableTableFeatures, TData>) => {
+    const checkbox = (
+      <Checkbox
+        size='small'
+        disableRipple
+        checked={row.getIsSelected()}
+        disabled={!row.getCanSelect()}
+        onChange={row.getToggleSelectedHandler()}
+        slotProps={{ input: { 'aria-label': strings.TABLE_SELECT_ROW } }}
+      />
+    );
+    return (
+      <Box onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
+        {renderRowSelectionCheckbox ? renderRowSelectionCheckbox({ row: row.original, checkbox }) : checkbox}
+      </Box>
+    );
+  };
   const getBodyRowProps = (row: Row<typeof editableTableFeatures, TData>): TableRowProps => {
     const { onClick, sx, ...props } =
       (typeof muiTableBodyRowProps === 'function' ? muiTableBodyRowProps({ row, table }) : muiTableBodyRowProps) ?? {};
@@ -1192,7 +1263,7 @@ const EditableTableV2 = <TData extends object>({
         </ColumnDragMenu>
         <ColumnDragTableContainer
           {...containerProps}
-          ids={orderedColumns.map((column) => column.id)}
+          ids={orderedColumns.filter((column) => column.id !== selectionColumnId).map((column) => column.id)}
           onDragEnd={reorderColumns}
         >
           <Table ref={tableRef} aria-busy={isLoading || undefined} sx={{ minWidth: table.getTotalSize() }}>
@@ -1231,6 +1302,7 @@ const EditableTableV2 = <TData extends object>({
                       dragId={column.id}
                       label={definitions.get(column.id)!.header}
                       enabled={enableHeaderColumnDragging && definition.enableColumnDragging !== false}
+                      disableDrop={column.id === selectionColumnId}
                       sortDirection={column.getIsSorted() || false}
                       sx={[
                         (theme) => ({
@@ -1305,7 +1377,9 @@ const EditableTableV2 = <TData extends object>({
                 <TableRow {...getBodyRowProps(row)} key={row.id}>
                   {physicalColumnOrder(
                     row.getStartVisibleCells(),
-                    row.getCenterVisibleCells(),
+                    selectionEnabled
+                      ? selectionFirst(row.getCenterVisibleCells(), (cell) => cell.column.id)
+                      : row.getCenterVisibleCells(),
                     row.getEndVisibleCells(),
                     theme.direction
                   ).map((cell) => {
@@ -1379,8 +1453,10 @@ const EditableTableV2 = <TData extends object>({
                           ...(Array.isArray(bodyCellProps?.sx) ? bodyCellProps.sx : [bodyCellProps?.sx]),
                         ]}
                       >
-                        {editingCell?.id === cell.id &&
-                        (options.getRowId !== undefined || sameRow(editingCell.original, row.original)) ? (
+                        {column.id === selectionColumnId && selectionEnabled ? (
+                          renderSelectionCell(row)
+                        ) : editingCell?.id === cell.id &&
+                          (options.getRowId !== undefined || sameRow(editingCell.original, row.original)) ? (
                           <EditableCellV2
                             key={cell.id}
                             cell={cell}
