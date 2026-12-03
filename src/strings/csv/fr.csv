@@ -108,3 +108,4 @@ STARTS_WITH,Commence par,bc8c4d1d
 FILTERING_BY_COLUMN_FILTER_TYPE_FILTER_VALUE,Filtrer par {column} - {filterType} {filterValue},0b741750
 OF,de,e444b9b1
 OR,ou,30885370
+TABLE_SELECT_ROW,Sélectionner la ligne,77ca3679

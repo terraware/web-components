@@ -171,15 +171,16 @@ type ColumnDragProps = {
   id: string;
   label: string;
   enabled: boolean;
+  disableDrop?: boolean;
 };
 
-const useColumnDrag = ({ id, label, enabled }: ColumnDragProps, activeOutlineWidth = 1) => {
+const useColumnDrag = ({ id, label, enabled, disableDrop = false }: ColumnDragProps, activeOutlineWidth = 1) => {
   const strings = useStrings();
   const theme = useTheme();
   const element = useRef<HTMLElement | null>(null);
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging, isOver } = useSortable({
     id,
-    disabled: !enabled,
+    disabled: { draggable: !enabled, droppable: disableDrop },
     data: { getDragElement: () => element.current },
   });
   const ref = useCallback(
@@ -229,10 +230,11 @@ export const DraggableColumnHeader = ({
   dragId,
   label,
   enabled,
+  disableDrop,
   ref: consumerRef,
   ...props
 }: Omit<ColumnDragProps, 'id'> & { dragId: string } & TableCellProps) => {
-  const { ref, handle } = useColumnDrag({ id: dragId, label, enabled });
+  const { ref, handle } = useColumnDrag({ id: dragId, label, enabled, disableDrop });
   const mergedRef = useForkRef(ref, consumerRef);
   const borders = useColumnDragBorders(dragId, 'top');
   return (

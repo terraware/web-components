@@ -38,6 +38,37 @@ const positionManagerRows = () => {
     });
 };
 
+test('uses controlled selection and does not activate the row when selecting it', async () => {
+  const user = userEvent.setup();
+  let opened = false;
+  const Table = () => {
+    const [rowSelection, onRowSelectionChange] = useState({ b: false } as Record<string, boolean>);
+    return (
+      <EditableTableV2
+        clearAllFiltersLabel='Clear'
+        columns={columns}
+        data={data}
+        onRowClick={() => {
+          opened = true;
+        }}
+        tableOptions={{
+          enableRowSelection: (row) => row.original.id === 'a',
+          getRowId: (item) => item.id,
+          state: { rowSelection },
+          onRowSelectionChange,
+        }}
+      />
+    );
+  };
+  render(<Table />);
+  const [eligible, ineligible] = screen.getAllByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW });
+  expect(ineligible).toBeDisabled();
+  expect(ineligible).not.toBeChecked();
+  await user.click(eligible);
+  expect(eligible).toBeChecked();
+  expect(opened).toBe(false);
+});
+
 test.each(['left', 'right'] as const)(
   'moves columns within the %s pin group without crossing its boundaries',
   async (side) => {
@@ -280,6 +311,28 @@ test.each([
   if (controlled) {
     expect(onColumnOrderChange.mock.results[0].value).toEqual(['count', 'name']);
   }
+});
+
+test('keeps the first data column in place when dragged toward the selection column', async () => {
+  const user = userEvent.setup();
+  render(
+    <EditableTableV2
+      columns={columns}
+      data={data}
+      clearAllFiltersLabel='Clear'
+      enableColumnDragging
+      tableOptions={{
+        enableRowSelection: true,
+        initialState: { columnOrder: ['name', 'count'] },
+      }}
+    />
+  );
+  screen.getAllByRole('columnheader').forEach((header, index) => {
+    header.getBoundingClientRect = () => new DOMRect(index * 200, 0, 200, 50);
+  });
+  screen.getByLabelText('Drag column: Name').focus();
+  await user.keyboard('[Space][ArrowLeft][Space]');
+  expect(screen.getAllByRole('columnheader')[1]).toHaveTextContent('Name');
 });
 
 test('uses switches and bulk visibility controls while respecting non-hideable columns', () => {
@@ -1019,6 +1072,7 @@ test.each([false, true])(
 );
 
 test('shows a rejected save and permits retrying', async () => {
+  const user = userEvent.setup();
   const onSave = rstest.fn().mockRejectedValueOnce(new Error('failed')).mockResolvedValue(undefined);
   render(
     <EditableTableV2
@@ -1030,7 +1084,7 @@ test('shows a rejected save and permits retrying', async () => {
   );
   fireEvent.doubleClick(screen.getByText('Zebra'));
   fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Oak' } });
-  fireEvent.blur(screen.getByLabelText('Name'));
+  await user.tab();
   expect(await screen.findByRole('alert')).toHaveTextContent('Unable to save changes');
   fireEvent.keyDown(screen.getByLabelText('Name'), { key: 'Enter' });
   await waitFor(() => expect(screen.queryByLabelText('Name')).not.toBeInTheDocument());
