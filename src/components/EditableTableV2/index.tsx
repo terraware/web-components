@@ -190,6 +190,7 @@ export type EditableTablePropsV2<TData extends object> = {
   onRowClick?: (row: TData) => void;
   renderToolbarInternalActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
   renderTopToolbarCustomActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
+  renderBottomToolbarCustomActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
   renderRowSelectionCheckbox?: Callback<{ row: TData; checkbox: ReactNode }, ReactNode>;
   positionToolbarAlertBanner?: 'top' | 'bottom' | 'none';
   renderToolbarAlertBannerContent?: Callback<SelectionBannerContext<TData>, ReactNode>;
@@ -510,6 +511,7 @@ const EditableTableV2 = <TData extends object>({
   onRowClick,
   renderToolbarInternalActions,
   renderTopToolbarCustomActions,
+  renderBottomToolbarCustomActions,
   renderRowSelectionCheckbox,
   positionToolbarAlertBanner = 'top',
   renderToolbarAlertBannerContent,
@@ -854,6 +856,10 @@ const EditableTableV2 = <TData extends object>({
       </Box>
     );
   };
+  const isEditingRow = (row: Row<typeof editableTableFeatures, TData>) =>
+    !!editingCell &&
+    (options.getRowId !== undefined || sameRow(editingCell.original, row.original)) &&
+    row.getVisibleCells().some((cell) => cell.id === editingCell.id);
   const getBodyRowProps = (row: Row<typeof editableTableFeatures, TData>): TableRowProps => {
     const { onClick, sx, ...props } =
       (typeof muiTableBodyRowProps === 'function' ? muiTableBodyRowProps({ row, table }) : muiTableBodyRowProps) ?? {};
@@ -1565,7 +1571,12 @@ const EditableTableV2 = <TData extends object>({
                             onClose={() => setEditingCell((current) => (current === editingCell ? null : current))}
                           />
                         ) : definition.Cell ? (
-                          <definition.Cell {...cell.getContext()} renderedCellValue={renderedCellValue} />
+                          <definition.Cell
+                            {...cell.getContext()}
+                            isEditing={isEditingRow(row)}
+                            isCreating={false}
+                            renderedCellValue={renderedCellValue}
+                          />
                         ) : (
                           renderedCellValue
                         )}
@@ -1585,6 +1596,9 @@ const EditableTableV2 = <TData extends object>({
           </Table>
         </ColumnDragTableContainer>
         {enableBottomToolbar && positionToolbarAlertBanner === 'bottom' && selectionBanner}
+        {enableBottomToolbar && renderBottomToolbarCustomActions && (
+          <Toolbar>{renderBottomToolbarCustomActions({ table })}</Toolbar>
+        )}
         {enablePagination && enableBottomToolbar && (
           <TablePagination
             component='div'

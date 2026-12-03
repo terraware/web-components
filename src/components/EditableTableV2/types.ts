@@ -74,6 +74,8 @@ export type EditableTableOptionsV2<TData extends object> = Partial<
   selectAllMode?: 'page' | 'all';
 };
 export type EditableTableCellContextV2<TData extends object> = EditableTableCellContext<TData> & {
+  isEditing?: boolean;
+  isCreating?: boolean;
   table?: EditableTableInstance<TData>;
   renderedCellValue?: ReactNode;
 };

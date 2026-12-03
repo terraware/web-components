@@ -130,6 +130,7 @@ export type EditableTableProps<TData extends Record<string, any>> = {
   /** Custom toolbar actions */
   renderToolbarInternalActions?: (props: { table: MRT_TableInstance<TData> }) => ReactNode;
   renderTopToolbarCustomActions?: (props: { table: MRT_TableInstance<TData> }) => ReactNode;
+  renderBottomToolbarCustomActions?: MRT_TableOptions<TData>['renderBottomToolbarCustomActions'];
   muiTableHeadCellProps?: MRT_TableOptions<TData>['muiTableHeadCellProps'];
   muiTableBodyCellProps?: MRT_TableOptions<TData>['muiTableBodyCellProps'];
   containerProps?: TableContainerProps;
@@ -165,6 +166,7 @@ export default function EditableTable<TData extends Record<string, any>>({
   onRowClick,
   renderToolbarInternalActions,
   renderTopToolbarCustomActions,
+  renderBottomToolbarCustomActions,
   muiTableHeadCellProps,
   muiTableBodyCellProps,
   containerProps,
@@ -387,7 +389,8 @@ export default function EditableTable<TData extends Record<string, any>>({
     enableColumnFilters,
     enableFilters: enableColumnFilters || enableGlobalFilter,
     enablePagination,
-    enableBottomToolbar: enablePagination ? enableBottomToolbar : false,
+    enableBottomToolbar: (enablePagination || !!renderBottomToolbarCustomActions) && enableBottomToolbar,
+    renderBottomToolbarCustomActions,
     enableTopToolbar,
     positionGlobalFilter: enableGlobalFilter ? positionGlobalFilter : undefined,
     ...(Object.keys(initialStateConfig).length > 0 ? { initialState: initialStateConfig } : {}),
