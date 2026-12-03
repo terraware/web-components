@@ -18,6 +18,8 @@ import {
   VisibilityOff,
 } from '@mui/icons-material';
 import {
+  Alert,
+  AlertProps,
   Box,
   Checkbox,
   Collapse,
@@ -114,6 +116,11 @@ export type {
 
 type Callback<TArgs, TResult> = (args: TArgs) => TResult;
 type CallbackArgs<T> = T extends (args: infer TArgs) => unknown ? TArgs : never;
+type SelectionBannerContext<TData extends object> = {
+  table: EditableTableInstanceV2<TData>;
+  selectedAlert: ReactNode;
+  groupedAlert: null;
+};
 type Density = 'compact' | 'comfortable' | 'spacious';
 const densities = ['compact', 'comfortable', 'spacious'] as const;
 const selectionColumnId = 'mrt-row-select';
@@ -184,6 +191,9 @@ export type EditableTablePropsV2<TData extends object> = {
   renderToolbarInternalActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
   renderTopToolbarCustomActions?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
   renderRowSelectionCheckbox?: Callback<{ row: TData; checkbox: ReactNode }, ReactNode>;
+  positionToolbarAlertBanner?: 'top' | 'bottom' | 'none';
+  renderToolbarAlertBannerContent?: Callback<SelectionBannerContext<TData>, ReactNode>;
+  muiToolbarAlertBannerProps?: AlertProps | Callback<{ table: EditableTableInstanceV2<TData> }, AlertProps>;
   renderEmptyRowsFallback?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
   muiTopToolbarProps?: ToolbarProps;
   muiTableBodyProps?: TableBodyProps;
@@ -501,6 +511,9 @@ const EditableTableV2 = <TData extends object>({
   renderToolbarInternalActions,
   renderTopToolbarCustomActions,
   renderRowSelectionCheckbox,
+  positionToolbarAlertBanner = 'top',
+  renderToolbarAlertBannerContent,
+  muiToolbarAlertBannerProps,
   renderEmptyRowsFallback,
   muiTopToolbarProps,
   muiTableBodyProps,
@@ -763,6 +776,39 @@ const EditableTableV2 = <TData extends object>({
     theme.direction
   );
   const rows = table.getRowModel().rows;
+  const selectedCount =
+    !selectionEnabled || positionToolbarAlertBanner === 'none'
+      ? 0
+      : options.manualPagination
+        ? Object.keys(table.state.rowSelection).length
+        : table.getFilteredSelectedRowModel().rows.length;
+  const selectionBanner =
+    selectedCount > 0 &&
+    (() => {
+      const totalRowCount = options.rowCount ?? (options.manualPagination ? undefined : data.length);
+      const selectedAlert = (
+        <Box display='flex' alignItems='center' gap={2}>
+          {(totalRowCount === undefined
+            ? strings.TABLE_X_ROWS_SELECTED
+            : strings.TABLE_X_OF_Y_ROWS_SELECTED.replace('{rowCount}', totalRowCount.toLocaleString(getLocale()))
+          ).replace('{selectedCount}', selectedCount.toLocaleString(getLocale()))}
+          <MuiButton size='small' onClick={() => table.resetRowSelection(true)}>
+            {strings.CLEAR_SELECTION}
+          </MuiButton>
+        </Box>
+      );
+      return (
+        <Alert
+          severity='info'
+          icon={false}
+          {...(typeof muiToolbarAlertBannerProps === 'function'
+            ? muiToolbarAlertBannerProps({ table })
+            : muiToolbarAlertBannerProps)}
+        >
+          {renderToolbarAlertBannerContent?.({ groupedAlert: null, selectedAlert, table }) ?? selectedAlert}
+        </Alert>
+      );
+    })();
   const showSelectAll = selectionEnabled && enableSelectAll && options.enableMultiRowSelection !== false;
   const selectAllRows = !showSelectAll
     ? []
@@ -1307,6 +1353,7 @@ const EditableTableV2 = <TData extends object>({
               );
             })}
         </ColumnDragMenu>
+        {enableTopToolbar && positionToolbarAlertBanner === 'top' && selectionBanner}
         <ColumnDragTableContainer
           {...containerProps}
           ids={orderedColumns.filter((column) => column.id !== selectionColumnId).map((column) => column.id)}
@@ -1547,6 +1594,7 @@ const EditableTableV2 = <TData extends object>({
             </TableBody>
           </Table>
         </ColumnDragTableContainer>
+        {enableBottomToolbar && positionToolbarAlertBanner === 'bottom' && selectionBanner}
         {enablePagination && enableBottomToolbar && (
           <TablePagination
             component='div'

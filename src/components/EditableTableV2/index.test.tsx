@@ -116,6 +116,41 @@ test('selects only the current page and retains selections on other pages', asyn
   expect(rowCheckbox('Acacia')).toBeChecked();
 });
 
+test.each([
+  { manualPagination: false, expected: '1 of 2' },
+  { manualPagination: true, rowCount: 10, expected: '3 of 10' },
+  { manualPagination: true, pageCount: 5, expected: '3 row(s) selected' },
+])('counts selection in the banner: %j', async ({ manualPagination, rowCount, pageCount, expected }) => {
+  const user = userEvent.setup();
+  render(
+    <EditableTableV2
+      columns={columns}
+      data={data}
+      clearAllFiltersLabel='Clear'
+      enableGlobalFilter
+      tableOptions={{
+        enableRowSelection: true,
+        getRowId: (item) => item.id,
+        manualPagination,
+        initialState: { rowSelection: { a: true, b: true, unloaded: true }, globalFilter: 'Acacia' },
+        rowCount,
+        pageCount,
+      }}
+      renderToolbarAlertBannerContent={({ selectedAlert }) => (
+        <div>
+          {selectedAlert}
+          <button>Archive</button>
+        </div>
+      )}
+    />
+  );
+  expect(screen.getByRole('alert')).toHaveTextContent(expected);
+  expect(screen.getByRole('button', { name: 'Archive' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: getStrings().CLEAR_SELECTION }));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(screen.getByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW })).not.toBeChecked();
+});
+
 test.each(['left', 'right'] as const)(
   'moves columns within the %s pin group without crossing its boundaries',
   async (side) => {
