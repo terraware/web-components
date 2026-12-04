@@ -64,8 +64,11 @@ test('uses controlled selection and does not activate the row when selecting it'
   const [eligible, ineligible] = screen.getAllByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW });
   expect(ineligible).toBeDisabled();
   expect(ineligible).not.toBeChecked();
+  expect(eligible.closest('tr')).toHaveAttribute('aria-selected', 'false');
   await user.click(eligible);
   expect(eligible).toBeChecked();
+  expect(eligible.closest('tr')).toHaveAttribute('aria-selected', 'true');
+  expect(ineligible.closest('tr')).not.toHaveAttribute('aria-selected');
   expect(opened).toBe(false);
 });
 

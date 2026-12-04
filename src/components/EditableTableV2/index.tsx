@@ -773,9 +773,11 @@ const EditableTableV2 = <TData extends object>({
     );
   };
   const getBodyRowProps = (row: Row<typeof editableTableFeatures, TData>): TableRowProps => {
+    const isSelected = selectionEnabled && row.getIsSelected();
     const { onClick, sx, ...props } =
       (typeof muiTableBodyRowProps === 'function' ? muiTableBodyRowProps({ row, table }) : muiTableBodyRowProps) ?? {};
     return {
+      'aria-selected': selectionEnabled && row.getCanSelect() ? isSelected : undefined,
       ...props,
       onClick:
         onClick || onRowClick
@@ -789,13 +791,26 @@ const EditableTableV2 = <TData extends object>({
       sx: [
         (theme) => {
           const background = theme.palette.background.default;
+          const selectionColor = alpha(theme.palette.primary.main, 0.2);
           const hoverColor = alpha(
             theme.palette.mode === 'dark' ? lighten(background, 0.3) : darken(background, 0.3),
             0.3
           );
           return {
             cursor: onRowClick || onClick ? 'pointer' : 'default',
-            '&:hover > td': { backgroundImage: `linear-gradient(${hoverColor}, ${hoverColor})` },
+            ...(isSelected
+              ? {
+                  '& > td::after': {
+                    content: '""',
+                    position: 'absolute',
+                    inset: 0,
+                    zIndex: -1,
+                    pointerEvents: 'none',
+                    backgroundColor: selectionColor,
+                  },
+                  '&:hover > td::after': { backgroundColor: alpha(selectionColor, 0.3) },
+                }
+              : { '&:hover > td': { backgroundImage: `linear-gradient(${hoverColor}, ${hoverColor})` } }),
           };
         },
         ...(Array.isArray(sx) ? sx : [sx]),
@@ -1443,6 +1458,11 @@ const EditableTableV2 = <TData extends object>({
                         }}
                         sx={[
                           (theme) => ({
+                            ...(selectionEnabled &&
+                              row.getIsSelected() && {
+                                isolation: 'isolate',
+                                position: 'relative',
+                              }),
                             ...pinnedStyles(column, theme, pinnedOffsets),
                             borderBottom: 'none',
                             bgcolor: rowIndex % 2 === 0 ? 'TwClrBaseGray025' : 'background.paper',
