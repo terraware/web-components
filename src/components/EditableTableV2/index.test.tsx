@@ -1082,7 +1082,7 @@ test('supports custom renderers, custom editors and row clicks', async () => {
             customEditComponent: ({ save }) => <button onClick={() => void save('Oak')}>Save custom</button>,
           },
         },
-        columns[1],
+        { ...columns[1], Cell: ({ isEditing, cell }) => (isEditing ? 'Editing row' : String(cell.getValue())) },
       ]}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -1095,6 +1095,7 @@ test('supports custom renderers, custom editors and row clicks', async () => {
   expect(onRowClick).not.toHaveBeenCalled();
   await user.dblClick(screen.getByText('Zebra!'));
   expect(onRowClick).not.toHaveBeenCalled();
+  expect(screen.getByRole('row', { name: 'Zebra' })).toContainElement(screen.getByText('Editing row'));
   await user.click(screen.getByText('Save custom'));
   await waitFor(() => expect(onSave).toHaveBeenCalledWith(data[0], 'Oak', 'name'));
   expect(onRowClick).not.toHaveBeenCalled();
@@ -1103,6 +1104,24 @@ test('supports custom renderers, custom editors and row clicks', async () => {
   expect(onRowClick).toHaveBeenCalledWith(data[0]);
   expect(onRowClick).toHaveBeenCalledTimes(1);
   expect(onCustomRowClick).toHaveBeenCalledTimes(1);
+});
+
+test('renders bottom actions without pagination and respects the toolbar toggle', () => {
+  const table = (enableBottomToolbar: boolean) => (
+    <EditableTableV2
+      columns={columns}
+      data={data}
+      clearAllFiltersLabel='Clear'
+      enablePagination={false}
+      enableBottomToolbar={enableBottomToolbar}
+      renderBottomToolbarCustomActions={() => <button>Add species</button>}
+    />
+  );
+  const view = render(table(true));
+  expect(screen.getByRole('button', { name: 'Add species' })).toBeVisible();
+  expect(screen.queryByLabelText('Next page')).not.toBeInTheDocument();
+  view.rerender(table(false));
+  expect(screen.queryByRole('button', { name: 'Add species' })).not.toBeInTheDocument();
 });
 
 test('lets custom editor buttons handle Enter without restarting cell editing', async () => {
