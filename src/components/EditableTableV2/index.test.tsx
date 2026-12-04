@@ -1152,6 +1152,75 @@ test.each([false, true])(
   }
 );
 
+test('focuses the draft and leaves it available for retry after a failed save', async () => {
+  const user = userEvent.setup();
+  let rejectSave!: (error: Error) => void;
+  const onSave = rstest.fn(
+    () =>
+      new Promise<void>((_, reject) => {
+        rejectSave = reject;
+      })
+  );
+  const DraftTable = () => {
+    const [draft, setDraft] = useState<Item | null>(null);
+    return (
+      <EditableTableV2
+        columns={[
+          {
+            ...columns[0],
+            renderDraftCell: ({ row, isSaving }) => (
+              <input
+                aria-label='Draft name'
+                value={row.original.name}
+                disabled={isSaving}
+                onChange={(event) => setDraft({ ...row.original, name: event.target.value })}
+              />
+            ),
+          },
+        ]}
+        data={[]}
+        clearAllFiltersLabel='Clear'
+        enablePagination={false}
+        creatingRow={draft}
+        canSaveCreatingRow={!!draft?.name}
+        onCreatingRowSave={onSave}
+        onCreatingRowCancel={() => setDraft(null)}
+        renderBottomToolbarCustomActions={({ draft: actions }) =>
+          actions ? (
+            <>
+              <button disabled={!actions.canSave} onClick={() => void actions.save()}>
+                Save draft
+              </button>
+              <button disabled={actions.isSaving} onClick={actions.cancel}>
+                Cancel draft
+              </button>
+            </>
+          ) : (
+            <button onClick={() => setDraft({ id: 'new', name: '', count: 0 })}>Add draft</button>
+          )
+        }
+      />
+    );
+  };
+  render(<DraftTable />);
+  await user.click(screen.getByRole('button', { name: 'Add draft' }));
+  const input = screen.getByRole('textbox', { name: 'Draft name' });
+  const save = screen.getByRole('button', { name: 'Save draft' });
+  expect(input).toHaveFocus();
+  expect(save).toBeDisabled();
+  await user.type(input, 'Oak');
+  await user.click(save);
+  expect(onSave).toHaveBeenCalledWith({ id: 'new', name: 'Oak', count: 0 });
+  expect(input).toBeDisabled();
+  expect(save).toBeDisabled();
+  await act(() => rejectSave(new Error('Failed to save')));
+  expect(screen.getByRole('alert')).toHaveTextContent(getStrings().UNABLE_TO_SAVE_CHANGES_PLEASE_TRY_AGAIN);
+  expect(input).toHaveValue('Oak');
+  expect(save).toBeEnabled();
+  await user.click(screen.getByRole('button', { name: 'Cancel draft' }));
+  expect(input).not.toBeInTheDocument();
+});
+
 test('renders bottom actions without pagination and respects the toolbar toggle', () => {
   const table = (enableBottomToolbar: boolean) => (
     <EditableTableV2
