@@ -62,6 +62,7 @@ import {
   ColumnFiltersState,
   Row,
   RowSelectionState,
+  constructRow,
   functionalUpdate,
   useTable,
 } from '@tanstack/react-table';
@@ -105,6 +106,7 @@ let fullScreenTableCount = 0;
 let originalBodyOverflow = '';
 
 export type {
+  EditableTableDraftCellContextV2,
   EditableTableColumnPinningV2,
   EditableTableCellV2,
   EditableTableCellContextV2,
@@ -153,6 +155,7 @@ export type EditableTablePropsV2<TData extends object> = {
   data: TData[];
   enableClearAllFilters?: boolean;
   enableEditing?: boolean;
+  creatingRow?: TData | null;
   enableColumnOrdering?: boolean;
   enableColumnDragging?: boolean;
   /** Override header dragging without changing the reorder controls in the columns menu. */
@@ -475,6 +478,7 @@ const EditableTableV2 = <TData extends object>({
   data,
   enableClearAllFilters = true,
   enableEditing = false,
+  creatingRow,
   enableColumnOrdering = false,
   enableColumnDragging = false,
   enableHeaderColumnDragging = enableColumnDragging || enableColumnOrdering,
@@ -778,6 +782,21 @@ const EditableTableV2 = <TData extends object>({
     theme.direction
   );
   const rows = table.getRowModel().rows;
+  const draftRowId = 'mrt-row-create';
+  const draftRow = creatingRow == null ? null : constructRow(table, draftRowId, creatingRow, rows.length, 0);
+  const getOrderedCells = (row: Row<typeof editableTableFeatures, TData>) =>
+    physicalColumnOrder(
+      row.getStartVisibleCells(),
+      selectionEnabled
+        ? selectionFirst(row.getCenterVisibleCells(), (cell) => cell.column.id)
+        : row.getCenterVisibleCells(),
+      row.getEndVisibleCells(),
+      theme.direction
+    );
+  const getBodyCellProps = (cell: EditableTableCellV2<TData>) =>
+    typeof muiTableBodyCellProps === 'function'
+      ? muiTableBodyCellProps({ cell, column: cell.column, row: cell.row, table })
+      : muiTableBodyCellProps;
   const selectedCount =
     !selectionEnabled || positionToolbarAlertBanner === 'none'
       ? 0
@@ -1498,14 +1517,7 @@ const EditableTableV2 = <TData extends object>({
             <TableBody {...muiTableBodyProps}>
               {rows.map((row, rowIndex) => (
                 <TableRow {...getBodyRowProps(row)} key={row.id}>
-                  {physicalColumnOrder(
-                    row.getStartVisibleCells(),
-                    selectionEnabled
-                      ? selectionFirst(row.getCenterVisibleCells(), (cell) => cell.column.id)
-                      : row.getCenterVisibleCells(),
-                    row.getEndVisibleCells(),
-                    theme.direction
-                  ).map((cell) => {
+                  {getOrderedCells(row).map((cell) => {
                     const column = cell.column;
                     const definition = definitions.get(column.id)!;
                     const editConfig = definition.editConfig;
@@ -1517,10 +1529,7 @@ const EditableTableV2 = <TData extends object>({
                       (!!editConfig?.onSave ||
                         (editConfig?.editVariant === 'custom' && !!editConfig.customEditComponent));
                     const value = cell.getValue();
-                    const bodyCellProps =
-                      typeof muiTableBodyCellProps === 'function'
-                        ? muiTableBodyCellProps({ cell, column, row, table })
-                        : muiTableBodyCellProps;
+                    const bodyCellProps = getBodyCellProps(cell);
                     const columnFilter = column.getFilterValue();
                     const highlightColumnFilter =
                       columnFilter && (!definition.filterVariant || definition.filterVariant === 'text');
@@ -1601,7 +1610,38 @@ const EditableTableV2 = <TData extends object>({
                   })}
                 </TableRow>
               ))}
-              {!isLoading && rows.length === 0 && (
+              {draftRow && (
+                <TableRow>
+                  {getOrderedCells(draftRow).map((cell) => {
+                    const { column } = cell;
+                    const definition = definitions.get(column.id)!;
+                    const bodyCellProps = getBodyCellProps(cell);
+                    return (
+                      <TableCell
+                        {...bodyCellProps}
+                        key={cell.id}
+                        data-pinned={column.getIsPinned() ? 'true' : undefined}
+                        sx={[
+                          (theme) => ({
+                            ...pinnedStyles(column, theme, pinnedOffsets),
+                            bgcolor: rows.length % 2 === 0 ? 'TwClrBaseGray025' : 'background.paper',
+                            borderBottom: 'none',
+                          }),
+                          ...(Array.isArray(bodyCellProps?.sx) ? bodyCellProps.sx : [bodyCellProps?.sx]),
+                        ]}
+                      >
+                        {definition.renderDraftCell?.({
+                          row: { id: draftRowId, original: draftRow.original },
+                          column,
+                          isEditing: true,
+                          isCreating: true,
+                        })}
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              )}
+              {!isLoading && rows.length === 0 && creatingRow == null && (
                 <TableRow>
                   <TableCell colSpan={Math.max(1, visibleColumns.length)}>
                     {renderEmptyRowsFallback?.({ table }) ?? strings.NO_RECORDS_TO_DISPLAY}
