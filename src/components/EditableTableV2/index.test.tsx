@@ -128,6 +128,7 @@ test.each([
       data={data}
       clearAllFiltersLabel='Clear'
       enableGlobalFilter
+      renderTopToolbarCustomActions={() => <button>Export</button>}
       tableOptions={{
         enableRowSelection: true,
         getRowId: (item) => item.id,
@@ -144,7 +145,11 @@ test.each([
       )}
     />
   );
-  expect(screen.getByRole('alert')).toHaveTextContent(expected);
+  const banner = screen.getByRole('alert');
+  expect(banner).toHaveTextContent(expected);
+  expect(banner.compareDocumentPosition(screen.getByRole('button', { name: 'Export' }))).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING
+  );
   expect(screen.getByRole('button', { name: 'Archive' })).toBeVisible();
   await user.click(screen.getByRole('button', { name: getStrings().CLEAR_SELECTION }));
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();

@@ -797,13 +797,19 @@ const EditableTableV2 = <TData extends object>({
           </MuiButton>
         </Box>
       );
+      const alertProps =
+        typeof muiToolbarAlertBannerProps === 'function'
+          ? muiToolbarAlertBannerProps({ table })
+          : muiToolbarAlertBannerProps;
       return (
         <Alert
           severity='info'
           icon={false}
-          {...(typeof muiToolbarAlertBannerProps === 'function'
-            ? muiToolbarAlertBannerProps({ table })
-            : muiToolbarAlertBannerProps)}
+          {...alertProps}
+          sx={[
+            { '& .MuiAlert-message': { width: '100%' } },
+            ...(Array.isArray(alertProps?.sx) ? alertProps.sx : [alertProps?.sx]),
+          ]}
         >
           {renderToolbarAlertBannerContent?.({ groupedAlert: null, selectedAlert, table }) ?? selectedAlert}
         </Alert>
@@ -1076,6 +1082,7 @@ const EditableTableV2 = <TData extends object>({
       ]}
     >
       <Paper elevation={0}>
+        {enableTopToolbar && positionToolbarAlertBanner === 'top' && selectionBanner}
         {enableTopToolbar && (
           <Toolbar
             disableGutters
@@ -1353,7 +1360,6 @@ const EditableTableV2 = <TData extends object>({
               );
             })}
         </ColumnDragMenu>
-        {enableTopToolbar && positionToolbarAlertBanner === 'top' && selectionBanner}
         <ColumnDragTableContainer
           {...containerProps}
           ids={orderedColumns.filter((column) => column.id !== selectionColumnId).map((column) => column.id)}
