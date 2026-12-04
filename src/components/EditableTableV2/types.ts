@@ -103,6 +103,7 @@ export type EditableTableColumnV2<TData extends object> = Omit<
   Cell?: Renderer<EditableTableCellContextV2<TData>>;
   renderDraftCell?: Renderer<EditableTableDraftCellContextV2<TData>>;
   sortFn?: ColumnDef<Features, TData>['sortFn'];
+  sortUndefined?: ColumnDef<Features, TData>['sortUndefined'];
   editConfig?: Omit<ColumnEditConfig<TData>, 'customEditComponent'> & {
     customEditComponent?: Renderer<EditableTableEditContextV2<TData>>;
   };
