@@ -106,3 +106,4 @@ FILTERING_BY_COLUMN_FILTER_TYPE_FILTER_VALUE,Filtrer par {column} - {filterType}
 OF,de,e444b9b1
 OR,ou,30885370
 TABLE_SELECT_ROW,Sélectionner la ligne,77ca3679
+TABLE_SELECT_ALL_ROWS,Sélectionner toutes les lignes,f09f0f5a
