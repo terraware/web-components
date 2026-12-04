@@ -664,6 +664,7 @@ const EditableTableV2 = <TData extends object>({
         ...(column.size !== undefined ? { size: column.size } : {}),
         ...(column.enableGlobalFilter !== undefined ? { enableGlobalFilter: column.enableGlobalFilter } : {}),
         ...(column.enableHiding !== undefined ? { enableHiding: column.enableHiding } : {}),
+        ...(column.sortUndefined !== undefined ? { sortUndefined: column.sortUndefined } : {}),
         enableColumnFilter: !!column.filterVariant,
         ...(column.enableSorting !== undefined
           ? { enableSorting: column.enableSorting }
