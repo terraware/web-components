@@ -60,11 +60,8 @@ MAX,Máx,7b696111
 MIN,Mín,145ecf8a
 TABLE_DRAG_COLUMN,Arrastrar columna,
 TABLE_MOVE,Mover,
-TABLE_MOVE_BACK,Mover columna hacia atrás,ccaba4fb
-TABLE_MOVE_FORWARD,Mover columna hacia adelante,a7cfa4d3
 NEXT_PAGE,Página siguiente,be0bb188
 NO_RECORDS_TO_DISPLAY,No hay registros para mostrar,eb47076d
-TABLE_PIN,Fijar columna,f25241a0
 TABLE_PIN_RIGHT,Anclar a la derecha,6a0b5260
 TABLE_PIN_LEFT,Anclar a la izquierda,ef1066fe
 PREVIOUS_PAGE,Página anterior,d87b58b7
