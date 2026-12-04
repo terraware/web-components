@@ -60,11 +60,8 @@ MAX,Max,7b696111
 MIN,Min,145ecf8a
 TABLE_DRAG_COLUMN,Déplacer la colonne,
 TABLE_MOVE,Déplacer,
-TABLE_MOVE_BACK,Déplacer la colonne vers l’arrière,ccaba4fb
-TABLE_MOVE_FORWARD,Déplacer la colonne vers l’avant,a7cfa4d3
 NEXT_PAGE,Page suivante,be0bb188
 NO_RECORDS_TO_DISPLAY,Aucun enregistrement à afficher,eb47076d
-TABLE_PIN,Épingler la colonne,f25241a0
 TABLE_PIN_RIGHT,Épingler à droite,6a0b5260
 TABLE_PIN_LEFT,Épingler à gauche,ef1066fe
 PREVIOUS_PAGE,Page précédente,d87b58b7
