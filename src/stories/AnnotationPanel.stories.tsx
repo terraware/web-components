@@ -69,12 +69,12 @@ export const ShortViewport = Template.bind({});
 ShortViewport.args = LongText.args;
 ShortViewport.parameters = {
   viewport: {
-    viewports: {
+    options: {
       short: { name: 'Short (600px tall)', styles: { width: '1200px', height: '600px' } },
     },
-    defaultViewport: 'short',
   },
 };
+ShortViewport.globals = { viewport: { value: 'short' } };
 
 export const MultipleImages = Template.bind({});
 MultipleImages.args = {
