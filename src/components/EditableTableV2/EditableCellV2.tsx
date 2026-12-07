@@ -47,7 +47,7 @@ const EditableCellV2 = <TData extends object>({ cell, column, onClose }: Props<T
   return (
     <Box onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
       {config?.editVariant === 'custom' && config.customEditComponent ? (
-        config.customEditComponent({ ...cell.getContext(), save, cancel, isSaving })
+        config.customEditComponent({ ...cell.getContext(), isEditing: true, isCreating: false, save, cancel, isSaving })
       ) : (
         <TextField
           autoFocus
