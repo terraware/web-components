@@ -106,3 +106,4 @@ FILTERING_BY_COLUMN_FILTER_TYPE_FILTER_VALUE,Filtrando por {column} - {filterTyp
 OF,de,e444b9b1
 OR,o,30885370
 TABLE_SELECT_ROW,Seleccionar fila,77ca3679
+TABLE_SELECT_ALL_ROWS,Seleccionar todas las filas,f09f0f5a
