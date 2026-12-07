@@ -83,6 +83,13 @@ export type EditableTableCellContextV2<TData extends object> = EditableTableCell
 export type EditableTableEditContextV2<TData extends object> = EditableTableEditContext<TData> &
   EditableTableCellContextV2<TData>;
 
+export type EditableTableDraftCellContextV2<TData extends object> = {
+  row: { id: 'mrt-row-create'; original: TData };
+  column: { id: string };
+  isEditing: true;
+  isCreating: true;
+};
+
 type Renderer<TContext, TResult = ReactNode> = { render(context: TContext): TResult }['render'];
 
 export type EditableTableColumnV2<TData extends object> = Omit<
@@ -93,6 +100,7 @@ export type EditableTableColumnV2<TData extends object> = Omit<
   enableFilterMatchHighlighting?: boolean;
   enableEditing?: boolean | Renderer<{ original: TData; id: string }, boolean>;
   Cell?: Renderer<EditableTableCellContextV2<TData>>;
+  renderDraftCell?: Renderer<EditableTableDraftCellContextV2<TData>>;
   sortFn?: ColumnDef<Features, TData>['sortFn'];
   editConfig?: Omit<ColumnEditConfig<TData>, 'customEditComponent'> & {
     customEditComponent?: Renderer<EditableTableEditContextV2<TData>>;

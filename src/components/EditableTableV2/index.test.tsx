@@ -1106,6 +1106,52 @@ test('supports custom renderers, custom editors and row clicks', async () => {
   expect(onCustomRowClick).toHaveBeenCalledTimes(1);
 });
 
+test.each([false, true])(
+  'keeps a customized draft below sorted data and in an empty table (callback: %s)',
+  (callback) => {
+    const cellProps = { sx: [{ padding: '5px' }] };
+    const table = (items: Item[]) => (
+      <EditableTableV2
+        columns={[
+          {
+            ...columns[0],
+            renderDraftCell: ({ row }) => <input aria-label='Draft name' value={row.original.name} readOnly />,
+          },
+          { id: 'mrt-row-actions', header: '', Cell: () => <button>Remove</button> },
+        ]}
+        data={items}
+        creatingRow={{ id: 'draft', name: 'Ash', count: 0 }}
+        clearAllFiltersLabel='Clear'
+        initialSorting={[{ id: 'name', desc: false }]}
+        enableColumnPinning
+        muiTableBodyCellProps={
+          callback
+            ? ({ cell, row }) => ({
+                ...cellProps,
+                title: row.id === 'mrt-row-create' && cell.column.id === 'name' ? String(cell.getValue()) : undefined,
+              })
+            : { ...cellProps, title: 'Custom body' }
+        }
+        tableOptions={{ initialState: { columnPinning: { right: ['mrt-row-actions'] } } }}
+      />
+    );
+    const view = render(table(data));
+    expect(rowNames()).toEqual(['Acacia', 'Zebra', '']);
+    expect(screen.getByRole('textbox', { name: 'Draft name' })).toHaveValue('Ash');
+    const draftCell = screen.getByRole('textbox', { name: 'Draft name' }).closest('td');
+    expect(draftCell).toHaveAttribute('title', callback ? 'Ash' : 'Custom body');
+    expect(draftCell).toHaveStyle({ padding: '5px' });
+    expect(screen.getAllByRole('button', { name: 'Remove' })).toHaveLength(2);
+    expect(screen.getAllByRole('row').at(-1)?.lastElementChild).toHaveStyle({
+      position: 'sticky',
+      insetInlineEnd: '0px',
+    });
+    view.rerender(table([]));
+    expect(screen.getByRole('textbox', { name: 'Draft name' })).toBeVisible();
+    expect(screen.queryByText(getStrings().NO_RECORDS_TO_DISPLAY)).not.toBeInTheDocument();
+  }
+);
+
 test('renders bottom actions without pagination and respects the toolbar toggle', () => {
   const table = (enableBottomToolbar: boolean) => (
     <EditableTableV2
