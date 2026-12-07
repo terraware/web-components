@@ -107,3 +107,6 @@ OF,de,e444b9b1
 OR,ou,30885370
 TABLE_SELECT_ROW,Sélectionner la ligne,77ca3679
 TABLE_SELECT_ALL_ROWS,Sélectionner toutes les lignes,f09f0f5a
+CLEAR_SELECTION,Effacer la sélection,57a6d704
+TABLE_X_OF_Y_ROWS_SELECTED,{selectedCount} sur {rowCount} ligne(s) sélectionnée(s),74028209
+TABLE_X_ROWS_SELECTED,{selectedCount} ligne(s) sélectionnée(s),cd87e2cd

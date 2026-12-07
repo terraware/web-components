@@ -378,6 +378,28 @@ export const WithSavedFilters = () => (
 
 export const WithoutPagination = () => <EditableTableWithStateV2 scenario='withoutPagination' rowCount={20} />;
 
+export const WithRowSelection = () => (
+  <EditableTableV2
+    clearAllFiltersLabel='Clear'
+    columns={[
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'occupation', header: 'Occupation', accessorKey: 'occupation' },
+    ]}
+    data={createRows(4)}
+    renderToolbarAlertBannerContent={({ selectedAlert, table }) => (
+      <Box display='flex' alignItems='center' gap={2}>
+        {selectedAlert}
+        <Button onClick={() => table.resetRowSelection(true)}>Archive selected</Button>
+      </Box>
+    )}
+    tableOptions={{
+      enableRowSelection: true,
+      getRowId: (row) => row.id,
+      initialState: { rowSelection: { '0': true, '2': true } },
+    }}
+  />
+);
+
 type Item = { id: string; name: string; status: string; target: number };
 
 export const Editable = () => {
