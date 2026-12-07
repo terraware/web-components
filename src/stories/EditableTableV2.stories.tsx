@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 
-import { Box, Button } from '@mui/material';
+import { Box, Button, TextField } from '@mui/material';
 import { StoryFn } from '@storybook/react';
 import { userEvent, within } from 'storybook/test';
 
@@ -377,6 +377,81 @@ export const WithSavedFilters = () => (
 );
 
 export const WithoutPagination = () => <EditableTableWithStateV2 scenario='withoutPagination' rowCount={20} />;
+
+export const WithRowSelection = () => (
+  <EditableTableV2
+    clearAllFiltersLabel='Clear'
+    columns={[
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'occupation', header: 'Occupation', accessorKey: 'occupation' },
+    ]}
+    data={createRows(4)}
+    renderToolbarAlertBannerContent={({ selectedAlert, table }) => (
+      <Box display='flex' alignItems='center' gap={2}>
+        {selectedAlert}
+        <Button onClick={() => table.resetRowSelection(true)}>Archive selected</Button>
+      </Box>
+    )}
+    tableOptions={{
+      enableRowSelection: true,
+      getRowId: (row) => row.id,
+      initialState: { rowSelection: { '0': true, '2': true } },
+    }}
+  />
+);
+
+const CreationExample = ({ open = false }: { open?: boolean }) => {
+  const newRow = { id: 'new', name: '' };
+  const [creatingRow, setCreatingRow] = useState<{ id: string; name: string } | null>(open ? newRow : null);
+  const [rows, setRows] = useState([{ id: 'existing', name: 'Acacia' }]);
+  return (
+    <EditableTableV2
+      clearAllFiltersLabel='Clear'
+      enablePagination={false}
+      data={rows}
+      creatingRow={creatingRow}
+      canSaveCreatingRow={!!creatingRow?.name.trim()}
+      onCreatingRowCancel={() => setCreatingRow(null)}
+      onCreatingRowSave={(row) => {
+        setRows((previous) => [...previous, { ...row, id: String(previous.length) }]);
+        setCreatingRow(null);
+      }}
+      columns={[
+        {
+          id: 'name',
+          header: 'Species',
+          accessorKey: 'name',
+          renderDraftCell: ({ row, isSaving }) => (
+            <TextField
+              size='small'
+              value={row.original.name}
+              disabled={isSaving}
+              slotProps={{ htmlInput: { 'aria-label': 'Species name' } }}
+              onChange={(event) => setCreatingRow({ ...row.original, name: event.target.value })}
+            />
+          ),
+        },
+      ]}
+      renderBottomToolbarCustomActions={({ draft }) =>
+        draft ? (
+          <Box display='flex' gap={1}>
+            <Button disabled={!draft.canSave} onClick={() => void draft.save()}>
+              Save
+            </Button>
+            <Button disabled={draft.isSaving} onClick={draft.cancel}>
+              Cancel
+            </Button>
+          </Box>
+        ) : (
+          <Button onClick={() => setCreatingRow(newRow)}>Add species</Button>
+        )
+      }
+    />
+  );
+};
+
+export const WithAddRow = () => <CreationExample />;
+export const WithOpenDraft = () => <CreationExample open />;
 
 type Item = { id: string; name: string; status: string; target: number };
 

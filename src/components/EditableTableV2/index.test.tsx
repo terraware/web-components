@@ -38,6 +38,124 @@ const positionManagerRows = () => {
     });
 };
 
+test('uses controlled selection and does not activate the row when selecting it', async () => {
+  const user = userEvent.setup();
+  let opened = false;
+  const Table = () => {
+    const [rowSelection, onRowSelectionChange] = useState({ b: false } as Record<string, boolean>);
+    return (
+      <EditableTableV2
+        clearAllFiltersLabel='Clear'
+        columns={columns}
+        data={data}
+        onRowClick={() => {
+          opened = true;
+        }}
+        tableOptions={{
+          enableRowSelection: (row) => row.original.id === 'a',
+          getRowId: (item) => item.id,
+          state: { rowSelection },
+          onRowSelectionChange,
+        }}
+      />
+    );
+  };
+  render(<Table />);
+  const [eligible, ineligible] = screen.getAllByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW });
+  expect(ineligible).toBeDisabled();
+  expect(ineligible).not.toBeChecked();
+  expect(eligible.closest('tr')).toHaveAttribute('aria-selected', 'false');
+  await user.click(eligible);
+  expect(eligible).toBeChecked();
+  expect(eligible.closest('tr')).toHaveAttribute('aria-selected', 'true');
+  expect(ineligible.closest('tr')).not.toHaveAttribute('aria-selected');
+  expect(opened).toBe(false);
+});
+
+test('selects only the current page and retains selections on other pages', async () => {
+  const user = userEvent.setup();
+  const strings = getStrings();
+  render(
+    <EditableTableV2
+      columns={columns}
+      data={[...data, { id: 'c', name: 'Cedar', count: 2 }, { id: 'd', name: 'Oak', count: 4 }]}
+      clearAllFiltersLabel='Clear'
+      tableOptions={{
+        getRowId: (item) => item.id,
+        enableRowSelection: (row) => row.original.id !== 'd',
+        initialState: { pagination: { pageIndex: 0, pageSize: 2 } },
+      }}
+    />
+  );
+  const selectAll = screen.getByRole('checkbox', { name: strings.TABLE_SELECT_ALL_ROWS });
+  const rowCheckbox = (name: string) =>
+    within(screen.getByText(name).closest('tr')!).getByRole('checkbox', { name: strings.TABLE_SELECT_ROW });
+  await user.click(rowCheckbox('Zebra'));
+  expect(selectAll).toBePartiallyChecked();
+  await user.click(selectAll);
+  expect(rowCheckbox('Acacia')).toBeChecked();
+  await user.click(screen.getByLabelText(strings.NEXT_PAGE));
+  expect(rowCheckbox('Cedar')).not.toBeChecked();
+  await user.click(selectAll);
+  expect(rowCheckbox('Cedar')).toBeChecked();
+  expect(rowCheckbox('Oak')).toBeDisabled();
+  expect(rowCheckbox('Oak')).not.toBeChecked();
+  await user.click(selectAll);
+  expect(rowCheckbox('Cedar')).not.toBeChecked();
+  await user.click(screen.getByLabelText(strings.PREVIOUS_PAGE));
+  expect(selectAll).toBeChecked();
+  await user.click(rowCheckbox('Zebra'));
+  await user.click(rowCheckbox('Zebra'));
+  await user.click(selectAll);
+  expect(rowCheckbox('Zebra')).not.toBeChecked();
+  expect(rowCheckbox('Acacia')).not.toBeChecked();
+  await user.keyboard('{Shift>}');
+  await user.click(rowCheckbox('Acacia'));
+  await user.keyboard('{/Shift}');
+  expect(rowCheckbox('Zebra')).not.toBeChecked();
+  expect(rowCheckbox('Acacia')).toBeChecked();
+});
+
+test.each([
+  { manualPagination: false, expected: '1 of 2' },
+  { manualPagination: true, rowCount: 10, expected: '3 of 10' },
+  { manualPagination: true, pageCount: 5, expected: '3 row(s) selected' },
+])('counts selection in the banner: %j', async ({ manualPagination, rowCount, pageCount, expected }) => {
+  const user = userEvent.setup();
+  render(
+    <EditableTableV2
+      columns={columns}
+      data={data}
+      clearAllFiltersLabel='Clear'
+      enableGlobalFilter
+      renderTopToolbarCustomActions={() => <button>Export</button>}
+      tableOptions={{
+        enableRowSelection: true,
+        getRowId: (item) => item.id,
+        manualPagination,
+        initialState: { rowSelection: { a: true, b: true, unloaded: true }, globalFilter: 'Acacia' },
+        rowCount,
+        pageCount,
+      }}
+      renderToolbarAlertBannerContent={({ selectedAlert }) => (
+        <div>
+          {selectedAlert}
+          <button>Archive</button>
+        </div>
+      )}
+    />
+  );
+  const banner = screen.getByRole('alert');
+  expect(banner).toHaveTextContent(expected);
+  expect(banner.compareDocumentPosition(screen.getByRole('button', { name: 'Export' }))).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING
+  );
+  expect(screen.getByRole('button', { name: 'Archive' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: getStrings().CLEAR_SELECTION }));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(screen.getByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW })).not.toBeChecked();
+});
+
 test.each(['left', 'right'] as const)(
   'moves columns within the %s pin group without crossing its boundaries',
   async (side) => {
@@ -280,6 +398,28 @@ test.each([
   if (controlled) {
     expect(onColumnOrderChange.mock.results[0].value).toEqual(['count', 'name']);
   }
+});
+
+test('keeps the first data column in place when dragged toward the selection column', async () => {
+  const user = userEvent.setup();
+  render(
+    <EditableTableV2
+      columns={columns}
+      data={data}
+      clearAllFiltersLabel='Clear'
+      enableColumnDragging
+      tableOptions={{
+        enableRowSelection: true,
+        initialState: { columnOrder: ['name', 'count'] },
+      }}
+    />
+  );
+  screen.getAllByRole('columnheader').forEach((header, index) => {
+    header.getBoundingClientRect = () => new DOMRect(index * 200, 0, 200, 50);
+  });
+  screen.getByLabelText('Drag column: Name').focus();
+  await user.keyboard('[Space][ArrowLeft][Space]');
+  expect(screen.getAllByRole('columnheader')[1]).toHaveTextContent('Name');
 });
 
 test('uses switches and bulk visibility controls while respecting non-hideable columns', () => {
@@ -942,7 +1082,7 @@ test('supports custom renderers, custom editors and row clicks', async () => {
             customEditComponent: ({ save }) => <button onClick={() => void save('Oak')}>Save custom</button>,
           },
         },
-        columns[1],
+        { ...columns[1], Cell: ({ isEditing, cell }) => (isEditing ? 'Editing row' : String(cell.getValue())) },
       ]}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -955,6 +1095,7 @@ test('supports custom renderers, custom editors and row clicks', async () => {
   expect(onRowClick).not.toHaveBeenCalled();
   await user.dblClick(screen.getByText('Zebra!'));
   expect(onRowClick).not.toHaveBeenCalled();
+  expect(screen.getByRole('row', { name: 'Zebra' })).toContainElement(screen.getByText('Editing row'));
   await user.click(screen.getByText('Save custom'));
   await waitFor(() => expect(onSave).toHaveBeenCalledWith(data[0], 'Oak', 'name'));
   expect(onRowClick).not.toHaveBeenCalled();
@@ -963,6 +1104,139 @@ test('supports custom renderers, custom editors and row clicks', async () => {
   expect(onRowClick).toHaveBeenCalledWith(data[0]);
   expect(onRowClick).toHaveBeenCalledTimes(1);
   expect(onCustomRowClick).toHaveBeenCalledTimes(1);
+});
+
+test.each([false, true])(
+  'keeps a customized draft below sorted data and in an empty table (callback: %s)',
+  (callback) => {
+    const cellProps = { sx: [{ padding: '5px' }] };
+    const table = (items: Item[]) => (
+      <EditableTableV2
+        columns={[
+          {
+            ...columns[0],
+            renderDraftCell: ({ row }) => <input aria-label='Draft name' value={row.original.name} readOnly />,
+          },
+          { id: 'mrt-row-actions', header: '', Cell: () => <button>Remove</button> },
+        ]}
+        data={items}
+        creatingRow={{ id: 'draft', name: 'Ash', count: 0 }}
+        clearAllFiltersLabel='Clear'
+        initialSorting={[{ id: 'name', desc: false }]}
+        enableColumnPinning
+        muiTableBodyCellProps={
+          callback
+            ? ({ cell, row }) => ({
+                ...cellProps,
+                title: row.id === 'mrt-row-create' && cell.column.id === 'name' ? String(cell.getValue()) : undefined,
+              })
+            : { ...cellProps, title: 'Custom body' }
+        }
+        tableOptions={{ initialState: { columnPinning: { right: ['mrt-row-actions'] } } }}
+      />
+    );
+    const view = render(table(data));
+    expect(rowNames()).toEqual(['Acacia', 'Zebra', '']);
+    expect(screen.getByRole('textbox', { name: 'Draft name' })).toHaveValue('Ash');
+    const draftCell = screen.getByRole('textbox', { name: 'Draft name' }).closest('td');
+    expect(draftCell).toHaveAttribute('title', callback ? 'Ash' : 'Custom body');
+    expect(draftCell).toHaveStyle({ padding: '5px' });
+    expect(screen.getAllByRole('button', { name: 'Remove' })).toHaveLength(2);
+    expect(screen.getAllByRole('row').at(-1)?.lastElementChild).toHaveStyle({
+      position: 'sticky',
+      insetInlineEnd: '0px',
+    });
+    view.rerender(table([]));
+    expect(screen.getByRole('textbox', { name: 'Draft name' })).toBeVisible();
+    expect(screen.queryByText(getStrings().NO_RECORDS_TO_DISPLAY)).not.toBeInTheDocument();
+  }
+);
+
+test('focuses the draft and leaves it available for retry after a failed save', async () => {
+  const user = userEvent.setup();
+  let rejectSave!: (error: Error) => void;
+  const onSave = rstest.fn(
+    () =>
+      new Promise<void>((_, reject) => {
+        rejectSave = reject;
+      })
+  );
+  const DraftTable = () => {
+    const [draft, setDraft] = useState<Item | null>(null);
+    return (
+      <EditableTableV2
+        columns={[
+          {
+            ...columns[0],
+            renderDraftCell: ({ row, isSaving }) => (
+              <input
+                aria-label='Draft name'
+                value={row.original.name}
+                disabled={isSaving}
+                onChange={(event) => setDraft({ ...row.original, name: event.target.value })}
+              />
+            ),
+          },
+        ]}
+        data={[]}
+        clearAllFiltersLabel='Clear'
+        enablePagination={false}
+        creatingRow={draft}
+        canSaveCreatingRow={!!draft?.name}
+        onCreatingRowSave={onSave}
+        onCreatingRowCancel={() => setDraft(null)}
+        renderBottomToolbarCustomActions={({ draft: actions }) =>
+          actions ? (
+            <>
+              <button disabled={!actions.canSave} onClick={() => void actions.save()}>
+                Save draft
+              </button>
+              <button disabled={actions.isSaving} onClick={actions.cancel}>
+                Cancel draft
+              </button>
+            </>
+          ) : (
+            <button onClick={() => setDraft({ id: 'new', name: '', count: 0 })}>Add draft</button>
+          )
+        }
+      />
+    );
+  };
+  render(<DraftTable />);
+  await user.click(screen.getByRole('button', { name: 'Add draft' }));
+  const input = screen.getByRole('textbox', { name: 'Draft name' });
+  const save = screen.getByRole('button', { name: 'Save draft' });
+  expect(input).toHaveFocus();
+  expect(save).toBeDisabled();
+  await user.type(input, 'Oak');
+  await user.click(save);
+  expect(onSave).toHaveBeenCalledWith({ id: 'new', name: 'Oak', count: 0 });
+  expect(input).toBeDisabled();
+  expect(save).toBeDisabled();
+  await act(() => rejectSave(new Error('Failed to save')));
+  expect(screen.getByRole('alert')).toHaveTextContent(getStrings().UNABLE_TO_SAVE_CHANGES_PLEASE_TRY_AGAIN);
+  expect(input).toHaveValue('Oak');
+  expect(save).toBeEnabled();
+  await user.click(screen.getByRole('button', { name: 'Cancel draft' }));
+  expect(input).not.toBeInTheDocument();
+});
+
+test('renders bottom actions without pagination and respects the toolbar toggle', () => {
+  const table = (enableBottomToolbar: boolean) => (
+    <EditableTableV2
+      columns={columns}
+      data={data}
+      clearAllFiltersLabel='Clear'
+      enablePagination={false}
+      enableBottomToolbar={enableBottomToolbar}
+      renderBottomToolbarCustomActions={() => <button>Add species</button>}
+    />
+  );
+  const view = render(table(true));
+  expect(screen.getByRole('button', { name: 'Add species' })).toBeVisible();
+  expect(screen.queryByLabelText('Next page')).not.toBeInTheDocument();
+  view.rerender(table(false));
+  expect(screen.queryByRole('button', { name: 'Add species' })).not.toBeInTheDocument();
 });
 
 test('lets custom editor buttons handle Enter without restarting cell editing', async () => {
@@ -1019,6 +1293,7 @@ test.each([false, true])(
 );
 
 test('shows a rejected save and permits retrying', async () => {
+  const user = userEvent.setup();
   const onSave = rstest.fn().mockRejectedValueOnce(new Error('failed')).mockResolvedValue(undefined);
   render(
     <EditableTableV2
@@ -1030,7 +1305,7 @@ test('shows a rejected save and permits retrying', async () => {
   );
   fireEvent.doubleClick(screen.getByText('Zebra'));
   fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Oak' } });
-  fireEvent.blur(screen.getByLabelText('Name'));
+  await user.tab();
   expect(await screen.findByRole('alert')).toHaveTextContent('Unable to save changes');
   fireEvent.keyDown(screen.getByLabelText('Name'), { key: 'Enter' });
   await waitFor(() => expect(screen.queryByLabelText('Name')).not.toBeInTheDocument());
