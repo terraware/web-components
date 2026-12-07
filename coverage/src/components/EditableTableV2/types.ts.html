@@ -153,7 +153,28 @@
 <a name='L88'></a><a href='#L88'>88</a>
 <a name='L89'></a><a href='#L89'>89</a>
 <a name='L90'></a><a href='#L90'>90</a>
-<a name='L91'></a><a href='#L91'>91</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -243,6 +264,25 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { ReactNode } from 'react';
 &nbsp;
 import {
@@ -263,6 +303,7 @@ import {
   globalFilteringFeature,
   metaHelper,
   rowPaginationFeature,
+  rowSelectionFeature,
   rowSortingFeature,
   sortFns,
   tableFeatures,
@@ -283,6 +324,7 @@ export const editableTableFeatures = tableFeatures({
   columnVisibilityFeature,
   globalFilteringFeature,
   rowPaginationFeature,
+  rowSelectionFeature,
   rowSortingFeature,
   filteredRowModel: createFilteredRowModel(),
   sortedRowModel: createSortedRowModel(),
@@ -295,28 +337,44 @@ type Features = typeof editableTableFeatures;
 export type EditableTableCellV2&lt;TData extends object&gt; = Cell&lt;Features, TData&gt;;
 export type EditableTableInstanceV2&lt;TData extends object&gt; = Table&lt;Features, TData&gt;;
 export type EditableTableColumnPinningV2 = { left?: string[]; right?: string[] };
+type RowSelection = Record&lt;string, boolean&gt;;
 &nbsp;
 export type EditableTableOptionsV2&lt;TData extends object&gt; = Partial&lt;
   Omit&lt;
     TableOptions&lt;Features, TData&gt;,
-    'features' | 'columns' | 'data' | 'initialState' | 'state' | 'onColumnPinningChange'
+    'features' | 'columns' | 'data' | 'initialState' | 'state' | 'onColumnPinningChange' | 'onRowSelectionChange'
   &gt;
 &gt; &amp; {
-  initialState?: Omit&lt;NonNullable&lt;TableOptions&lt;Features, TData&gt;['initialState']&gt;, 'columnPinning'&gt; &amp; {
+  initialState?: Omit&lt;NonNullable&lt;TableOptions&lt;Features, TData&gt;['initialState']&gt;, 'columnPinning' | 'rowSelection'&gt; &amp; {
     columnPinning?: EditableTableColumnPinningV2;
+    rowSelection?: RowSelection;
   };
-  state?: Omit&lt;NonNullable&lt;TableOptions&lt;Features, TData&gt;['state']&gt;, 'columnPinning'&gt; &amp; {
+  state?: Omit&lt;NonNullable&lt;TableOptions&lt;Features, TData&gt;['state']&gt;, 'columnPinning' | 'rowSelection'&gt; &amp; {
     columnPinning?: EditableTableColumnPinningV2;
+    rowSelection?: RowSelection;
   };
   onColumnPinningChange?: (updater: Updater&lt;EditableTableColumnPinningV2&gt;) =&gt; void;
+  onRowSelectionChange?: (updater: Updater&lt;RowSelection&gt;) =&gt; void;
+  enableSelectAll?: boolean;
+  selectAllMode?: 'page' | 'all';
 };
 export type EditableTableCellContextV2&lt;TData extends object&gt; = EditableTableCellContext&lt;TData&gt; &amp; {
+  isEditing?: boolean;
+  isCreating?: boolean;
   table?: EditableTableInstance&lt;TData&gt;;
   renderedCellValue?: ReactNode;
 };
 &nbsp;
 export type EditableTableEditContextV2&lt;TData extends object&gt; = EditableTableEditContext&lt;TData&gt; &amp;
   EditableTableCellContextV2&lt;TData&gt;;
+&nbsp;
+export type EditableTableDraftCellContextV2&lt;TData extends object&gt; = {
+  row: { id: 'mrt-row-create'; original: TData };
+  column: { id: string };
+  isEditing: true;
+  isCreating: true;
+  isSaving: boolean;
+};
 &nbsp;
 type Renderer&lt;TContext, TResult = ReactNode&gt; = { render(context: TContext): TResult }['render'];
 &nbsp;
@@ -328,7 +386,9 @@ export type EditableTableColumnV2&lt;TData extends object&gt; = Omit&lt;
   enableFilterMatchHighlighting?: boolean;
   enableEditing?: boolean | Renderer&lt;{ original: TData; id: string }, boolean&gt;;
   Cell?: Renderer&lt;EditableTableCellContextV2&lt;TData&gt;&gt;;
+  renderDraftCell?: Renderer&lt;EditableTableDraftCellContextV2&lt;TData&gt;&gt;;
   sortFn?: ColumnDef&lt;Features, TData&gt;['sortFn'];
+  sortUndefined?: ColumnDef&lt;Features, TData&gt;['sortUndefined'];
   editConfig?: Omit&lt;ColumnEditConfig&lt;TData&gt;, 'customEditComponent'&gt; &amp; {
     customEditComponent?: Renderer&lt;EditableTableEditContextV2&lt;TData&gt;&gt;;
   };
@@ -340,7 +400,7 @@ export type EditableTableColumnV2&lt;TData extends object&gt; = Omit&lt;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-04T18:30:11.535Z
+                at 2026-12-07T16:28:39.627Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
