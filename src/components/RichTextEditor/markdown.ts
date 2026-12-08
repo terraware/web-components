@@ -268,28 +268,47 @@ const serializeInline = (nodes: (RichTextText | RichTextLink)[]): string =>
     })
     .join('');
 
-/**
- * A paragraph, where it matters which lines its own text begins: a line starting after one that
- * was carried through verbatim is still a line of the paragraph.
- */
-const serializeParagraph = (nodes: (RichTextText | RichTextLink)[]): string => {
-  let startsLine = true;
+/** Whether what has been added leaves the line it is on holding nothing but whitespace. */
+const leavesLineBlank = (addition: string, wasBlank: boolean): boolean => {
+  const lastBreak = addition.lastIndexOf('\n');
 
-  return coalesce(nodes)
-    .map((node) => {
-      if (isRichTextLink(node)) {
-        startsLine = false;
-
-        return `[${serializeInline(node.children)}](${linkDestination(node.url)})`;
-      }
-
-      const written = node.raw ? node.text : withMarks(escapeTextLines(escapeText(node.text), startsLine), node);
-      startsLine = node.text.endsWith('\n');
-
-      return written;
-    })
-    .join('');
+  return lastBreak === -1 ? wasBlank && /^\s*$/.test(addition) : /^\s*$/.test(addition.slice(lastBreak + 1));
 };
+
+/**
+ * A run of nodes, protecting the start of every line its own text begins. Which lines those are
+ * depends on what has been written before it: a line is still a line of the paragraph when all
+ * that precedes it is indentation, and a line beginning after text carried through verbatim is
+ * one as well. Verbatim text is left alone, since a backslash would be part of what it says.
+ */
+const writeNodes = (
+  nodes: (RichTextText | RichTextLink)[],
+  startsLine: boolean
+): { lineBlank: boolean; text: string } => {
+  let lineBlank = startsLine;
+  let text = '';
+
+  coalesce(nodes).forEach((node) => {
+    if (isRichTextLink(node)) {
+      // the label never starts a line, since the bracket opening it is already on one
+      const label = writeNodes(node.children, false);
+
+      text += `[${label.text}](${linkDestination(node.url)})`;
+      lineBlank = false;
+
+      return;
+    }
+
+    const written = node.raw ? node.text : withMarks(escapeTextLines(escapeText(node.text), lineBlank), node);
+
+    text += written;
+    lineBlank = leavesLineBlank(written, lineBlank);
+  });
+
+  return { lineBlank, text };
+};
+
+const serializeParagraph = (nodes: (RichTextText | RichTextLink)[]): string => writeNodes(nodes, true).text;
 
 const HEADING_CLOSE = /(^|\s)(#+)(\s*)$/;
 
