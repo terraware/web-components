@@ -101,7 +101,9 @@ const RichTextEditor = ({ id, value, onChange, disabled, placeholder, toolbar }:
     replacing.current = true;
 
     // Text from outside is not something the author did, so it is neither announced as an edit of
-    // theirs nor left on the undo stack for them to walk back into.
+    // theirs nor left on the undo stack for them to walk back into. What they did to the text that
+    // came before goes with it: undoing into a document that is no longer here would mix the two.
+    editor.history = { redos: [], undos: [] };
     HistoryEditor.withoutSaving(editor, () => {
       Editor.withoutNormalizing(editor, () => {
         // the cursor belongs to text that is about to go, so it is given up first
