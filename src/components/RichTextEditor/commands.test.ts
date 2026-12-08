@@ -591,6 +591,22 @@ describe('links and blocks carried through as they were written', () => {
   });
 });
 
+describe('taking a link away where a link could not be made', () => {
+  test('unwraps the link and leaves the block carried through as it was written alone', () => {
+    const editor = makeEditor([
+      linkParagraph(),
+      { type: 'paragraph', raw: true, children: [{ text: '> Existing quote' }] },
+    ]);
+    selectAcross(editor, [[0, 0], 0], [[1, 0], 16]);
+
+    expect(canInsertLink(editor)).toBe(false);
+
+    removeLink(editor);
+
+    expect(stored(editor)).toBe('See the old docs now\n\n> Existing quote');
+  });
+});
+
 describe('relinking part of a link', () => {
   test('leaves the rest of it pointing where it did', () => {
     const editor = makeEditor([linkParagraph()]);
