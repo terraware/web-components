@@ -465,8 +465,12 @@ const inlineParts = (tokens: Token[] = []): InlinePart[] =>
         // a spreadsheet can't be clicked, so a link has to say where it goes
         return [{ text: label === link.href ? link.href : `${label} (${link.href})` }];
       }
-      case 'image':
-        return [{ text: (token as Tokens.Image).text }];
+      case 'image': {
+        const image = token as Tokens.Image;
+
+        // a spreadsheet shows no pictures, so an image is where it is as much as what it shows
+        return [{ text: image.text ? `${image.text} (${image.href})` : image.href }];
+      }
       case 'codespan':
         // the spaces inside the backticks are as much a part of the code as its words
         return [{ literal: true, text: (token as Tokens.Codespan).text }];
