@@ -1,6 +1,6 @@
 import { marked } from 'marked';
 
-import { markdownToPlainText, markdownToSlate, slateToMarkdown } from './markdown';
+import { markdownLinks, markdownToPlainText, markdownToSlate, slateToMarkdown } from './markdown';
 import { RichTextBlock } from './types';
 
 const roundTrip = (markdown: string): string => slateToMarkdown(markdownToSlate(markdown));
@@ -565,7 +565,38 @@ describe('markdownToPlainText', () => {
     expect(markdownToPlainText('\n\n  Planted 410 ha.  \n\n')).toBe('Planted 410 ha.');
   });
 
+  // a spreadsheet shows no pictures, so an image says where it is as well as what it shows
+  test.each([
+    ['one with words of its own', '![A nursery](https://example.com/n.jpg)', 'A nursery (https://example.com/n.jpg)'],
+    ['one with none', '![](https://example.com/n.jpg)', 'https://example.com/n.jpg'],
+  ])('says where an image is, for %s', (_name, markdown, expected) => {
+    expect(markdownToPlainText(markdown)).toBe(expected);
+  });
+
   test('has nothing to say about nothing at all', () => {
     expect(markdownToPlainText('')).toBe('');
+  });
+});
+
+describe('markdownLinks', () => {
+  test.each([
+    ['one written in place', 'See [the plan](https://example.com/plan).'],
+    ['one written by name', 'See [the plan][p].\n\n[p]: https://example.com/plan'],
+    ['one inside a quote, which the editor keeps as written', '> See [the plan][p]\n>\n> [p]: https://example.com/plan'],
+    ['one inside a table', '| a | [the plan](https://example.com/plan) |\n| --- | --- |\n| 1 | 2 |'],
+    ['one inside a list', '- [the plan](https://example.com/plan)'],
+  ])('finds %s', (_name, markdown) => {
+    expect(markdownLinks(markdown)).toEqual(['https://example.com/plan']);
+  });
+
+  test('finds the links in the order they are written', () => {
+    expect(markdownLinks('[a](https://example.com/a) then [b](https://example.com/b)')).toEqual([
+      'https://example.com/a',
+      'https://example.com/b',
+    ]);
+  });
+
+  test('finds nothing in text that links nowhere', () => {
+    expect(markdownLinks('Planted 410 hectares.')).toEqual([]);
   });
 });
