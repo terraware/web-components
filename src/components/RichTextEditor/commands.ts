@@ -34,8 +34,14 @@ export const toggleMark = (editor: RichTextEditorType, mark: RichTextMark): void
   }
 };
 
+/**
+ * The blocks a command would act on. A selection can end at the very start of the block after it,
+ * which a triple click does, and Slate's own transforms leave that block alone; reading the same
+ * range keeps what a command decides and what it changes in step.
+ */
 const blockEntries = (editor: RichTextEditorType) =>
   Editor.nodes(editor, {
+    at: editor.selection ? Editor.unhangRange(editor, editor.selection) : undefined,
     match: (node) =>
       !Editor.isEditor(node) &&
       SlateElement.isElement(node) &&
@@ -84,7 +90,16 @@ export const setBlockType = (editor: RichTextEditorType, type: 'paragraph' | Hea
     match: (node) => !Editor.isEditor(node) && SlateElement.isElement(node) && isList((node as RichTextBlock).type),
     split: true,
   });
-  Transforms.setNodes(editor, asBlockChange({ type }));
+
+  // A block already of this style is being asked for nothing, and asking a quote to be the
+  // paragraph it already is would end the passthrough that keeps it a quote.
+  Transforms.setNodes(editor, asBlockChange({ type }), {
+    match: (node) =>
+      !Editor.isEditor(node) &&
+      SlateElement.isElement(node) &&
+      Editor.isBlock(editor, node) &&
+      (node as RichTextBlock).type !== type,
+  });
 };
 
 /** The style the dropdown shows: a heading when the cursor is in one, plain text otherwise. */
