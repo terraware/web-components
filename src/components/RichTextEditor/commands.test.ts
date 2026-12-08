@@ -307,6 +307,35 @@ describe('blocks holding Markdown carried through as it was written', () => {
   });
 });
 
+describe('a style asked for across blocks that already have it', () => {
+  test('leaves a block carried through as it was written carrying it', () => {
+    const editor = makeEditor([
+      { type: 'heading-one', children: [{ text: 'Notes' }] },
+      { type: 'paragraph', raw: true, children: [{ text: '> Quoted text' }] },
+    ]);
+    selectAcross(editor, [[0, 0], 0], [[1, 0], 13]);
+
+    setBlockType(editor, 'paragraph');
+
+    expect(stored(editor)).toBe('Notes\n\n> Quoted text');
+  });
+});
+
+// a triple click selects to the very start of the block below, which Slate's transforms leave alone
+describe('a selection ending where the next block begins', () => {
+  test('takes a list off without the block below putting it back', () => {
+    const editor = makeEditor([
+      { type: 'bulleted-list', children: [{ type: 'list-item', children: [{ text: 'Only bullet' }] }] },
+      paragraph('A paragraph'),
+    ]);
+    selectAcross(editor, [[0, 0, 0], 0], [[1, 0], 0]);
+
+    toggleBlock(editor, 'bulleted-list');
+
+    expect(stored(editor)).toBe('Only bullet\n\nA paragraph');
+  });
+});
+
 describe('a selection covering more than one kind of block', () => {
   const listThenParagraph = (): RichTextBlock[] => [
     { type: 'bulleted-list', children: [{ type: 'list-item', children: [{ text: 'First item' }] }] },
