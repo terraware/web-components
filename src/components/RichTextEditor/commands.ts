@@ -123,6 +123,16 @@ export const linkAtCursor = (editor: RichTextEditorType): RichTextLink | undefin
 };
 
 export const removeLink = (editor: RichTextEditorType): void => {
+  const [link] = Editor.nodes(editor, { match: (node) => isRichTextLink(node) });
+
+  // A cursor in a link means that link, however many runs of formatting its words are written in;
+  // splitting there would leave the rest of them pointing where they did.
+  if (link && (!editor.selection || Range.isCollapsed(editor.selection))) {
+    Transforms.unwrapNodes(editor, { at: link[1] });
+
+    return;
+  }
+
   // splitting leaves whatever the selection doesn't cover pointing where it did
   Transforms.unwrapNodes(editor, { match: (node) => isRichTextLink(node), split: true });
 };
