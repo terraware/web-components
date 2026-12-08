@@ -121,7 +121,12 @@ export type { StepperProps, StepperStep } from './components/Stepper';
 export type { Tab, TabsProps } from './components/Tabs';
 export type { ConfirmProps } from './components/Confirm';
 export type { RichTextEditorProps } from './components/RichTextEditor';
-export { markdownToPlainText, markdownToSlate, slateToMarkdown } from './components/RichTextEditor/markdown';
+export {
+  markdownLinks,
+  markdownToPlainText,
+  markdownToSlate,
+  slateToMarkdown,
+} from './components/RichTextEditor/markdown';
 export type { RichTextBlock } from './components/RichTextEditor/types';
 export type { DatePickerDateType, Props as DatePickerProps } from './components/DatePicker/DatePicker';
 export type { DateType } from './utils/date';
