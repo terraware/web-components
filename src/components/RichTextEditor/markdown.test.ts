@@ -1,6 +1,6 @@
 import { marked } from 'marked';
 
-import { markdownToSlate, slateToMarkdown } from './markdown';
+import { markdownToPlainText, markdownToSlate, slateToMarkdown } from './markdown';
 import { RichTextBlock } from './types';
 
 const roundTrip = (markdown: string): string => slateToMarkdown(markdownToSlate(markdown));
@@ -406,6 +406,18 @@ describe('emphasis Markdown cannot write with its own markers', () => {
     expect(roundTrip(stored)).toBe(expected);
   });
 
+  // *the markers would run together* into one longer marker that opens nothing
+  test.each([
+    ['a mark carrying on past the end of another', '**<em>Budget**: update</em>', '***Budget***<em>: update</em>', ': update'],
+    ['two runs whose markers would touch', '**bold***italic*', '**bold**<em>italic</em>', 'italic'],
+  ])('writes a tag for %s', async (_name, stored, expected, italicized) => {
+    const saved = roundTrip(stored);
+
+    expect(saved).toBe(expected);
+    expect(await marked.parse(saved)).toContain(`<em>${italicized}</em>`);
+    expect(roundTrip(saved)).toBe(saved);
+  });
+
   // the tag closes the mark it opened, not the emphasis that was already running
   test.each([
     ['markers around it', '**first <b>second</b> third**', '**first second third**'],
@@ -486,5 +498,48 @@ describe('text a save used to change', () => {
 
   test('gives two adjacent bulleted lists markers of their own', () => {
     expect(roundTrip('- Planting\n- Watering\n\n* Review\n* Sign')).toBe('- Planting\n- Watering\n\n* Review\n* Sign');
+  });
+});
+
+describe('markdownToPlainText', () => {
+  test.each([
+    ['emphasis', 'Planted **410** hectares.', 'Planted 410 hectares.'],
+    ['a stored tag', 'A <u>note</u> with *emphasis*.', 'A note with emphasis.'],
+    ['a heading marker', '# A good quarter\n\nPlanted it.', 'A good quarter\n\nPlanted it.'],
+    ['strikethrough', 'A ~~struck~~ word.', 'A struck word.'],
+    ['a quote marker', '> quoted text', 'quoted text'],
+    ['a code fence', '```js\nconst x = 1;\n```', 'const x = 1;'],
+    ['the bars of a table', '| a | b |\n| --- | --- |\n| 1 | 2 |', 'a\tb\n1\t2'],
+  ])('drops %s, which a spreadsheet has no use for', (_name, markdown, expected) => {
+    expect(markdownToPlainText(markdown)).toBe(expected);
+  });
+
+  // nobody can click a cell, so a link has to say where it goes
+  test.each([
+    ['one written in place', 'See [the plan](https://example.com/plan).', 'See the plan (https://example.com/plan).'],
+    ['one written as a reference', 'See [the plan][p].\n\n[p]: https://example.com/plan', 'See the plan (https://example.com/plan).'],
+  ])('spells out %s', (_name, markdown, expected) => {
+    expect(markdownToPlainText(markdown)).toBe(expected);
+  });
+
+  // a cell opening with a hyphen is a formula to a spreadsheet, which a bulleted list is not
+  test('writes a bullet a spreadsheet reads as text', () => {
+    expect(markdownToPlainText('- First round closed\n- Second opens in May')).toBe(
+      '\u2022 First round closed\n\u2022 Second opens in May'
+    );
+  });
+
+  test('keeps a list the shape it was written in', () => {
+    expect(markdownToPlainText('- one\n- two\n  - nested\n- three')).toBe(
+      '\u2022 one\n\u2022 two\n  \u2022 nested\n\u2022 three'
+    );
+  });
+
+  test('counts a numbered list from the number it starts at', () => {
+    expect(markdownToPlainText('3. three\n4. four')).toBe('3. three\n4. four');
+  });
+
+  test('has nothing to say about nothing at all', () => {
+    expect(markdownToPlainText('')).toBe('');
   });
 });
