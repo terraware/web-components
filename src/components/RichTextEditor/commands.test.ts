@@ -77,11 +77,11 @@ describe('marks on text carried through as it was written', () => {
     return editor;
   };
 
-  const code = 'Use `rm -rf` with care.';
+  const code = 'Plot `PLOT-7` was surveyed.';
 
   // the backticks are what keep the words inside them from being read, so a mark has nowhere to go
   test.each([
-    ['a code span', code, [[0, 1], 0] as [Path, number], [[0, 1], 9] as [Path, number], code],
+    ['a code span', code, [[0, 1], 0] as [Path, number], [[0, 1], 8] as [Path, number], code],
     [
       'a table',
       '| a | b |\n| --- | --- |\n| 1 | 2 |',
@@ -102,7 +102,7 @@ describe('marks on text carried through as it was written', () => {
   });
 
   test('marks the words either side of one', () => {
-    const editor = selected(code, [[0, 0], 0], [[0, 2], 11]);
+    const editor = selected(code, [[0, 0], 0], [[0, 2], 14]);
 
     expect(canMark(editor)).toBe(true);
     toggleMark(editor, 'bold');
@@ -111,13 +111,13 @@ describe('marks on text carried through as it was written', () => {
       {
         type: 'paragraph',
         children: [
-          { text: 'Use ', bold: true },
-          { text: '`rm -rf`', raw: true },
-          { text: ' with care.', bold: true },
+          { text: 'Plot ', bold: true },
+          { text: '`PLOT-7`', raw: true },
+          { text: ' was surveyed.', bold: true },
         ],
       },
     ]);
-    expect(slateToMarkdown(blocks(editor))).toBe('**Use** `rm -rf` **with care.**');
+    expect(slateToMarkdown(blocks(editor))).toBe('**Plot** `PLOT-7` **was surveyed.**');
   });
 });
 
