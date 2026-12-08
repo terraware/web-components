@@ -284,6 +284,71 @@ describe('block types', () => {
   });
 });
 
+describe('blocks holding Markdown carried through as it was written', () => {
+  const quote = (): RichTextBlock => ({ type: 'paragraph', raw: true, children: [{ text: '> Existing quote' }] });
+
+  test('a heading asked for ends the passthrough, so the heading survives a save', () => {
+    const editor = makeEditor([quote()]);
+    selectWithin(editor, [0, 0], 0, 16);
+
+    setBlockType(editor, 'heading-two');
+
+    expect(blocks(editor)[0].raw).toBeFalsy();
+    expect(stored(editor)).toBe('## \\> Existing quote');
+  });
+
+  test('a list asked for ends it too', () => {
+    const editor = makeEditor([quote()]);
+    selectWithin(editor, [0, 0], 0, 16);
+
+    toggleBlock(editor, 'bulleted-list');
+
+    expect(stored(editor)).toBe('- \\> Existing quote');
+  });
+});
+
+describe('a selection covering more than one kind of block', () => {
+  const listThenParagraph = (): RichTextBlock[] => [
+    { type: 'bulleted-list', children: [{ type: 'list-item', children: [{ text: 'First item' }] }] },
+    paragraph('Second item'),
+  ];
+
+  const paragraphThenList = (): RichTextBlock[] => [
+    paragraph('First item'),
+    { type: 'bulleted-list', children: [{ type: 'list-item', children: [{ text: 'Second item' }] }] },
+  ];
+
+  // whichever way round they are, asking for a list has to give a list
+  test.each([
+    ['starting in the list', listThenParagraph(), [[0, 0, 0], [1, 0]]],
+    ['starting in the paragraph', paragraphThenList(), [[0, 0], [1, 0, 0]]],
+  ])('makes one list of a selection %s', (_name, children, [anchorPath, focusPath]) => {
+    const editor = makeEditor(children);
+    selectAcross(editor, [anchorPath, 0], [focusPath, 11]);
+
+    toggleBlock(editor, 'bulleted-list');
+
+    expect(stored(editor)).toBe('- First item\n- Second item');
+  });
+
+  test('takes a list off only when everything selected is already in one', () => {
+    const editor = makeEditor([
+      {
+        type: 'bulleted-list',
+        children: [
+          { type: 'list-item', children: [{ text: 'First item' }] },
+          { type: 'list-item', children: [{ text: 'Second item' }] },
+        ],
+      },
+    ]);
+    selectAcross(editor, [[0, 0, 0], 0], [[0, 1, 0], 11]);
+
+    toggleBlock(editor, 'bulleted-list');
+
+    expect(stored(editor)).toBe('First item\n\nSecond item');
+  });
+});
+
 describe('currentBlockType and currentTextStyle', () => {
   test('a cursor in a list item reads as the list, not the item', () => {
     const editor = makeEditor([bulletedList('one')]);
