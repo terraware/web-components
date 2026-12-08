@@ -62,27 +62,34 @@ const textNode = (text: string, marks: Marks): RichTextText => ({ ...marks, text
 /**
  * The inline tokens of one block. Underline arrives as a pair of raw HTML tokens rather than as a
  * token of its own, since Markdown has no underline, so it is tracked across the run instead of
- * around it.
+ * around it. A tag can open on one side of Markdown's own emphasis and close on the other, so the
+ * tags still open are shared with the tokens inside that emphasis rather than starting again.
  */
-const inlineNodes = (tokens: Token[] = [], marks: Marks = {}): (RichTextText | RichTextLink)[] => {
+const inlineNodes = (
+  tokens: Token[] = [],
+  marks: Marks = {},
+  open: RichTextMark[] = []
+): (RichTextText | RichTextLink)[] => {
   const nodes: (RichTextText | RichTextLink)[] = [];
-  const open: RichTextMark[] = [];
-  let active = marks;
+  const activeMarks = (): Marks => open.reduce((result, mark) => ({ ...result, [mark]: true }), { ...marks });
 
   tokens.forEach((token) => {
+    // a tag may have opened or closed inside the emphasis this run just stepped out of
+    const active = activeMarks();
+
     switch (token.type) {
       case 'strong':
-        nodes.push(...inlineNodes((token as Tokens.Strong).tokens, { ...active, bold: true }));
+        nodes.push(...inlineNodes((token as Tokens.Strong).tokens, { ...marks, bold: true }, open));
         break;
       case 'em':
-        nodes.push(...inlineNodes((token as Tokens.Em).tokens, { ...active, italic: true }));
+        nodes.push(...inlineNodes((token as Tokens.Em).tokens, { ...marks, italic: true }, open));
         break;
       case 'link': {
         const link = token as Tokens.Link;
         nodes.push({
           type: 'link',
           url: link.href,
-          children: inlineNodes(link.tokens, active).filter((node): node is RichTextText => !isRichTextLink(node)),
+          children: inlineNodes(link.tokens, marks, open).filter((node): node is RichTextText => !isRichTextLink(node)),
         });
         break;
       }
@@ -90,21 +97,12 @@ const inlineNodes = (tokens: Token[] = [], marks: Marks = {}): (RichTextText | R
         const raw = (token as Tokens.HTML).raw;
         const opened = markOfTag(raw, OPEN_TAG);
         const closed = markOfTag(raw, CLOSE_TAG);
-
         const closing = closed === undefined ? -1 : open.lastIndexOf(closed);
 
         if (opened) {
           open.push(opened);
-          active = { ...active, [opened]: true };
         } else if (closed !== undefined && closing >= 0) {
           open.splice(closing, 1);
-
-          // the mark stays on while a tag around this one, or the Markdown around them, still asks for it
-          if (!open.includes(closed) && !marks[closed]) {
-            const without = { ...active };
-            delete without[closed];
-            active = without;
-          }
         } else {
           // every other tag becomes the text of the tag, so stored markup can't reach the page
           nodes.push(textNode(raw, active));
@@ -123,7 +121,7 @@ const inlineNodes = (tokens: Token[] = [], marks: Marks = {}): (RichTextText | R
       case 'escape': {
         const nested = (token as Tokens.Text).tokens;
         if (nested?.length) {
-          nodes.push(...inlineNodes(nested, active));
+          nodes.push(...inlineNodes(nested, marks, open));
         } else {
           nodes.push(textNode((token as Tokens.Text).text, active));
         }
