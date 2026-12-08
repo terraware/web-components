@@ -25,6 +25,7 @@
     "embla-carousel-react": "^8.6.0",
     "geojson": "^0.5.0",
     "highlight-words": "2.1.1",
+    "is-hotkey": "^0.2.0",
     "luxon": "^3.3.0",
     "marked": "^18.4.0",
     "material-react-table": "^3.2.1",
@@ -33,6 +34,9 @@
     "react-intersection-observer": "^11.0.0",
     "react-responsive": "^10.0.0",
     "sass": "^1.108.2",
+    "slate": "^0.147.8",
+    "slate-dom": "^0.147.3",
+    "slate-react": "^0.147.7",
     "tinycolor2": "^1.6.0"
   },
   "scripts": {
@@ -98,6 +102,7 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
     "@trivago/prettier-plugin-sort-imports": "^6.0.3",
+    "@types/is-hotkey": "^0.1.10",
     "@types/lodash": "^4.17.28",
     "@types/luxon": "^3.2.0",
     "@types/mapbox-gl": "^3.4.1",
