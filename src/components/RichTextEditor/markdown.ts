@@ -559,6 +559,25 @@ const plainBlocks = (tokens: Token[] = [], separator = '\n\n'): string =>
     .filter((text) => text !== '')
     .join(separator);
 
+const linksIn = (tokens: Token[] = []): string[] =>
+  tokens.flatMap((token) => {
+    const table = token.type === 'table' ? (token as Tokens.Table) : undefined;
+    const cells = table ? [...table.header, ...table.rows.flat()] : [];
+
+    return [
+      ...(token.type === 'link' ? [(token as Tokens.Link).href] : []),
+      ...linksIn((token as Tokens.Generic).tokens),
+      ...((token as Tokens.List).items ?? []).flatMap((item) => linksIn(item.tokens)),
+      ...cells.flatMap((cell) => linksIn(cell.tokens)),
+    ];
+  });
+
+/**
+ * Every address the text links to, in the order the links are written, including the links of
+ * something the editor keeps as written, such as a quote or a table.
+ */
+export const markdownLinks = (markdown: string): string[] => linksIn(marked.lexer(markdown ?? ''));
+
 /**
  * Stored report text as the plain text an export carries, since a spreadsheet has no formatting.
  * This reads the Markdown itself rather than the blocks the editor shows, so the markup of
