@@ -7,6 +7,14 @@ const roundTrip = (markdown: string): string => slateToMarkdown(markdownToSlate(
 
 const paragraph = (...children: RichTextBlock['children']): RichTextBlock => ({ type: 'paragraph', children });
 
+/** The words of each item of each list, which is what a reader of the list sees. */
+const blockText = (blocks: RichTextBlock[]): string[] =>
+  blocks.flatMap((block) =>
+    (block.children as RichTextBlock[]).map((item) =>
+      (item.children as { text: string }[]).map((node) => node.text).join('')
+    )
+  );
+
 describe('round trips', () => {
   test('keeps a plain sentence', () => {
     expect(roundTrip('A plain sentence.')).toBe('A plain sentence.');
@@ -272,6 +280,33 @@ describe('text a save must not reword', () => {
   // the nesting goes, since the editor has one level of list, but nothing may change places
   test('brings the items of a nested list up into the list around them', () => {
     expect(roundTrip('- outer\n  - inner')).toBe('- outer\n- inner');
+  });
+});
+
+describe('a list item holding something that would read as Markdown', () => {
+  const list = (type: 'bulleted-list' | 'numbered-list', ...items: string[]): RichTextBlock => ({
+    type,
+    children: items.map((text) => ({ type: 'list-item', children: [{ text }] })),
+  });
+
+  // "- 2026. Budget" is a bullet holding a list of its own, and the year is its marker, not words
+  test.each([
+    ['a year and a full stop', 'bulleted-list' as const, '2026. Budget', '- 2026\\. Budget'],
+    ['a year in a numbered list', 'numbered-list' as const, '2026. Budget', '1. 2026\\. Budget'],
+    ['a hyphen', 'bulleted-list' as const, '- already a bullet', '- \\- already a bullet'],
+    ['a heading marker', 'bulleted-list' as const, '# Budget', '- \\# Budget'],
+  ])('keeps %s as the words it is', (_name, type, text, expected) => {
+    const stored = slateToMarkdown([list(type, text)]);
+
+    expect(stored).toBe(expected);
+    expect(blockText(markdownToSlate(stored))).toEqual([text]);
+    expect(slateToMarkdown(markdownToSlate(stored))).toBe(stored);
+  });
+
+  test('leaves an item with nothing of the sort in it alone', () => {
+    expect(slateToMarkdown([list('bulleted-list', 'Planted 410 ha', 'Hired two rangers')])).toBe(
+      '- Planted 410 ha\n- Hired two rangers'
+    );
   });
 });
 
