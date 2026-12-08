@@ -452,36 +452,60 @@ export const slateToMarkdown = (blocks: RichTextBlock[]): string => {
   return written[written.length - 1]?.raw ? withoutLeading : withoutLeading.replace(/\s+$/, '');
 };
 
-const plainInline = (tokens: Token[] = []): string =>
-  tokens
-    .map((token) => {
-      switch (token.type) {
-        case 'link': {
-          const link = token as Tokens.Link;
-          const label = plainInline(link.tokens);
+/** One piece of a line, and whether it says something the Markdown spells out character by character. */
+type InlinePart = { literal?: boolean; text: string };
 
-          // a spreadsheet can't be clicked, so a link has to say where it goes
-          return label === link.href ? link.href : `${label} (${link.href})`;
-        }
-        case 'image':
-          return (token as Tokens.Image).text;
-        case 'codespan':
-          return (token as Tokens.Codespan).text;
-        case 'br':
-          return '\n';
-        case 'html':
-          // the tags the editor writes for emphasis say nothing once the formatting is gone
-          return (markOfTag((token as Tokens.HTML).raw, OPEN_TAG) ?? markOfTag((token as Tokens.HTML).raw, CLOSE_TAG))
-            ? ''
-            : (token as Tokens.HTML).raw;
-        default: {
-          const nested = (token as Tokens.Generic).tokens;
+const inlineParts = (tokens: Token[] = []): InlinePart[] =>
+  tokens.flatMap((token): InlinePart[] => {
+    switch (token.type) {
+      case 'link': {
+        const link = token as Tokens.Link;
+        const label = plainInline(link.tokens);
 
-          return nested?.length ? plainInline(nested) : ((token as Tokens.Generic).text ?? '');
-        }
+        // a spreadsheet can't be clicked, so a link has to say where it goes
+        return [{ text: label === link.href ? link.href : `${label} (${link.href})` }];
       }
-    })
-    .join('');
+      case 'image':
+        return [{ text: (token as Tokens.Image).text }];
+      case 'codespan':
+        // the spaces inside the backticks are as much a part of the code as its words
+        return [{ literal: true, text: (token as Tokens.Codespan).text }];
+      case 'br':
+        return [{ text: '\n' }];
+      case 'html':
+        // the tags the editor writes for emphasis say nothing once the formatting is gone
+        return (markOfTag((token as Tokens.HTML).raw, OPEN_TAG) ?? markOfTag((token as Tokens.HTML).raw, CLOSE_TAG))
+          ? []
+          : [{ text: (token as Tokens.HTML).raw }];
+      default: {
+        const nested = (token as Tokens.Generic).tokens;
+
+        return nested?.length ? inlineParts(nested) : [{ text: (token as Tokens.Generic).text ?? '' }];
+      }
+    }
+  });
+
+const plainInline = (tokens: Token[] = []): string => inlineParts(tokens).reduce((line, part) => line + part.text, '');
+
+/** A line of prose without the space around it, which stops at the first thing written literally. */
+const trimmedInline = (tokens: Token[] = []): string => {
+  const parts = inlineParts(tokens);
+
+  const trimEdge = (from: number, step: number, trim: (text: string) => string) => {
+    for (let index = from; index >= 0 && index < parts.length && !parts[index].literal; index += step) {
+      parts[index] = { ...parts[index], text: trim(parts[index].text) };
+
+      if (parts[index].text !== '') {
+        return;
+      }
+    }
+  };
+
+  trimEdge(0, 1, (text) => text.replace(/^\s+/, ''));
+  trimEdge(parts.length - 1, -1, (text) => text.replace(/\s+$/, ''));
+
+  return parts.reduce((line, part) => line + part.text, '');
+};
 
 const plainList = (list: Tokens.List): string =>
   list.items
@@ -524,7 +548,7 @@ const plainBlocks = (tokens: Token[] = [], separator = '\n\n'): string =>
 
           // prose is trimmed here rather than over the whole export, where the space that opens a
           // line of code or stands for an empty cell of a table would be trimmed away with it
-          return (nested?.length ? plainInline(nested) : ((token as Tokens.Generic).text ?? '')).trim();
+          return nested?.length ? trimmedInline(nested) : ((token as Tokens.Generic).text ?? '').trim();
         }
       }
     })
