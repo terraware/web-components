@@ -19,8 +19,17 @@ export type LinkDialogProps = {
   onRemove?: () => void;
 };
 
-/** An address without a scheme is taken as a web address rather than a path on this site. */
-const withScheme = (url: string): string => (/^[a-z][a-z0-9+.-]*:|^\//i.test(url) ? url : `https://${url}`);
+const RELATIVE = /^[/#?]|^\.{1,2}\//;
+const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+/** A host and a port look like a scheme, but the part after the colon is a number. */
+const HOST_AND_PORT = /^(?:localhost|[\w-]+(?:\.[\w-]+)+):\d+(?:[/?#]|$)/i;
+
+/**
+ * An address without a scheme is taken as a web address rather than a path on this site, unless
+ * it is plainly a part of one: somewhere in this page, or a path.
+ */
+const withScheme = (url: string): string =>
+  RELATIVE.test(url) || (SCHEME.test(url) && !HOST_AND_PORT.test(url)) ? url : `https://${url}`;
 
 const LinkDialog = ({
   canApply = true,
