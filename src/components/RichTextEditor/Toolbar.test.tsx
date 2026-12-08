@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 
 import RichTextEditor from '.';
 import { strings } from '../../strings/strings-en';
+import * as commands from './commands';
 
 const renderEditor = (value = 'Some text') =>
   render(<RichTextEditor id='highlights' onChange={() => undefined} value={value} />);
@@ -44,5 +45,24 @@ describe('RichTextEditor toolbar', () => {
     render(<RichTextEditor disabled id='highlights' onChange={() => undefined} value='Some text' />);
 
     expect(screen.queryByRole('button', { name: strings.BOLD })).not.toBeInTheDocument();
+  });
+});
+
+// The style on display summarises the selection rather than promising every block has it, so
+// choosing the one already shown has to reach the command. A selection cannot be made in jsdom,
+// which is where the command would show its work, so this checks that it is asked at all.
+describe('choosing the style already on display', () => {
+  it('still asks for that style', async () => {
+    const setBlockType = rstest.spyOn(commands, 'setBlockType').mockImplementation(() => undefined);
+    const user = userEvent.setup();
+
+    render(<RichTextEditor id='highlights' onChange={() => undefined} value={'- First item'} />);
+
+    await user.click(screen.getByRole('combobox', { name: strings.TEXT_STYLE }));
+    await user.click(screen.getByRole('option', { name: strings.NORMAL_TEXT }));
+
+    expect(setBlockType).toHaveBeenCalledWith(expect.anything(), 'paragraph');
+
+    setBlockType.mockRestore();
   });
 });
