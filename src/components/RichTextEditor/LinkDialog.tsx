@@ -8,6 +8,8 @@ import DialogBox from '../DialogBox/DialogBox';
 import Textfield from '../Textfield/Textfield';
 
 export type LinkDialogProps = {
+  /** False where a new link would have nowhere to live, leaving removal as the only thing offered. */
+  canApply?: boolean;
   /** The address the cursor's link already points at, when it is in one. */
   initialUrl?: string;
   /** True when nothing is selected, so the link needs words of its own as well as an address. */
@@ -20,7 +22,14 @@ export type LinkDialogProps = {
 /** An address without a scheme is taken as a web address rather than a path on this site. */
 const withScheme = (url: string): string => (/^[a-z][a-z0-9+.-]*:|^\//i.test(url) ? url : `https://${url}`);
 
-const LinkDialog = ({ initialUrl, needsText, onClose, onInsert, onRemove }: LinkDialogProps): JSX.Element => {
+const LinkDialog = ({
+  canApply = true,
+  initialUrl,
+  needsText,
+  onClose,
+  onInsert,
+  onRemove,
+}: LinkDialogProps): JSX.Element => {
   const strings = useStrings();
   const [url, setUrl] = useState(initialUrl ?? '');
   const [text, setText] = useState('');
@@ -58,7 +67,7 @@ const LinkDialog = ({ initialUrl, needsText, onClose, onInsert, onRemove }: Link
               />,
             ]
           : []),
-        <Button id='applyLink' key='apply' label={strings.APPLY} onClick={apply} />,
+        <Button disabled={!canApply} id='applyLink' key='apply' label={strings.APPLY} onClick={apply} />,
       ]}
       onClose={onClose}
       open
@@ -68,6 +77,7 @@ const LinkDialog = ({ initialUrl, needsText, onClose, onInsert, onRemove }: Link
       <Box textAlign='left'>
         <Textfield
           autoFocus
+          disabled={!canApply}
           errorText={showErrors && url.trim() === '' ? strings.REQUIRED_FIELD : undefined}
           id='linkUrl'
           label={strings.URL}
