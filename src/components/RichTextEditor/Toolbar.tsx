@@ -142,8 +142,9 @@ const Toolbar = (): JSX.Element => {
 
       <ToolbarButton
         active={isLinkActive(editor)}
-        // text carried through as it was written has nowhere to put a link
-        disabled={!!editor.selection && !canInsertLink(editor)}
+        // text carried through as it was written has nowhere to put a link, but a link already
+        // sitting in the selection can still be taken away
+        disabled={!!editor.selection && !canInsertLink(editor) && !isLinkActive(editor)}
         label={strings.LINK}
         onPress={() => setLinkOpen(true)}
       >
@@ -152,6 +153,7 @@ const Toolbar = (): JSX.Element => {
 
       {linkOpen && (
         <LinkDialog
+          canApply={canInsertLink(editor)}
           initialUrl={linkAtCursor(editor)?.url}
           needsText={nothingSelected && !isLinkActive(editor)}
           onClose={closeLink}
