@@ -183,16 +183,25 @@ export const markdownToSlate = (markdown: string): RichTextBlock[] => {
 };
 
 const ESCAPED = /([\\`*_[\]<>])/g;
+
+/**
+ * A destination holding spaces or brackets is only a link when it is wrapped, and what it wraps
+ * has to be escaped in turn.
+ */
+const linkDestination = (url: string): string => (/[\s()<>]/.test(url) ? `<${url.replace(/([<>\\])/g, '\\$1')}>` : url);
 const BLOCK_START = /^(\s*)(?:([#>\-+])|(\d+)(\.))/;
 
 /**
  * Keeps a line from reading as a list or a heading. Markdown only takes a backslash before
  * punctuation, so an ordered list's number is spared and its dot is escaped instead.
  */
-const escapeBlockStart = (text: string): string =>
-  text.replace(BLOCK_START, (_match, space: string, punctuation?: string, digits?: string, dot?: string) =>
+const escapeBlockStart = (line: string): string =>
+  line.replace(BLOCK_START, (_match, space: string, punctuation?: string, digits?: string, dot?: string) =>
     punctuation ? `${space}\\${punctuation}` : `${space}${digits}\\${dot}`
   );
+
+/** Every line of a paragraph, since any of them would read as a block of its own. */
+const escapeBlockStarts = (text: string): string => text.split('\n').map(escapeBlockStart).join('\n');
 
 const escapeText = (text: string): string => text.replace(ESCAPED, '\\$1');
 
@@ -218,18 +227,49 @@ const withMarks = (text: string, node: RichTextText): string => {
   return `${leading}${wrapped}${trailing}`;
 };
 
+const sameMarks = (a: RichTextText, b: RichTextText): boolean =>
+  !a.raw && !b.raw && !!a.bold === !!b.bold && !!a.italic === !!b.italic && !!a.underline === !!b.underline;
+
+/**
+ * Runs of text that carry the same marks are written as one. Wrapping them separately would put
+ * two sets of markers next to each other, which Markdown reads as neither of them.
+ */
+const coalesce = (nodes: (RichTextText | RichTextLink)[]): (RichTextText | RichTextLink)[] =>
+  nodes.reduce<(RichTextText | RichTextLink)[]>((runs, node) => {
+    const previous = runs[runs.length - 1];
+
+    if (previous && !isRichTextLink(previous) && !isRichTextLink(node) && sameMarks(previous, node)) {
+      runs[runs.length - 1] = { ...previous, text: previous.text + node.text };
+
+      return runs;
+    }
+
+    runs.push(node);
+
+    return runs;
+  }, []);
+
 const serializeInline = (nodes: (RichTextText | RichTextLink)[]): string =>
-  nodes
+  coalesce(nodes)
     .map((node) => {
       if (isRichTextLink(node)) {
-        return `[${serializeInline(node.children)}](${node.url})`;
+        return `[${serializeInline(node.children)}](${linkDestination(node.url)})`;
       }
 
       return node.raw ? node.text : withMarks(escapeText(node.text), node);
     })
     .join('');
 
-const serializeBlock = (block: RichTextBlock): string => {
+const HEADING_CLOSE = /(^|\s)(#+)(\s*)$/;
+
+const isSameListAs = (previous: RichTextBlock | undefined, block: RichTextBlock): boolean =>
+  previous !== undefined &&
+  !previous.raw &&
+  !block.raw &&
+  previous.type === block.type &&
+  (block.type === 'bulleted-list' || block.type === 'numbered-list');
+
+const serializeBlock = (block: RichTextBlock, afterSameList: boolean): string => {
   const children = block.children as (RichTextText | RichTextLink)[];
 
   if (block.raw) {
@@ -238,33 +278,50 @@ const serializeBlock = (block: RichTextBlock): string => {
 
   if (block.type === 'bulleted-list' || block.type === 'numbered-list') {
     const items = block.children as RichTextBlock[];
+    // Two lists of a kind, one after the other, read as one list however they are spaced apart.
+    // The second takes the other marker Markdown offers, which is what keeps it a list of its own.
+    const ordered = block.type === 'numbered-list';
+    const marker = (index: number) =>
+      ordered ? `${index + 1}${afterSameList ? ')' : '.'}` : afterSameList ? '*' : '-';
 
     return items
       .map((item, index) => {
-        const bullet = block.type === 'numbered-list' ? `${index + 1}.` : '-';
         const line = serializeInline(item.children as (RichTextText | RichTextLink)[]);
 
         // an item with nothing in it is still an item, but it isn't a line with a space on the end
-        return line === '' ? bullet : `${bullet} ${line}`;
+        return line === '' ? marker(index) : `${marker(index)} ${line}`;
       })
       .join('\n');
   }
 
   if (isHeading(block.type)) {
-    return `${'#'.repeat(headingDepth(block.type))} ${serializeInline(children)}`;
+    // a hash run at the end would close the heading and be dropped from what it says
+    const text = serializeInline(children).replace(
+      HEADING_CLOSE,
+      (_match, before, hashes, after) => `${before}\\${hashes}${after}`
+    );
+
+    return `${'#'.repeat(headingDepth(block.type))} ${text}`;
   }
 
   // a line the author meant as text must not come back as a list or a heading
-  return escapeBlockStart(serializeInline(children));
+  return escapeBlockStarts(serializeInline(children));
 };
 
 /** The blocks the editor works in as the Markdown that gets stored. */
-export const slateToMarkdown = (blocks: RichTextBlock[]): string =>
-  blocks
-    .map(serializeBlock)
-    .join('\n\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+export const slateToMarkdown = (blocks: RichTextBlock[]): string => {
+  const written = blocks.map((block, index) => ({
+    raw: !!block.raw,
+    // Whitespace is what a raw block is made of — the indentation of a code block, the blank lines
+    // inside a fence — so only the blocks this editor wrote itself are tidied up.
+    text: serializeBlock(block, isSameListAs(blocks[index - 1], block)),
+  }));
+
+  const separated = written.map(({ raw, text }) => (raw ? text : text.replace(/^\n+|\n+$/g, ''))).join('\n\n');
+  const withoutLeading = written[0]?.raw ? separated : separated.replace(/^\s+/, '');
+
+  return written[written.length - 1]?.raw ? withoutLeading : withoutLeading.replace(/\s+$/, '');
+};
 
 const plainInline = (nodes: (RichTextText | RichTextLink)[]): string =>
   nodes
