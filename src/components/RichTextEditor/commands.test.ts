@@ -1,10 +1,13 @@
-import { Path, Transforms, createEditor } from 'slate';
+import { Path, Element as SlateElement, Transforms, createEditor } from 'slate';
 import { withReact } from 'slate-react';
 
 import {
   currentBlockType,
   currentTextStyle,
+  insertLink,
+  isLinkActive,
   isMarkActive,
+  removeLink,
   setBlockType,
   toggleBlock,
   toggleMark,
@@ -421,5 +424,180 @@ describe('currentBlockType and currentTextStyle', () => {
     placeCursor(editor, [0, 0], 0);
 
     expect(currentTextStyle(editor)).toBe('paragraph');
+  });
+});
+
+describe('links', () => {
+  test('a selection with no text of its own becomes the link label', () => {
+    const editor = makeEditor([paragraph('Hello world')]);
+    selectWithin(editor, [0, 0], 0, 5);
+
+    insertLink(editor, 'https://example.com');
+
+    expect(blocks(editor)).toEqual([
+      {
+        type: 'paragraph',
+        children: [
+          { text: '' },
+          { type: 'link', url: 'https://example.com', children: [{ text: 'Hello' }] },
+          { text: ' world' },
+        ],
+      },
+    ]);
+    expect(stored(editor)).toBe('[Hello](https://example.com) world');
+  });
+
+  test('at a bare cursor the URL becomes the text', () => {
+    const editor = makeEditor([paragraph('Hello world')]);
+    placeCursor(editor, [0, 0], 5);
+
+    insertLink(editor, 'https://example.com');
+
+    expect(blocks(editor)).toEqual([
+      {
+        type: 'paragraph',
+        children: [
+          { text: 'Hello' },
+          { type: 'link', url: 'https://example.com', children: [{ text: 'https://example.com' }] },
+          { text: ' world' },
+        ],
+      },
+    ]);
+    expect(stored(editor)).toBe('Hello[https://example.com](https://example.com) world');
+  });
+
+  test('text of its own replaces what was selected', () => {
+    const editor = makeEditor([paragraph('Hello world')]);
+    selectWithin(editor, [0, 0], 0, 5);
+
+    insertLink(editor, 'https://example.com', 'the docs');
+
+    expect(stored(editor)).toBe('[the docs](https://example.com) world');
+  });
+
+  test('blank text falls back to the URL', () => {
+    const editor = makeEditor([paragraph('Hello world')]);
+    selectWithin(editor, [0, 0], 0, 5);
+
+    insertLink(editor, 'https://example.com', '   ');
+
+    expect(stored(editor)).toBe('[https://example.com](https://example.com) world');
+  });
+
+  test('a link is active inside it and not outside it', () => {
+    const editor = makeEditor([linkParagraph()]);
+
+    placeCursor(editor, [0, 1, 0], 1);
+    expect(isLinkActive(editor)).toBe(true);
+
+    placeCursor(editor, [0, 0], 1);
+    expect(isLinkActive(editor)).toBe(false);
+  });
+
+  test('no link is active without a selection', () => {
+    const editor = makeEditor([linkParagraph()]);
+
+    expect(isLinkActive(editor)).toBe(false);
+  });
+
+  test('removing a link leaves its text behind', () => {
+    const editor = makeEditor([linkParagraph()]);
+    placeCursor(editor, [0, 1, 0], 1);
+
+    removeLink(editor);
+
+    expect(isLinkActive(editor)).toBe(false);
+    expect(blocks(editor)).toEqual([{ type: 'paragraph', children: [{ text: 'See the old docs now' }] }]);
+    expect(stored(editor)).toBe('See the old docs now');
+  });
+
+  test('a link over an existing one replaces it rather than nesting', () => {
+    const editor = makeEditor([linkParagraph()]);
+    selectWithin(editor, [0, 1, 0], 0, 12);
+
+    insertLink(editor, 'https://new.example.com', 'the new docs');
+
+    expect(blocks(editor)).toEqual([
+      {
+        type: 'paragraph',
+        children: [
+          { text: 'See ' },
+          { type: 'link', url: 'https://new.example.com', children: [{ text: 'the new docs' }] },
+          { text: ' now' },
+        ],
+      },
+    ]);
+    expect(stored(editor)).toBe('See [the new docs](https://new.example.com) now');
+  });
+
+  test('replaces the whole link the cursor sits in, rather than splitting its text', () => {
+    const editor = makeEditor([
+      {
+        type: 'paragraph',
+        children: [
+          { text: 'See ' },
+          { type: 'link', url: 'https://old.example.com', children: [{ text: 'the old docs' }] },
+          { text: ' now' },
+        ],
+      },
+    ]);
+    Transforms.select(editor, { path: [0, 1, 0], offset: 1 });
+
+    insertLink(editor, 'https://new.example.com');
+
+    expect(stored(editor)).toBe('See [the old docs](https://new.example.com) now');
+  });
+
+  test('a selection reaching past a link ends up as one link, not a link inside a link', () => {
+    const editor = makeEditor([linkParagraph()]);
+    selectAcross(editor, [[0, 0], 0], [[0, 2], 4]);
+
+    insertLink(editor, 'https://new.example.com');
+
+    expect(stored(editor)).toBe('[See the old docs now](https://new.example.com)');
+  });
+
+  test('a link set where one already sits keeps the old URL out of the document', () => {
+    const editor = makeEditor([linkParagraph()]);
+    placeCursor(editor, [0, 1, 0], 1);
+
+    insertLink(editor, 'https://new.example.com');
+
+    const markdown = stored(editor);
+    expect(markdown).not.toContain('https://old.example.com');
+    expect(markdown.match(/\]\(/g)).toHaveLength(1);
+  });
+});
+
+describe('withLinks', () => {
+  // the application using the editor declares its own node types, so these are Slate's bare ones
+  type TestElement = SlateElement & { type?: string; url?: string };
+
+  const element = (node: TestElement): TestElement => node;
+  const link: TestElement = { type: 'link', url: 'https://example.com', children: [{ text: 'a' }] };
+
+  test('a link is inline and other elements are not', () => {
+    const editor = makeEditor([]);
+
+    expect(editor.isInline(link)).toBe(true);
+    expect(editor.isInline(element({ type: 'paragraph', children: [{ text: 'a' }] }))).toBe(false);
+    expect(editor.isInline(element({ type: 'bulleted-list', children: [] }))).toBe(false);
+    expect(editor.isInline(element({ type: 'list-item', children: [{ text: 'a' }] }))).toBe(false);
+  });
+
+  test('an editor without it treats a link as a block', () => {
+    const plain = withReact(createEditor());
+
+    expect(plain.isInline(link)).toBe(false);
+  });
+
+  test('it keeps whatever the editor already called inline', () => {
+    const base = withReact(createEditor());
+    base.isInline = (node) => (node as unknown as { type?: string }).type === 'mention';
+    const editor = withLinks(base);
+
+    expect(editor.isInline(element({ type: 'mention', children: [{ text: 'a' }] }))).toBe(true);
+    expect(editor.isInline(link)).toBe(true);
+    expect(editor.isInline(element({ type: 'paragraph', children: [{ text: 'a' }] }))).toBe(false);
   });
 });
