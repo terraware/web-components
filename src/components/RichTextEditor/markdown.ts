@@ -488,9 +488,11 @@ const plainList = (list: Tokens.List): string =>
     .map((item, index) => {
       // a hyphen would make a spreadsheet read the cell as a formula, and the number is the one written
       const marker = list.ordered ? `${Number(list.start || 1) + index}.` : '\u2022';
+      // a list of things to do says which of them are done
+      const box = item.task ? (item.checked ? '[x] ' : '[ ] ') : '';
       const [first, ...rest] = plainBlocks(item.tokens, '\n').split('\n');
 
-      return [`${marker} ${first}`, ...rest.map((line) => `  ${line}`)].join('\n');
+      return [`${marker} ${box}${first}`, ...rest.map((line) => `  ${line}`)].join('\n');
     })
     .join('\n');
 
@@ -520,7 +522,9 @@ const plainBlocks = (tokens: Token[] = [], separator = '\n\n'): string =>
         default: {
           const nested = (token as Tokens.Generic).tokens;
 
-          return nested?.length ? plainInline(nested) : ((token as Tokens.Generic).text ?? '');
+          // prose is trimmed here rather than over the whole export, where the space that opens a
+          // line of code or stands for an empty cell of a table would be trimmed away with it
+          return (nested?.length ? plainInline(nested) : ((token as Tokens.Generic).text ?? '')).trim();
         }
       }
     })
@@ -532,4 +536,4 @@ const plainBlocks = (tokens: Token[] = [], separator = '\n\n'): string =>
  * This reads the Markdown itself rather than the blocks the editor shows, so the markup of
  * something the editor keeps as written — a quote, a table, a nested list — is gone here too.
  */
-export const markdownToPlainText = (markdown: string): string => plainBlocks(marked.lexer(markdown ?? '')).trim();
+export const markdownToPlainText = (markdown: string): string => plainBlocks(marked.lexer(markdown ?? ''));
