@@ -501,6 +501,30 @@ describe('links', () => {
     expect(isLinkActive(editor)).toBe(false);
   });
 
+  // the words of one link can be written in several runs, one of them bold
+  test('removing a link takes all of its words with it, however they are written', () => {
+    const editor = makeEditor([
+      {
+        type: 'paragraph',
+        children: [
+          { text: 'See ' },
+          {
+            type: 'link',
+            url: 'https://old.example.com',
+            children: [{ text: 'the ' }, { text: 'project', bold: true }, { text: ' plan' }],
+          },
+          { text: ' now' },
+        ],
+      },
+    ]);
+    placeCursor(editor, [0, 1, 1], 3);
+
+    removeLink(editor);
+
+    expect(isLinkActive(editor)).toBe(false);
+    expect(stored(editor)).toBe('See the **project** plan now');
+  });
+
   test('removing a link leaves its text behind', () => {
     const editor = makeEditor([linkParagraph()]);
     placeCursor(editor, [0, 1, 0], 1);
