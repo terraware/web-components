@@ -23,9 +23,6 @@ const isList = (type: RichTextBlockType): boolean => LIST_TYPES.includes(type);
 const asBlockChange = (type: Partial<RichTextBlock>): Partial<SlateElement> =>
   ({ ...type, raw: null }) as unknown as Partial<SlateElement>;
 
-export const isMarkActive = (editor: RichTextEditorType, mark: RichTextMark): boolean =>
-  (Editor.marks(editor) as RichTextText | null)?.[mark] === true;
-
 /**
  * Whether a mark could live on this text. Anything carried through as it was written is saved as
  * itself — a code span or an image, and every line of a quote or a table — so a mark on it would
@@ -37,10 +34,30 @@ const isMarkable = (editor: RichTextEditorType, node: unknown, path: Path): bool
     (level) => (level as RichTextBlock).raw === true
   );
 
+/** The runs of the selection a mark would be put on, in the order they are written. */
+const markableTexts = (editor: RichTextEditorType): RichTextText[] =>
+  Array.from(Editor.nodes(editor, { match: Text.isText }))
+    .filter(([node, path]) => isMarkable(editor, node, path))
+    .map(([node]) => node as RichTextText);
+
 /** Whether the selection holds any text a mark could live on, which is when the toolbar offers one. */
-export const canMark = (editor: RichTextEditorType): boolean =>
-  !!editor.selection &&
-  Array.from(Editor.nodes(editor, { match: Text.isText })).some(([node, path]) => isMarkable(editor, node, path));
+export const canMark = (editor: RichTextEditorType): boolean => !!editor.selection && markableTexts(editor).length > 0;
+
+/**
+ * Whether the button shows as pressed, and which way the next press goes. A selection is read from
+ * the first run a mark would be put on: the run it starts in may be one the mark would skip, which
+ * says nothing about what pressing the button will do.
+ */
+export const isMarkActive = (editor: RichTextEditorType, mark: RichTextMark): boolean => {
+  const { selection } = editor;
+
+  if (selection && Range.isExpanded(selection)) {
+    return markableTexts(editor)[0]?.[mark] === true;
+  }
+
+  // a cursor carries whatever Slate is holding for the next thing typed
+  return (Editor.marks(editor) as RichTextText | null)?.[mark] === true;
+};
 
 export const toggleMark = (editor: RichTextEditorType, mark: RichTextMark): void => {
   if (!canMark(editor)) {

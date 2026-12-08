@@ -1,4 +1,4 @@
-import { Path, Element as SlateElement, Transforms, createEditor } from 'slate';
+import { Editor, Path, Element as SlateElement, Transforms, createEditor } from 'slate';
 import { withReact } from 'slate-react';
 
 import {
@@ -99,6 +99,30 @@ describe('marks on text carried through as it was written', () => {
     // the mark must not be on the page either: a save would drop it and the words would lose it
     expect(blocks(editor)).toEqual(markdownToSlate(markdown));
     expect(slateToMarkdown(blocks(editor))).toBe(expected);
+  });
+
+  // the selection starts in a run the mark skips, which says nothing about what pressing does
+  test.each([
+    ['one it has no mark for', false],
+    ['one already carrying the mark', true],
+  ])('turns the mark off again over text beginning with %s', (_name, carried) => {
+    const editor = makeEditor([
+      {
+        type: 'paragraph',
+        children: [{ text: '`PLOT-7`', raw: true, ...(carried ? { bold: true } : {}) }, { text: ' was surveyed.' }],
+      },
+    ]);
+    Transforms.select(editor, Editor.range(editor, []));
+
+    expect(isMarkActive(editor, 'bold')).toBe(false);
+
+    toggleMark(editor, 'bold');
+    expect(isMarkActive(editor, 'bold')).toBe(true);
+    expect(stored(editor)).toBe('`PLOT-7` **was surveyed.**');
+
+    toggleMark(editor, 'bold');
+    expect(isMarkActive(editor, 'bold')).toBe(false);
+    expect(stored(editor)).toBe('`PLOT-7` was surveyed.');
   });
 
   test('marks the words either side of one', () => {
