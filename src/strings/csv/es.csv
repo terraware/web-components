@@ -1,18 +1,29 @@
 Key,Text,Hash
 ADD_ANNOTATION,Agregar anotación,91742a0f
+ALL,Todos,832a8cf5
+AND,y,103ce77f
+ANNOTATIONS,Anotaciones,c15a3aa4
 ANNOTATION_DESCRIPTION_TOOLTIP,Detalles o contexto adicional sobre esta anotación,8cb997d2
 ANNOTATION_LABEL_TOOLTIP,Identificador breve que se muestra en el punto destacado de la anotación,adbb02a1
 ANNOTATION_TITLE_TOOLTIP,Título principal de la anotación,b3f5b753
-ANNOTATIONS,Anotaciones,c15a3aa4
+APPLY,Aplicar,6c0f6e36
 AR,RA,25a8e55a
 ARROW_KEYS,Flechas del teclado,5cefb475
 AUTO_ROTATE,Rotación automática,15ce1a40
+BETWEEN,Entre,7d23c97d
+BETWEEN_INCLUSIVE,Entre (inclusive),74846fd9
+BOLD,Negrita,7826dcbe
 BOUNDED_FLY,Vuelo delimitado,9e3c46ae
+BULLETED_LIST,Lista con viñetas,91688384
 CAMERA_FOCUS_POINT,Punto de enfoque,350a921b
 CAMERA_INFO,Información de la cámara,4283d43c
 CAMERA_POSITION,Posición,3eb30313
 CANCEL,Cancelar,e73dc4d4
 CHOOSE_FILE,Seleccione archivo...,967c4c38
+CLEAR_FILTER,Borrar filtro,5da35d2b
+CLEAR_SEARCH,Borrar búsqueda,34aba902
+CLEAR_SELECTION,Borrar selección,57a6d704
+CONTAINS,Contiene,cbab27e9
 CONTROLS,Controles,f7c1294f
 CTRL,Ctrl,f485607a
 DELETE_ANNOTATION,Eliminar anotación,10fcdc4e
@@ -20,57 +31,81 @@ DESCRIPTION,Descripción,9cb0cc64
 DESELECT_ANNOTATION,Deseleccionar anotación,32c46edd
 EDIT,Editar,9d1278d8
 EDIT_ANNOTATION,Editar anotación,82bcb054
+EMPTY,Vacío,8b8c3443
+ENDS_WITH,Termina con,4f0d6bed
+EQUALS,Igual a,8aed0410
 EXISTING,Existente,fa67ac1d
 FILE_SELECTED,Archivo seleccionado,23a60a8d
+FILTER,Filtrar,51b390ee
+FILTERED,Filtrado,5ce35c5c
+FILTERING_BY_COLUMN_FILTER_TYPE_FILTER_VALUE,Filtrando por {column} - {filterType} {filterValue},0b741750
+FILTER_BY_COLUMN,Filtrar por {column},0e2b5966
+FIRST_PAGE,Primera página,2ba1de3f
 FLY,Volar,0747d35f
 FLY_FASTER,Volar más rápido,e24d00c8
 FLY_SLOWER,Volar más lento,0271712f
 FREE_FLY,Vuelo libre,3eb18bf0
+FUZZY,Aproximado,db99077c
+GREATER_THAN,Mayor que,a98feabd
+GREATER_THAN_OR_EQUAL_TO,Mayor o igual que,18e7c1ac
+HEADING_1,Encabezado 1,cc0cbb33
+HEADING_2,Encabezado 2,08c1a124
+HEADING_3,Encabezado 3,4d69b756
+HEADING_4,Encabezado 4,040a8cb5
 IMAGES,Imágenes,2041d3b6
+INCLUDES,Incluye,5f7dc85f
+INCLUDES_ALL,Incluye todos,e61f815b
+ITALIC,Cursiva,11d1bf07
 LABEL,Etiqueta,85def946
+LAST_PAGE,Última página,6eafe34a
 LEFT_MOUSE,Botón izquierdo del ratón,b034e4dc
+LESS_THAN,Menor que,a6179185
+LESS_THAN_OR_EQUAL_TO,Menor o igual que,a8e1b9b5
+LINK,Enlace,ec1ef684
+LINK_TEXT,Texto del enlace,94e31c2e
 LOOK,Mirar,e006bd6f
+MAX,Máx,7b696111
 MIDDLE_MOUSE,Botón central del ratón,18763653
+MIN,Mín,145ecf8a
 MOUSE_WHEEL,Rueda del ratón,8e3d3d78
 NEW,Nuevo,b8096e3b
+NEXT_PAGE,Página siguiente,be0bb188
+NORMAL_TEXT,Texto normal,05e47b5f
+NOT_EMPTY,No vacío,68554d31
+NOT_EQUALS,No es igual a,04559b38
+NO_RECORDS_TO_DISPLAY,No hay registros para mostrar,eb47076d
+NUMBERED_LIST,Lista numerada,4ee8a6c3
+OF,de,e444b9b1
 OPTIONAL,Opcional,9f75363c
+OR,o,30885370
 ORBIT,Orbitar,8e3af3cb
 PAN,Desplazar,34177007
 PINCH,Pellizcar,3c1f1f79
+PREVIOUS_PAGE,Página anterior,d87b58b7
+REMOVE_LINK,Eliminar enlace,d391d886
 REPLACE_FILE,Reemplazar archivo...,14c3cc45
+REQUIRED_FIELD,Campo obligatorio,4e1802b3
 RESET_CAMERA,Restablecer cámara,ee37fbd5
+RESET_ORDER,Restablecer orden,0c60e525
 RIGHT_MOUSE,Botón derecho del ratón,d551c809
+ROWS_PER_PAGE,Filas por página,ff461aa5
 SAVE,Guardar,526a3e42
+SEARCH,Buscar,9f30c236
 SHIFT,Shift,4d173d2a
+STARTS_WITH,Empieza con,bc8c4d1d
 SWIPE,Deslizar,bc0962fa
-ALL,Todos,832a8cf5
-CLEAR_FILTER,Borrar filtro,5da35d2b
-CLEAR_SEARCH,Borrar búsqueda,34aba902
 TABLE_CLEAR_SORTING,Borrar orden,9879810b
-TABLE_COLUMN_ACTIONS,Acciones de columna,119371ac
 TABLE_COLUMNS,Columnas,ee2f54ee
-FILTER,Filtrar,51b390ee
-FILTER_BY_COLUMN,Filtrar por {column},0e2b5966
-FILTERED,Filtrado,5ce35c5c
-FIRST_PAGE,Primera página,2ba1de3f
+TABLE_COLUMN_ACTIONS,Acciones de columna,119371ac
+TABLE_DRAG_COLUMN,Arrastrar columna,
 TABLE_HIDE_ALL,Ocultar todo,b0d973e4
 TABLE_HIDE_COLUMN,Ocultar columna {column},b4a87c14
-LAST_PAGE,Última página,6eafe34a
-MAX,Máx,7b696111
-MIN,Mín,145ecf8a
-TABLE_DRAG_COLUMN,Arrastrar columna,
 TABLE_MOVE,Mover,
-NEXT_PAGE,Página siguiente,be0bb188
-NO_RECORDS_TO_DISPLAY,No hay registros para mostrar,eb47076d
-TABLE_PIN_RIGHT,Anclar a la derecha,6a0b5260
 TABLE_PIN_LEFT,Anclar a la izquierda,ef1066fe
-PREVIOUS_PAGE,Página anterior,d87b58b7
-ROWS_PER_PAGE,Filas por página,ff461aa5
-UNABLE_TO_SAVE_CHANGES_PLEASE_TRY_AGAIN,"No se pudieron guardar los cambios. Por favor, inténtelo de nuevo.",85668916
-SEARCH,Buscar,9f30c236
+TABLE_PIN_RIGHT,Anclar a la derecha,6a0b5260
+TABLE_SELECT_ALL_ROWS,Seleccionar todas las filas,f09f0f5a
+TABLE_SELECT_ROW,Seleccionar fila,77ca3679
 TABLE_SHOW_ALL,Mostrar todo,3208186f
-RESET_ORDER,Restablecer orden,0c60e525
-UNPIN_ALL,Desanclar todo,60c1e517
 TABLE_SHOW_ALL_COLUMNS,Mostrar todas las columnas,2a5e28e5
 TABLE_SORT_ASCENDING,Ordenar por {column} ascendente,a9a8f74e
 TABLE_SORT_DESCENDING,Ordenar por {column} descendente,48cf7e0a
@@ -79,34 +114,16 @@ TABLE_TOGGLE_FILTERS,Mostrar/Ocultar filtros,312baea2
 TABLE_TOGGLE_FULLSCREEN,Cambiar a pantalla completa,6bc79fb8
 TABLE_TOGGLE_SEARCH,Mostrar/Ocultar búsqueda,6f191035
 TABLE_UNPIN,Sin fijar,acf61315
-TITLE,Título,a5f8fc0b
-TOUCH_DRAG,Tocar y arrastrar,ff6d48d2
-UPLOAD_FILES,Subir archivos,b98547be
-UPLOAD_FILES_DESCRIPTION,Buscar o arrastrar y soltar archivos.,7c4a7822
-VR,RV,98fd7fc5
-ZOOM,Acercar/alejar,07b636df
-AND,y,103ce77f
-BETWEEN,Entre,7d23c97d
-BETWEEN_INCLUSIVE,Entre (inclusive),74846fd9
-CONTAINS,Contiene,cbab27e9
-EMPTY,Vacío,8b8c3443
-ENDS_WITH,Termina con,4f0d6bed
-EQUALS,Igual a,8aed0410
-FUZZY,Aproximado,db99077c
-GREATER_THAN,Mayor que,a98feabd
-GREATER_THAN_OR_EQUAL_TO,Mayor o igual que,18e7c1ac
-INCLUDES,Incluye,5f7dc85f
-INCLUDES_ALL,Incluye todos,e61f815b
-LESS_THAN,Menor que,a6179185
-LESS_THAN_OR_EQUAL_TO,Menor o igual que,a8e1b9b5
-NOT_EMPTY,No vacío,68554d31
-NOT_EQUALS,No es igual a,04559b38
-STARTS_WITH,Empieza con,bc8c4d1d
-FILTERING_BY_COLUMN_FILTER_TYPE_FILTER_VALUE,Filtrando por {column} - {filterType} {filterValue},0b741750
-OF,de,e444b9b1
-OR,o,30885370
-TABLE_SELECT_ROW,Seleccionar fila,77ca3679
-TABLE_SELECT_ALL_ROWS,Seleccionar todas las filas,f09f0f5a
-CLEAR_SELECTION,Borrar selección,57a6d704
 TABLE_X_OF_Y_ROWS_SELECTED,{selectedCount} de {rowCount} fila(s) seleccionadas,74028209
 TABLE_X_ROWS_SELECTED,{selectedCount} fila(s) seleccionada(s),cd87e2cd
+TEXT_STYLE,Estilo de texto,958e0b64
+TITLE,Título,a5f8fc0b
+TOUCH_DRAG,Tocar y arrastrar,ff6d48d2
+UNABLE_TO_SAVE_CHANGES_PLEASE_TRY_AGAIN,"No se pudieron guardar los cambios. Por favor, inténtelo de nuevo.",85668916
+UNDERLINE,Subrayado,d2d693d4
+UNPIN_ALL,Desanclar todo,60c1e517
+UPLOAD_FILES,Subir archivos,b98547be
+UPLOAD_FILES_DESCRIPTION,Buscar o arrastrar y soltar archivos.,7c4a7822
+URL,URL,3177226e
+VR,RV,98fd7fc5
+ZOOM,Acercar/alejar,07b636df
