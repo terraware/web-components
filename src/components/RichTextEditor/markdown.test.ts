@@ -539,6 +539,23 @@ describe('markdownToPlainText', () => {
     expect(markdownToPlainText('3. three\n4. four')).toBe('3. three\n4. four');
   });
 
+  test('says which of a list of things to do are done', () => {
+    expect(markdownToPlainText('- [x] opened\n- [ ] planted')).toBe('\u2022 [x] opened\n\u2022 [ ] planted');
+  });
+
+  // the space that stands for an empty cell, or opens a line of code, is part of what it says
+  test.each([
+    ['an empty cell at the start of a table', '|  | B |\n| --- | --- |\n| 1 | 2 |', '\tB\n1\t2'],
+    ['an empty cell at the end of a table', '| a | b |\n| --- | --- |\n| 1 |  |', 'a\tb\n1\t'],
+    ['the indentation a snippet opens with', '```\n  two\n    four\n```', '  two\n    four'],
+  ])('keeps %s', (_name, markdown, expected) => {
+    expect(markdownToPlainText(markdown)).toBe(expected);
+  });
+
+  test('leaves no blank lines around the text itself', () => {
+    expect(markdownToPlainText('\n\n  Planted 410 ha.  \n\n')).toBe('Planted 410 ha.');
+  });
+
   test('has nothing to say about nothing at all', () => {
     expect(markdownToPlainText('')).toBe('');
   });
