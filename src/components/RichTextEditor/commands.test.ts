@@ -2,6 +2,7 @@ import { Path, Element as SlateElement, Transforms, createEditor } from 'slate';
 import { withReact } from 'slate-react';
 
 import {
+  canInsertLink,
   currentBlockType,
   currentTextStyle,
   insertLink,
@@ -566,6 +567,38 @@ describe('links', () => {
     const markdown = stored(editor);
     expect(markdown).not.toContain('https://old.example.com');
     expect(markdown.match(/\]\(/g)).toHaveLength(1);
+  });
+});
+
+describe('links and blocks carried through as they were written', () => {
+  const quoted = (): RichTextBlock => ({ type: 'paragraph', raw: true, children: [{ text: '> Existing quote' }] });
+
+  test('refuses a link rather than saving its address in place of the text', () => {
+    const editor = makeEditor([quoted()]);
+    selectWithin(editor, [0, 0], 2, 16);
+
+    insertLink(editor, 'https://example.com');
+
+    expect(canInsertLink(editor)).toBe(false);
+    expect(stored(editor)).toBe('> Existing quote');
+  });
+
+  test('allows one in an ordinary paragraph', () => {
+    const editor = makeEditor([paragraph('See the docs')]);
+    selectWithin(editor, [0, 0], 4, 12);
+
+    expect(canInsertLink(editor)).toBe(true);
+  });
+});
+
+describe('relinking part of a link', () => {
+  test('leaves the rest of it pointing where it did', () => {
+    const editor = makeEditor([linkParagraph()]);
+    selectWithin(editor, [0, 1, 0], 4, 12);
+
+    insertLink(editor, 'https://new.example.com');
+
+    expect(stored(editor)).toBe('See [the ](https://old.example.com)[old docs](https://new.example.com) now');
   });
 });
 
