@@ -30,6 +30,9 @@ With `nvm`:
 nvm use
 ```
 
+You also need Yarn. Any version works, because the repo includes the Yarn 4 release it uses. If Yarn isn't installed,
+install standalone Corepack and run `corepack enable yarn`.
+
 ## Running the app in development mode
 
 ### Step 1: Install dependencies
@@ -37,6 +40,11 @@ nvm use
 ```shell
 yarn
 ```
+
+Yarn uses Plug'n'Play, so there's no `node_modules` directory. JetBrains IDEs support Plug'n'Play without extra setup.
+
+jj only auto-tracks new files up to 1 MiB, so after `yarn set version`, track the new release with
+`jj --config snapshot.max-new-file-size=10MiB file track .yarn/releases/<file>`.
 
 ### Step 2: Running the Storybook
 
@@ -121,7 +129,7 @@ generated from it and aren't checked in, so run this after editing the CSV:
 yarn generate-strings
 ```
 
-`yarn install` does this for you, which is also how CI gets the tables. If you see TypeScript
+`yarn install` does this for you (via `postinstall`), which is also how CI gets the tables. If you see TypeScript
 complaining that `./strings-en` doesn't exist, that's the step you're missing.
 
 ### Translations
