@@ -200,8 +200,16 @@ const escapeBlockStart = (line: string): string =>
     punctuation ? `${space}\\${punctuation}` : `${space}${digits}\\${dot}`
   );
 
-/** Every line of a paragraph, since any of them would read as a block of its own. */
-const escapeBlockStarts = (text: string): string => text.split('\n').map(escapeBlockStart).join('\n');
+/**
+ * Every line a paragraph's own text begins, since any of them would read as a block of its own.
+ * Text carried through as it was written is left alone: a backslash put inside a code span would
+ * be part of what it says.
+ */
+const escapeTextLines = (text: string, startsLine: boolean): string =>
+  text
+    .split('\n')
+    .map((line, index) => (index > 0 || startsLine ? escapeBlockStart(line) : line))
+    .join('\n');
 
 const escapeText = (text: string): string => text.replace(ESCAPED, '\\$1');
 
@@ -260,6 +268,29 @@ const serializeInline = (nodes: (RichTextText | RichTextLink)[]): string =>
     })
     .join('');
 
+/**
+ * A paragraph, where it matters which lines its own text begins: a line starting after one that
+ * was carried through verbatim is still a line of the paragraph.
+ */
+const serializeParagraph = (nodes: (RichTextText | RichTextLink)[]): string => {
+  let startsLine = true;
+
+  return coalesce(nodes)
+    .map((node) => {
+      if (isRichTextLink(node)) {
+        startsLine = false;
+
+        return `[${serializeInline(node.children)}](${linkDestination(node.url)})`;
+      }
+
+      const written = node.raw ? node.text : withMarks(escapeTextLines(escapeText(node.text), startsLine), node);
+      startsLine = node.text.endsWith('\n');
+
+      return written;
+    })
+    .join('');
+};
+
 const HEADING_CLOSE = /(^|\s)(#+)(\s*)$/;
 
 const isSameListAs = (previous: RichTextBlock | undefined, block: RichTextBlock): boolean =>
@@ -305,7 +336,7 @@ const serializeBlock = (block: RichTextBlock, afterSameList: boolean): string =>
   }
 
   // a line the author meant as text must not come back as a list or a heading
-  return escapeBlockStarts(serializeInline(children));
+  return serializeParagraph(children);
 };
 
 /** The blocks the editor works in as the Markdown that gets stored. */
