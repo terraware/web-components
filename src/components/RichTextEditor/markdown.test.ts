@@ -552,6 +552,15 @@ describe('markdownToPlainText', () => {
     expect(markdownToPlainText(markdown)).toBe(expected);
   });
 
+  // the space inside the backticks is part of the code, not space around the line it ends
+  test('keeps the spaces a code span ends with', () => {
+    expect(markdownToPlainText('- Use `key   `\n- Next')).toBe('\u2022 Use key   \n\u2022 Next');
+  });
+
+  test('keeps a line that is a code span of nothing but spaces', () => {
+    expect(markdownToPlainText('Before\n\n`   `\n\nAfter')).toBe('Before\n\n   \n\nAfter');
+  });
+
   test('leaves no blank lines around the text itself', () => {
     expect(markdownToPlainText('\n\n  Planted 410 ha.  \n\n')).toBe('Planted 410 ha.');
   });
