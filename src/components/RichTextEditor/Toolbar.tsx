@@ -16,6 +16,7 @@ import { useStrings } from '../../strings';
 import LinkDialog from './LinkDialog';
 import {
   canInsertLink,
+  canMark,
   currentBlockType,
   currentTextStyle,
   insertLink,
@@ -100,7 +101,13 @@ const Toolbar = (): JSX.Element => {
   const nothingSelected = !selection || Range.isCollapsed(selection);
 
   const mark = (name: RichTextMark, label: string, icon: JSX.Element) => (
-    <ToolbarButton active={isMarkActive(editor, name)} label={label} onPress={() => toggleMark(editor, name)}>
+    <ToolbarButton
+      active={isMarkActive(editor, name)}
+      // text carried through as it was written is saved as itself, with no room for a mark
+      disabled={!!editor.selection && !canMark(editor)}
+      label={label}
+      onPress={() => toggleMark(editor, name)}
+    >
       {icon}
     </ToolbarButton>
   );

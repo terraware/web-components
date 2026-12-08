@@ -3,6 +3,7 @@ import { withReact } from 'slate-react';
 
 import {
   canInsertLink,
+  canMark,
   currentBlockType,
   currentTextStyle,
   insertLink,
@@ -14,7 +15,7 @@ import {
   toggleMark,
   withLinks,
 } from './commands';
-import { slateToMarkdown } from './markdown';
+import { markdownToSlate, slateToMarkdown } from './markdown';
 import {
   HEADING_TYPES,
   HeadingType,
@@ -63,6 +64,61 @@ const linkParagraph = (): RichTextBlock => ({
     { type: 'link', url: 'https://old.example.com', children: [{ text: 'the old docs' }] },
     { text: ' now' },
   ],
+});
+
+describe('marks on text carried through as it was written', () => {
+  const selected = (markdown: string, anchor: [Path, number], focus: [Path, number]) => {
+    const editor = makeEditor(markdownToSlate(markdown));
+    Transforms.select(editor, {
+      anchor: { path: anchor[0], offset: anchor[1] },
+      focus: { path: focus[0], offset: focus[1] },
+    });
+
+    return editor;
+  };
+
+  const code = 'Use `rm -rf` with care.';
+
+  // the backticks are what keep the words inside them from being read, so a mark has nowhere to go
+  test.each([
+    ['a code span', code, [[0, 1], 0] as [Path, number], [[0, 1], 9] as [Path, number], code],
+    [
+      'a table',
+      '| a | b |\n| --- | --- |\n| 1 | 2 |',
+      [[0, 0], 0] as [Path, number],
+      [[0, 0], 5] as [Path, number],
+      '| a | b |\n| --- | --- |\n| 1 | 2 |',
+    ],
+    ['a quote', '> quoted text', [[0, 0], 0] as [Path, number], [[0, 0], 6] as [Path, number], '> quoted text'],
+  ])('leaves %s as it was, rather than showing a mark a save would drop', (_name, markdown, from, to, expected) => {
+    const editor = selected(markdown, from, to);
+
+    expect(canMark(editor)).toBe(false);
+    toggleMark(editor, 'bold');
+
+    // the mark must not be on the page either: a save would drop it and the words would lose it
+    expect(blocks(editor)).toEqual(markdownToSlate(markdown));
+    expect(slateToMarkdown(blocks(editor))).toBe(expected);
+  });
+
+  test('marks the words either side of one', () => {
+    const editor = selected(code, [[0, 0], 0], [[0, 2], 11]);
+
+    expect(canMark(editor)).toBe(true);
+    toggleMark(editor, 'bold');
+
+    expect(blocks(editor)).toEqual([
+      {
+        type: 'paragraph',
+        children: [
+          { text: 'Use ', bold: true },
+          { text: '`rm -rf`', raw: true },
+          { text: ' with care.', bold: true },
+        ],
+      },
+    ]);
+    expect(slateToMarkdown(blocks(editor))).toBe('**Use** `rm -rf` **with care.**');
+  });
 });
 
 describe('marks', () => {

@@ -1,4 +1,4 @@
-import { Editor, Range, Element as SlateElement, Transforms } from 'slate';
+import { Editor, type Path, Range, Element as SlateElement, Text, Transforms } from 'slate';
 
 import {
   type HeadingType,
@@ -26,12 +26,49 @@ const asBlockChange = (type: Partial<RichTextBlock>): Partial<SlateElement> =>
 export const isMarkActive = (editor: RichTextEditorType, mark: RichTextMark): boolean =>
   (Editor.marks(editor) as RichTextText | null)?.[mark] === true;
 
+/**
+ * Whether a mark could live on this text. Anything carried through as it was written is saved as
+ * itself — a code span or an image, and every line of a quote or a table — so a mark on it would
+ * be shown and then lost on the way out. The run says so itself, or the block it is written in.
+ */
+const isMarkable = (editor: RichTextEditorType, node: unknown, path: Path): boolean =>
+  Text.isText(node) &&
+  !Array.from(Editor.levels(editor, { at: path }), ([level]) => level).some(
+    (level) => (level as RichTextBlock).raw === true
+  );
+
+/** Whether the selection holds any text a mark could live on, which is when the toolbar offers one. */
+export const canMark = (editor: RichTextEditorType): boolean =>
+  !!editor.selection &&
+  Array.from(Editor.nodes(editor, { match: Text.isText })).some(([node, path]) => isMarkable(editor, node, path));
+
 export const toggleMark = (editor: RichTextEditorType, mark: RichTextMark): void => {
-  if (isMarkActive(editor, mark)) {
-    Editor.removeMark(editor, mark);
-  } else {
-    Editor.addMark(editor, mark, true);
+  if (!canMark(editor)) {
+    return;
   }
+
+  const active = isMarkActive(editor, mark);
+  const { selection } = editor;
+
+  // a cursor carries the mark to whatever is typed next, which is Slate's own business
+  if (!selection || Range.isCollapsed(selection)) {
+    if (active) {
+      Editor.removeMark(editor, mark);
+    } else {
+      Editor.addMark(editor, mark, true);
+    }
+
+    return;
+  }
+
+  Transforms.setNodes(
+    editor,
+    { [mark]: active ? null : true },
+    {
+      match: (node, path) => isMarkable(editor, node, path),
+      split: true,
+    }
+  );
 };
 
 /**
