@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">54.54% </span>
+                <span class="strong">90.9% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>6/11</span>
+                <span class='fraction'>10/11</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">39.28% </span>
+                <span class="strong">71.42% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>11/28</span>
+                <span class='fraction'>20/28</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">25% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>1/4</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">54.54% </span>
+                <span class="strong">90.9% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>6/11</span>
+                <span class='fraction'>10/11</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line medium'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -232,33 +232,33 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">163x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">163x</span>
+<span class="cline-any cline-yes">163x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">163x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">163x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">163x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -373,22 +373,22 @@ export default function DialogBox(props: Props): JSX.Element | null {
   // keyboard and shifts the layout, so the click can end on the backdrop even though it began on the input
   const pressStartedOnBackdrop = React.useRef(false);
 &nbsp;
-  const targetIsBackdrop = <span class="fstat-no" title="function not covered" >(target: EventTarget | null): boolean =&gt;</span>
-<span class="cstat-no" title="statement not covered" >    target instanceof HTMLElement &amp;&amp; target.classList.contains('dialog-box--opened');</span>
+  const targetIsBackdrop = (target: EventTarget | null): boolean =&gt;
+    target instanceof HTMLElement &amp;&amp; target.classList.contains('dialog-box--opened');
 &nbsp;
   return open ? (
     &lt;div
       className={`dialog-box-container${skrim ? <span class="branch-0 cbranch-no" title="branch not covered" >'--skrim' </span>: ''} ${open ? 'dialog-box--opened' : <span class="branch-1 cbranch-no" title="branch not covered" >'dialog-box--closed'}</span> ${
         isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'mobile' </span>: ''
       }`}
-      onMouseDown={<span class="fstat-no" title="function not covered" >(event) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >        pressStartedOnBackdrop.current = targetIsBackdrop(event.target);</span>
+      onMouseDown={(event) =&gt; {
+        pressStartedOnBackdrop.current = targetIsBackdrop(event.target);
       }}
-      onClick={<span class="fstat-no" title="function not covered" >(event) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >        if (pressStartedOnBackdrop.current &amp;&amp; targetIsBackdrop(event.target)) {</span>
+      onClick={(event) =&gt; {
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (pressStartedOnBackdrop.current &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >targetIsBackdrop(event.target))</span> {
 <span class="cstat-no" title="statement not covered" >          onClose?.();</span>
         }
-<span class="cstat-no" title="statement not covered" >        pressStartedOnBackdrop.current = false;</span>
+        pressStartedOnBackdrop.current = false;
       }}
       style={style}
     &gt;
@@ -410,14 +410,14 @@ export default function DialogBox(props: Props): JSX.Element | null {
             &lt;/IconButton&gt;
           &lt;/div&gt;
           &lt;div
-            className={(hasFooter ? <span class="branch-0 cbranch-no" title="branch not covered" >'dialog-box--body' </span>: 'dialog-box--body-no-footer') + (scrolled ? <span class="branch-0 cbranch-no" title="branch not covered" >' scrolled' </span>: '')}
+            className={(hasFooter ? 'dialog-box--body' : 'dialog-box--body-no-footer') + (scrolled ? <span class="branch-0 cbranch-no" title="branch not covered" >' scrolled' </span>: '')}
           &gt;
             &lt;div className='dialog-box--message'&gt;{message}&lt;/div&gt;
             &lt;div className='dialog-box--boundary'&gt;{children}&lt;/div&gt;
           &lt;/div&gt;
           {hasFooter &amp;&amp; (
             &lt;div className='dialog-box--footer'&gt;
-              {<span class="branch-1 cbranch-no" title="branch not covered" >leftButton </span>&amp;&amp; (
+              {leftButton &amp;&amp; (
                 &lt;div className='dialog-box--footer-container'&gt;
                   &lt;div className='left-button'&gt;{leftButton}&lt;/div&gt;
                   &lt;div className='right-buttons'&gt;
@@ -433,13 +433,13 @@ export default function DialogBox(props: Props): JSX.Element | null {
                   &lt;/div&gt;
                 &lt;/div&gt;
               )}
-              {<span class="branch-4 cbranch-no" title="branch not covered" >middleButtons </span>&amp;&amp; (
+              {middleButtons &amp;&amp; (
                 &lt;div className='dialog-box--actions-container'&gt;
                   {middleButtons?.map((mb, index) =&gt; {
                     const mbWithKey = {
                       ...mb,
                       key: `mb-${index}`,
-                      props: { ...mb.props, size: <span class="branch-5 cbranch-no" title="branch not covered" >mb.props.size </span>|| <span class="branch-6 cbranch-no" title="branch not covered" >'medium' </span>},
+                      props: { ...mb.props, size: mb.props.size || 'medium' },
                     };
 &nbsp;
                     return mbWithKey;
@@ -460,7 +460,7 @@ export default function DialogBox(props: Props): JSX.Element | null {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-07T17:12:59.163Z
+                at 2026-12-08T18:15:13.457Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
