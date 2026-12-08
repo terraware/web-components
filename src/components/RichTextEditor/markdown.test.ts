@@ -421,6 +421,22 @@ describe('emphasis Markdown cannot write with its own markers', () => {
   ])('keeps a tag that %s as text, closing tag and all', (_name, stored, expected) => {
     expect(roundTrip(stored)).toBe(expected);
   });
+
+  // the tag opens before the emphasis and closes inside it, so neither one contains the other
+  test('closes a tag that ends inside emphasis it started outside', () => {
+    expect(markdownToSlate('A <u>before *inside</u> after* tail.')).toEqual([
+      paragraph(
+        { text: 'A ' },
+        { text: 'before ', underline: true },
+        { text: 'inside', italic: true, underline: true },
+        { text: ' after', italic: true },
+        { text: ' tail.' }
+      ),
+    ]);
+    expect(roundTrip('A <u>before *inside</u> after* tail.')).toBe(
+      'A <u>before</u> <u>*inside*</u> *after* tail.'
+    );
+  });
 });
 
 describe('text a save used to change', () => {
