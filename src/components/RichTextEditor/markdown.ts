@@ -17,6 +17,30 @@ const UNDERLINE_CLOSE = /^<\/u>$/i;
 
 const emptyParagraph = (): RichTextBlock => ({ type: 'paragraph', children: [{ text: '' }] });
 
+/**
+ * A link sits inside a line rather than beside it, and the cursor needs a place either side of one
+ * or the first thing typed at the edge of a block lands inside the link.
+ */
+const withTextAroundLinks = (nodes: (RichTextText | RichTextLink)[]): (RichTextText | RichTextLink)[] => {
+  const spaced: (RichTextText | RichTextLink)[] = [];
+
+  nodes.forEach((node, index) => {
+    const previous = nodes[index - 1];
+
+    if (isRichTextLink(node) && (index === 0 || isRichTextLink(previous))) {
+      spaced.push({ text: '' });
+    }
+
+    spaced.push(node);
+  });
+
+  if (spaced.length > 0 && isRichTextLink(spaced[spaced.length - 1])) {
+    spaced.push({ text: '' });
+  }
+
+  return spaced;
+};
+
 const textNode = (text: string, marks: Marks): RichTextText => ({ ...marks, text });
 
 /**
@@ -83,7 +107,7 @@ const inlineNodes = (tokens: Token[] = [], marks: Marks = {}): (RichTextText | R
     }
   });
 
-  return nodes.length > 0 ? nodes : [{ text: '' }];
+  return nodes.length > 0 ? withTextAroundLinks(nodes) : [{ text: '' }];
 };
 
 /**
@@ -189,15 +213,15 @@ const ESCAPED = /([\\`*_[\]<>])/g;
  * has to be escaped in turn.
  */
 const linkDestination = (url: string): string => (/[\s()<>]/.test(url) ? `<${url.replace(/([<>\\])/g, '\\$1')}>` : url);
-const BLOCK_START = /^(\s*)(?:([#>\-+])|(\d+)(\.))/;
+const BLOCK_START = /^(\s*)(?:([#>\-+])|(\d+)([.)]))/;
 
 /**
  * Keeps a line from reading as a list or a heading. Markdown only takes a backslash before
- * punctuation, so an ordered list's number is spared and its dot is escaped instead.
+ * punctuation, so an ordered list's number is spared and the mark after it is escaped instead.
  */
 const escapeBlockStart = (line: string): string =>
-  line.replace(BLOCK_START, (_match, space: string, punctuation?: string, digits?: string, dot?: string) =>
-    punctuation ? `${space}\\${punctuation}` : `${space}${digits}\\${dot}`
+  line.replace(BLOCK_START, (_match, space: string, punctuation?: string, digits?: string, marker?: string) =>
+    punctuation ? `${space}\\${punctuation}` : `${space}${digits}\\${marker}`
   );
 
 /**
