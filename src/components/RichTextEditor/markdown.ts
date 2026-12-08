@@ -264,6 +264,7 @@ const escapeTextLines = (text: string, startsLine: boolean): string =>
 const escapeText = (text: string): string => text.replace(ESCAPED, '\\$1');
 
 const WORD = /\w/;
+const MARKER = /[*_]/;
 
 /**
  * Whether Markdown would read the markers around this run as emphasis at all. It won't where the
@@ -272,6 +273,8 @@ const WORD = /\w/;
  */
 const markersWouldBeRead = (body: string, before: string, after: string): boolean =>
   !(
+    // markers of its own here would join the ones just written into a longer run that says nothing
+    MARKER.test(before) ||
     (WORD.test(before) && !WORD.test(body.charAt(0))) ||
     (WORD.test(after) && !WORD.test(body.charAt(body.length - 1)))
   );
@@ -323,16 +326,20 @@ const coalesce = (nodes: (RichTextText | RichTextLink)[]): (RichTextText | RichT
     return runs;
   }, []);
 
-const serializeInline = (nodes: (RichTextText | RichTextLink)[]): string =>
-  coalesce(nodes)
-    .map((node) => {
-      if (isRichTextLink(node)) {
-        return `[${serializeInline(node.children)}](${linkDestination(node.url)})`;
-      }
+const serializeInline = (nodes: (RichTextText | RichTextLink)[]): string => {
+  const run = coalesce(nodes);
 
-      return node.raw ? node.text : withMarks(escapeText(node.text), node);
-    })
-    .join('');
+  return run.reduce((text, node, index) => {
+    if (isRichTextLink(node)) {
+      return `${text}[${serializeInline(node.children)}](${linkDestination(node.url)})`;
+    }
+
+    const next = run[index + 1];
+    const after = next === undefined ? '' : (isRichTextLink(next) ? '[' : next.text).charAt(0);
+
+    return text + (node.raw ? node.text : withMarks(escapeText(node.text), node, text.slice(-1), after));
+  }, '');
+};
 
 /** Whether what has been added leaves the line it is on holding nothing but whitespace. */
 const leavesLineBlank = (addition: string, wasBlank: boolean): boolean => {
@@ -445,36 +452,84 @@ export const slateToMarkdown = (blocks: RichTextBlock[]): string => {
   return written[written.length - 1]?.raw ? withoutLeading : withoutLeading.replace(/\s+$/, '');
 };
 
-const plainInline = (nodes: (RichTextText | RichTextLink)[]): string =>
-  nodes
-    .map((node) => {
-      if (isRichTextLink(node)) {
-        const label = plainInline(node.children);
+const plainInline = (tokens: Token[] = []): string =>
+  tokens
+    .map((token) => {
+      switch (token.type) {
+        case 'link': {
+          const link = token as Tokens.Link;
+          const label = plainInline(link.tokens);
 
-        // a spreadsheet can't be clicked, so a link has to say where it goes
-        return label === node.url ? node.url : `${label} (${node.url})`;
+          // a spreadsheet can't be clicked, so a link has to say where it goes
+          return label === link.href ? link.href : `${label} (${link.href})`;
+        }
+        case 'image':
+          return (token as Tokens.Image).text;
+        case 'codespan':
+          return (token as Tokens.Codespan).text;
+        case 'br':
+          return '\n';
+        case 'html':
+          // the tags the editor writes for emphasis say nothing once the formatting is gone
+          return (markOfTag((token as Tokens.HTML).raw, OPEN_TAG) ?? markOfTag((token as Tokens.HTML).raw, CLOSE_TAG))
+            ? ''
+            : (token as Tokens.HTML).raw;
+        default: {
+          const nested = (token as Tokens.Generic).tokens;
+
+          return nested?.length ? plainInline(nested) : ((token as Tokens.Generic).text ?? '');
+        }
       }
-
-      return node.text;
     })
     .join('');
 
-const plainBlock = (block: RichTextBlock): string => {
-  const children = block.children as (RichTextText | RichTextLink)[];
+const plainList = (list: Tokens.List): string =>
+  list.items
+    .map((item, index) => {
+      // a hyphen would make a spreadsheet read the cell as a formula, and the number is the one written
+      const marker = list.ordered ? `${Number(list.start || 1) + index}.` : '\u2022';
+      const [first, ...rest] = plainBlocks(item.tokens, '\n').split('\n');
 
-  if (block.type === 'bulleted-list' || block.type === 'numbered-list') {
-    return (block.children as RichTextBlock[])
-      .map((item, index) => {
-        const bullet = block.type === 'numbered-list' ? `${index + 1}.` : '-';
+      return [`${marker} ${first}`, ...rest.map((line) => `  ${line}`)].join('\n');
+    })
+    .join('\n');
 
-        return `${bullet} ${plainInline(item.children as (RichTextText | RichTextLink)[])}`;
-      })
-      .join('\n');
-  }
+const plainBlocks = (tokens: Token[] = [], separator = '\n\n'): string =>
+  tokens
+    .map((token) => {
+      switch (token.type) {
+        case 'space':
+        case 'hr':
+          return '';
+        case 'list':
+          return plainList(token as Tokens.List);
+        case 'blockquote':
+          return plainBlocks((token as Tokens.Blockquote).tokens, separator);
+        case 'code':
+          return (token as Tokens.Code).text;
+        case 'table': {
+          const table = token as Tokens.Table;
 
-  return plainInline(children);
-};
+          return [table.header, ...table.rows]
+            .map((row) => row.map((cell) => plainInline(cell.tokens)).join('\t'))
+            .join('\n');
+        }
+        case 'def':
+          // a link definition is only an address the text above it already spells out
+          return '';
+        default: {
+          const nested = (token as Tokens.Generic).tokens;
 
-/** Stored report text as the plain text an export carries, since a spreadsheet has no formatting. */
-export const markdownToPlainText = (markdown: string): string =>
-  markdownToSlate(markdown).map(plainBlock).join('\n\n').trim();
+          return nested?.length ? plainInline(nested) : ((token as Tokens.Generic).text ?? '');
+        }
+      }
+    })
+    .filter((text) => text !== '')
+    .join(separator);
+
+/**
+ * Stored report text as the plain text an export carries, since a spreadsheet has no formatting.
+ * This reads the Markdown itself rather than the blocks the editor shows, so the markup of
+ * something the editor keeps as written — a quote, a table, a nested list — is gone here too.
+ */
+export const markdownToPlainText = (markdown: string): string => plainBlocks(marked.lexer(markdown ?? '')).trim();
