@@ -16,6 +16,7 @@ import { Dropdown } from '../..';
 import { useStrings } from '../../strings';
 import LinkDialog from './LinkDialog';
 import {
+  canInsertLink,
   currentBlockType,
   currentTextStyle,
   insertLink,
@@ -32,17 +33,19 @@ import { type HeadingType, type RichTextBlockType, type RichTextEditorType, type
 type ToolbarButtonProps = {
   active: boolean;
   children: JSX.Element;
+  disabled?: boolean;
   label: string;
   onPress: () => void;
 };
 
-const ToolbarButton = ({ active, children, label, onPress }: ToolbarButtonProps): JSX.Element => {
+const ToolbarButton = ({ active, children, disabled, label, onPress }: ToolbarButtonProps): JSX.Element => {
   const theme = useTheme();
 
   return (
     <IconButton
       aria-label={label}
       aria-pressed={active}
+      disabled={disabled}
       // the editor loses the selection the moment the button takes focus, so it never does
       onMouseDown={(event) => event.preventDefault()}
       onClick={onPress}
@@ -137,7 +140,13 @@ const Toolbar = (): JSX.Element => {
       {block('bulleted-list', strings.BULLETED_LIST, <FormatListBulleted fontSize='small' />)}
       {block('numbered-list', strings.NUMBERED_LIST, <FormatListNumbered fontSize='small' />)}
 
-      <ToolbarButton active={isLinkActive(editor)} label={strings.LINK} onPress={() => setLinkOpen(true)}>
+      <ToolbarButton
+        active={isLinkActive(editor)}
+        // text carried through as it was written has nowhere to put a link
+        disabled={!!editor.selection && !canInsertLink(editor)}
+        label={strings.LINK}
+        onPress={() => setLinkOpen(true)}
+      >
         <LinkIcon fontSize='small' />
       </ToolbarButton>
 
