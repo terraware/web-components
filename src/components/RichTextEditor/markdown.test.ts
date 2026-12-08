@@ -405,6 +405,22 @@ describe('emphasis Markdown cannot write with its own markers', () => {
   ])('reads a stored %s tag as the mark it is', (_name, stored, expected) => {
     expect(roundTrip(stored)).toBe(expected);
   });
+
+  // the tag closes the mark it opened, not the emphasis that was already running
+  test.each([
+    ['markers around it', '**first <b>second</b> third**', '**first second third**'],
+    ['markers around it, in italic', '*soft <i>inner</i> rest*', '*soft inner rest*'],
+    ['a tag around it saying the same thing', '<b>one <strong>two</strong> three</b>', '**one two three**'],
+  ])('keeps the mark on the text after a tag with %s', (_name, stored, expected) => {
+    expect(roundTrip(stored)).toBe(expected);
+  });
+
+  test.each([
+    ['names no mark', 'A <constructor>word</constructor> here.', 'A \\<constructor\\>word\\</constructor\\> here.'],
+    ['carries attributes', 'A <em title="note">word</em> here.', 'A \\<em title="note"\\>word\\</em\\> here.'],
+  ])('keeps a tag that %s as text, closing tag and all', (_name, stored, expected) => {
+    expect(roundTrip(stored)).toBe(expected);
+  });
 });
 
 describe('text a save used to change', () => {
