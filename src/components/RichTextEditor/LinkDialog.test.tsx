@@ -45,4 +45,34 @@ describe('RichTextEditor link dialog', () => {
 
     expect(screen.getByRole('link', { name: 'the docs' })).toHaveAttribute('href', 'https://example.com');
   });
+
+  describe('the address it is given', () => {
+    const applyAddress = async (address: string) => {
+      const changes: string[] = [];
+      const user = userEvent.setup();
+
+      render(<RichTextEditor id='highlights' onChange={(markdown) => changes.push(markdown)} value='Some text' />);
+      await user.click(screen.getByRole('button', { name: strings.LINK }));
+
+      const dialog = screen.getByRole('dialog');
+      const [url, text] = within(dialog).getAllByRole('textbox');
+
+      await user.type(url, address);
+      await user.type(text, 'the docs');
+      await user.click(within(dialog).getByRole('button', { name: strings.APPLY }));
+
+      return changes[changes.length - 1] ?? '';
+    };
+
+    test.each([
+      ['takes an address with no scheme for a web address', 'example.com/docs', 'https://example.com/docs'],
+      ['reads a port as a port rather than a scheme', 'example.com:8080/docs', 'https://example.com:8080/docs'],
+      ['does the same for a host with no dots', 'localhost:3000', 'https://localhost:3000'],
+      ['leaves a place in this page alone', '#summary', '#summary'],
+      ['leaves a path alone', '/reports/3', '/reports/3'],
+      ['leaves an address that names its scheme alone', 'mailto:someone@example.com', 'mailto:someone@example.com'],
+    ])('%s', async (_name, typed, expected) => {
+      expect(await applyAddress(typed)).toContain(`(${expected})`);
+    });
+  });
 });

@@ -21,8 +21,23 @@ describe('RichTextEditor toolbar', () => {
   it('shows the style of the block the cursor is in, starting at normal text', () => {
     renderEditor();
 
-    // the library's dropdown gives its input no accessible name, so it is found by what it shows
-    expect(screen.getByDisplayValue(strings.NORMAL_TEXT)).toBeVisible();
+    expect(screen.getByRole('combobox', { name: strings.TEXT_STYLE })).toHaveTextContent(strings.NORMAL_TEXT);
+  });
+
+  it('offers normal text and four heading levels, reachable from the keyboard', async () => {
+    const user = userEvent.setup();
+    renderEditor();
+
+    await user.tab();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      strings.NORMAL_TEXT,
+      strings.HEADING_1,
+      strings.HEADING_2,
+      strings.HEADING_3,
+      strings.HEADING_4,
+    ]);
   });
 
   it('leaves the formatting controls out of a field that cannot be edited', () => {

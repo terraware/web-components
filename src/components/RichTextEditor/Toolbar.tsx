@@ -8,11 +8,10 @@ import {
   FormatUnderlined,
   Link as LinkIcon,
 } from '@mui/icons-material';
-import { Box, IconButton, useTheme } from '@mui/material';
+import { Box, IconButton, MenuItem, Select, useTheme } from '@mui/material';
 import { Range } from 'slate';
 import { useSlate } from 'slate-react';
 
-import { Dropdown } from '../..';
 import { useStrings } from '../../strings';
 import LinkDialog from './LinkDialog';
 import {
@@ -81,7 +80,7 @@ const Toolbar = (): JSX.Element => {
   );
 
   const onStyleChange = useCallback(
-    (value: unknown) => setBlockType(editor, value as 'paragraph' | HeadingType),
+    (event: { target: { value: unknown } }) => setBlockType(editor, event.target.value as 'paragraph' | HeadingType),
     [editor]
   );
 
@@ -123,16 +122,25 @@ const Toolbar = (): JSX.Element => {
       gap={theme.spacing(0.5)}
       padding={theme.spacing(0.5, 1)}
     >
-      <Box width='160px'>
-        <Dropdown
-          id='text-style'
-          label=''
-          onChange={onStyleChange}
-          options={styleOptions}
-          placeholder={strings.TEXT_STYLE}
-          selectedValue={currentTextStyle(editor)}
-        />
-      </Box>
+      {/*
+        MUI's select rather than the library's own, which can only be opened and chosen from with a
+        pointer: its key handling scrolls to a letter and the options are picked by click. Worth
+        fixing in Select itself, where every consumer would get it.
+      */}
+      <Select
+        inputProps={{ 'aria-label': strings.TEXT_STYLE }}
+        onChange={onStyleChange}
+        onMouseDown={(event) => event.preventDefault()}
+        size='small'
+        sx={{ fontSize: '14px', minWidth: '150px' }}
+        value={currentTextStyle(editor)}
+      >
+        {styleOptions.map((option) => (
+          <MenuItem key={option.value} sx={{ fontSize: '14px' }} value={option.value}>
+            {option.label}
+          </MenuItem>
+        ))}
+      </Select>
 
       {mark('bold', strings.BOLD, <FormatBold fontSize='small' />)}
       {mark('italic', strings.ITALIC, <FormatItalic fontSize='small' />)}
