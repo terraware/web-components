@@ -384,6 +384,9 @@ describe('text a save used to change', () => {
     ['a hash at the end of a heading', '# Chapter \\#'],
     ['two numbered lists written one after the other', '1. Planting\n2. Watering\n\n1) Review\n2) Sign'],
     ['the state of a task list', '- [x] Complete\n- [ ] Pending'],
+    ['a code span carrying on over a line that starts with an option', 'Run `deploy\n--dry-run` now.'],
+    ['a paragraph line that would otherwise read as a heading', 'first line\n\\# literal'],
+    ['a paragraph line that would otherwise read as a list', 'first line\n\\- item'],
   ])('leaves %s alone', (_name, markdown) => {
     expect(roundTrip(markdown)).toBe(markdown);
     expect(roundTrip(roundTrip(markdown))).toBe(markdown);
@@ -394,6 +397,7 @@ describe('text a save used to change', () => {
     ['bold text holding an asterisk', '**2\\*3**'],
     ['a heading ending in a hash', '# Chapter \\#'],
     ['a link whose address holds spaces', 'See [label](<https://example.com/a b>).'],
+    ['a code span carrying on over two lines', 'Run `deploy\n--dry-run` now.'],
   ])('renders %s the same after a save as before one', async (_name, markdown) => {
     expect(await marked.parse(roundTrip(markdown))).toBe(await marked.parse(markdown));
   });
