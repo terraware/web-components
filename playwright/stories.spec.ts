@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { ReactRenderer } from '@storybook/react';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import type { PreviewWeb } from 'storybook/preview-api';
 
 type PreviewWindow = Window & { __STORYBOOK_PREVIEW__?: PreviewWeb<ReactRenderer> };
@@ -9,10 +10,12 @@ const index = JSON.parse(readFileSync('public/index.json', 'utf8')) as {
   entries: Record<string, { id: string; type: string; tags: string[] }>;
 };
 
+const require = createRequire(`${process.cwd()}/`);
+
 const fontFiles = new Map(
   [400, 500, 600].map((weight) => [
     `/screenshot-fonts/inter-${weight}.woff2`,
-    `node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff2`,
+    require.resolve(`@fontsource/inter/files/inter-latin-${weight}-normal.woff2`),
   ])
 );
 const fontCss = [400, 500, 600]

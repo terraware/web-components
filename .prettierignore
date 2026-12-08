@@ -41,3 +41,5 @@ license-report.html
 
 # Test
 **/*.test.ts
+.pnp.*
+.yarn/
