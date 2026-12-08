@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import RichTextEditor from '.';
 
@@ -34,5 +35,20 @@ describe('RichTextEditor', () => {
     // Slate applies a change on its own schedule rather than during the render that asked for it
     await waitFor(() => expect(screen.getByText('Another report')).toBeVisible());
     expect(screen.queryByText('First report')).not.toBeInTheDocument();
+  });
+
+  // a caller handing in text is not an edit by the author, and must not read as one
+  it('says nothing when the text it is given changes', async () => {
+    const changes: string[] = [];
+    const { rerender } = render(
+      <RichTextEditor id='highlights' onChange={(markdown) => changes.push(markdown)} value='First report' />
+    );
+
+    rerender(
+      <RichTextEditor id='highlights' onChange={(markdown) => changes.push(markdown)} value={'##### Deep heading'} />
+    );
+
+    await waitFor(() => expect(screen.getByText('Deep heading')).toBeVisible());
+    expect(changes).toEqual([]);
   });
 });

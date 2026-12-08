@@ -36,6 +36,7 @@
     "sass": "^1.108.2",
     "slate": "^0.147.8",
     "slate-dom": "^0.147.3",
+    "slate-history": "^0.144.0",
     "slate-react": "^0.147.7",
     "tinycolor2": "^1.6.0"
   },
