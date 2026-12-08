@@ -402,6 +402,23 @@ describe('text a save used to change', () => {
     expect(await marked.parse(roundTrip(markdown))).toBe(await marked.parse(markdown));
   });
 
+  test("keeps a link whose label carries on over a line that starts with a marker", async () => {
+    const markdown = '[See\n\\# results](https://example.com)';
+
+    expect(roundTrip(markdown)).toBe(markdown);
+    // the marker would otherwise split the label, taking the link with it
+    expect(await marked.parse(roundTrip(markdown))).toBe(await marked.parse(markdown));
+  });
+
+  test('keeps a literal marker written after indentation from starting a list', async () => {
+    const markdown = 'Intro <u>marked\n </u>\\- item';
+    const saved = roundTrip(markdown);
+
+    expect(await marked.parse(saved)).toContain('- item');
+    expect(await marked.parse(saved)).not.toContain('<ul>');
+    expect(roundTrip(saved)).toBe(saved);
+  });
+
   test('gives two adjacent bulleted lists markers of their own', () => {
     expect(roundTrip('- Planting\n- Watering\n\n* Review\n* Sign')).toBe('- Planting\n- Watering\n\n* Review\n* Sign');
   });
