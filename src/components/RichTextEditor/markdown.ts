@@ -3,6 +3,7 @@ import { type Token, type Tokens, marked } from 'marked';
 import {
   type RichTextBlock,
   type RichTextLink,
+  type RichTextMark,
   type RichTextText,
   headingDepth,
   headingOfDepth,
@@ -12,8 +13,23 @@ import {
 
 type Marks = Omit<RichTextText, 'text'>;
 
-const UNDERLINE_OPEN = /^<u>$/i;
-const UNDERLINE_CLOSE = /^<\/u>$/i;
+/** The tags this editor writes when Markdown's own markers would not be read as emphasis. */
+const TAG_MARKS: Record<string, RichTextMark> = {
+  b: 'bold',
+  em: 'italic',
+  i: 'italic',
+  strong: 'bold',
+  u: 'underline',
+};
+
+const OPEN_TAG = /^<([a-z]+)>$/i;
+const CLOSE_TAG = /^<\/([a-z]+)>$/i;
+
+const markOfTag = (raw: string, pattern: RegExp): RichTextMark | undefined => {
+  const tag = pattern.exec(raw)?.[1]?.toLowerCase();
+
+  return tag === undefined ? undefined : TAG_MARKS[tag];
+};
 
 const emptyParagraph = (): RichTextBlock => ({ type: 'paragraph', children: [{ text: '' }] });
 
@@ -71,11 +87,14 @@ const inlineNodes = (tokens: Token[] = [], marks: Marks = {}): (RichTextText | R
       }
       case 'html': {
         const raw = (token as Tokens.HTML).raw;
-        if (UNDERLINE_OPEN.test(raw)) {
-          active = { ...active, underline: true };
-        } else if (UNDERLINE_CLOSE.test(raw)) {
+        const opened = markOfTag(raw, OPEN_TAG);
+        const closed = markOfTag(raw, CLOSE_TAG);
+
+        if (opened) {
+          active = { ...active, [opened]: true };
+        } else if (closed) {
           const without = { ...active };
-          delete without.underline;
+          delete without[closed];
           active = without;
         } else {
           // every other tag becomes the text of the tag, so stored markup can't reach the page
@@ -237,20 +256,36 @@ const escapeTextLines = (text: string, startsLine: boolean): string =>
 
 const escapeText = (text: string): string => text.replace(ESCAPED, '\\$1');
 
+const WORD = /\w/;
+
+/**
+ * Whether Markdown would read the markers around this run as emphasis at all. It won't where the
+ * run begins or ends with punctuation and the text beside it doesn't: rev**(draft)**2 is three
+ * literal asterisks and a word, not a bold one.
+ */
+const markersWouldBeRead = (body: string, before: string, after: string): boolean =>
+  !(
+    (WORD.test(before) && !WORD.test(body.charAt(0))) ||
+    (WORD.test(after) && !WORD.test(body.charAt(body.length - 1)))
+  );
+
 /** Wraps a run of text in its markers, which Markdown won't read if they sit against a space. */
-const withMarks = (text: string, node: RichTextText): string => {
+const withMarks = (text: string, node: RichTextText, before = '', after = ''): string => {
   const [, leading = '', body = '', trailing = ''] = /^([\s]*)([\S\s]*?)([\s]*)$/.exec(text) ?? [];
 
   if (body === '') {
     return text;
   }
 
+  // a tag says what a marker cannot, and says the same thing
+  const asMarkers = markersWouldBeRead(body, leading === '' ? before : ' ', trailing === '' ? after : ' ');
+
   let wrapped = body;
   if (node.italic) {
-    wrapped = `*${wrapped}*`;
+    wrapped = asMarkers ? `*${wrapped}*` : `<em>${wrapped}</em>`;
   }
   if (node.bold) {
-    wrapped = `**${wrapped}**`;
+    wrapped = asMarkers ? `**${wrapped}**` : `<strong>${wrapped}</strong>`;
   }
   if (node.underline) {
     wrapped = `<u>${wrapped}</u>`;
@@ -312,7 +347,9 @@ const writeNodes = (
   let lineBlank = startsLine;
   let text = '';
 
-  coalesce(nodes).forEach((node) => {
+  const run = coalesce(nodes);
+
+  run.forEach((node, index) => {
     if (isRichTextLink(node)) {
       // the label never starts a line, since the bracket opening it is already on one
       const label = writeNodes(node.children, false);
@@ -323,7 +360,11 @@ const writeNodes = (
       return;
     }
 
-    const written = node.raw ? node.text : withMarks(escapeTextLines(escapeText(node.text), lineBlank), node);
+    const next = run[index + 1];
+    const after = next === undefined ? '' : (isRichTextLink(next) ? '[' : next.text).charAt(0);
+    const written = node.raw
+      ? node.text
+      : withMarks(escapeTextLines(escapeText(node.text), lineBlank), node, text.slice(-1), after);
 
     text += written;
     lineBlank = leavesLineBlank(written, lineBlank);
