@@ -16,6 +16,13 @@ const LIST_TYPES: RichTextBlockType[] = ['bulleted-list', 'numbered-list'];
 
 const isList = (type: RichTextBlockType): boolean => LIST_TYPES.includes(type);
 
+/**
+ * A block asked for a style of its own is no longer Markdown carried through as it was written,
+ * or the style would be lost the moment it was saved.
+ */
+const asBlockChange = (type: Partial<RichTextBlock>): Partial<SlateElement> =>
+  ({ ...type, raw: null }) as unknown as Partial<SlateElement>;
+
 export const isMarkActive = (editor: RichTextEditorType, mark: RichTextMark): boolean =>
   (Editor.marks(editor) as RichTextText | null)?.[mark] === true;
 
@@ -26,6 +33,16 @@ export const toggleMark = (editor: RichTextEditorType, mark: RichTextMark): void
     Editor.addMark(editor, mark, true);
   }
 };
+
+const blockEntries = (editor: RichTextEditorType) =>
+  Editor.nodes(editor, {
+    match: (node) =>
+      !Editor.isEditor(node) &&
+      SlateElement.isElement(node) &&
+      !isRichTextLink(node) &&
+      (node as RichTextBlock).type !== 'list-item',
+    mode: 'lowest',
+  });
 
 /** The type of the block the cursor sits in, reading a list item as the list it belongs to. */
 export const currentBlockType = (editor: RichTextEditorType): RichTextBlockType => {
@@ -44,7 +61,9 @@ export const currentBlockType = (editor: RichTextEditorType): RichTextBlockType 
 };
 
 export const toggleBlock = (editor: RichTextEditorType, type: RichTextBlockType): void => {
-  const active = currentBlockType(editor) === type;
+  const selected = Array.from(blockEntries(editor), ([node]) => (node as RichTextBlock).type);
+  // a selection reaching past the list turns the rest into one rather than taking the bullets off
+  const active = selected.length > 0 && selected.every((selectedType) => selectedType === type);
   const nextType: RichTextBlockType = active ? 'paragraph' : type;
 
   Transforms.unwrapNodes(editor, {
@@ -53,10 +72,10 @@ export const toggleBlock = (editor: RichTextEditorType, type: RichTextBlockType)
   });
 
   if (isList(nextType)) {
-    Transforms.setNodes(editor, { type: 'list-item' } as Partial<SlateElement>);
+    Transforms.setNodes(editor, asBlockChange({ type: 'list-item' }));
     Transforms.wrapNodes(editor, { type: nextType, children: [] } as SlateElement);
   } else {
-    Transforms.setNodes(editor, { type: nextType } as Partial<SlateElement>);
+    Transforms.setNodes(editor, asBlockChange({ type: nextType }));
   }
 };
 
@@ -65,7 +84,7 @@ export const setBlockType = (editor: RichTextEditorType, type: 'paragraph' | Hea
     match: (node) => !Editor.isEditor(node) && SlateElement.isElement(node) && isList((node as RichTextBlock).type),
     split: true,
   });
-  Transforms.setNodes(editor, { type } as Partial<SlateElement>);
+  Transforms.setNodes(editor, asBlockChange({ type }));
 };
 
 /** The style the dropdown shows: a heading when the cursor is in one, plain text otherwise. */
@@ -89,10 +108,23 @@ export const linkAtCursor = (editor: RichTextEditorType): RichTextLink | undefin
 };
 
 export const removeLink = (editor: RichTextEditorType): void => {
-  Transforms.unwrapNodes(editor, { match: (node) => isRichTextLink(node) });
+  // splitting leaves whatever the selection doesn't cover pointing where it did
+  Transforms.unwrapNodes(editor, { match: (node) => isRichTextLink(node), split: true });
 };
 
+/**
+ * Whether anything the selection covers refuses a link. Text carried through as it was written is
+ * saved as itself, which leaves a link nowhere to live, so one is refused rather than dropped on
+ * the way out. Taking a link away is a different matter, and is offered either way.
+ */
+export const canInsertLink = (editor: RichTextEditorType): boolean =>
+  !Array.from(blockEntries(editor)).some(([node]) => (node as RichTextBlock).raw === true);
+
 export const insertLink = (editor: RichTextEditorType, url: string, text?: string): void => {
+  if (!canInsertLink(editor)) {
+    return;
+  }
+
   const [existing] = Editor.nodes(editor, { match: (node) => isRichTextLink(node) });
 
   if (existing) {
