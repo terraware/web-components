@@ -40,6 +40,7 @@ import Popover from './components/PopoverMenu/Popover';
 import PopoverMultiSelect from './components/PopoverMultiSelect';
 import ProgressCircle from './components/ProgressCircle/ProgressCircle';
 import RadioButton from './components/RadioButton';
+import RichTextEditor from './components/RichTextEditor';
 import Select from './components/Select/Select';
 import SelectT from './components/Select/SelectT';
 import Separator from './components/Separator';
@@ -119,6 +120,8 @@ export type { SliderMark } from './components/Slider';
 export type { StepperProps, StepperStep } from './components/Stepper';
 export type { Tab, TabsProps } from './components/Tabs';
 export type { ConfirmProps } from './components/Confirm';
+export type { RichTextEditorProps } from './components/RichTextEditor';
+export { markdownToPlainText } from './components/RichTextEditor/markdown';
 export type { DatePickerDateType, Props as DatePickerProps } from './components/DatePicker/DatePicker';
 export type { DateType } from './utils/date';
 export type { ComponentStrings } from './strings';
@@ -134,6 +137,7 @@ export {
   CellDateRenderer,
   Checkbox,
   Confirm,
+  RichTextEditor,
   DatePicker,
   descendingComparator,
   DialogBox,
