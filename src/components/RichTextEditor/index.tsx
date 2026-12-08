@@ -3,6 +3,7 @@ import React, { type JSX, useCallback, useEffect, useRef, useState } from 'react
 import { Box, useTheme } from '@mui/material';
 import { isHotkey } from 'is-hotkey';
 import { Descendant, Editor, Transforms, createEditor } from 'slate';
+import { HistoryEditor, withHistory } from 'slate-history';
 import { Editable, type RenderElementProps, type RenderLeafProps, Slate, withReact } from 'slate-react';
 
 import { toggleMark, withLinks } from './commands';
@@ -83,12 +84,13 @@ const Leaf = ({ attributes, children, leaf }: RenderLeafProps): JSX.Element => {
 const RichTextEditor = ({ id, value, onChange, disabled, placeholder, toolbar }: RichTextEditorProps): JSX.Element => {
   const theme = useTheme();
   // Slate keeps the document inside the editor, so both of these are read once and then owned by it
-  const [editor] = useState(() => withLinks(withReact(createEditor())));
+  const [editor] = useState(() => withHistory(withLinks(withReact(createEditor()))));
   const [initialValue] = useState<Descendant[]>(() => markdownToSlate(value) as Descendant[]);
 
   // What the editor last handed back. Anything else arriving in `value` came from outside it — a
   // different report, or a save that was undone — and replaces what is on screen.
   const emitted = useRef(value);
+  const replacing = useRef(false);
 
   useEffect(() => {
     if (value === emitted.current) {
@@ -96,24 +98,37 @@ const RichTextEditor = ({ id, value, onChange, disabled, placeholder, toolbar }:
     }
 
     emitted.current = value;
+    replacing.current = true;
 
-    Editor.withoutNormalizing(editor, () => {
-      // the cursor belongs to text that is about to go, so it is given up first
-      Transforms.deselect(editor);
+    // Text from outside is not something the author did, so it is neither announced as an edit of
+    // theirs nor left on the undo stack for them to walk back into.
+    HistoryEditor.withoutSaving(editor, () => {
+      Editor.withoutNormalizing(editor, () => {
+        // the cursor belongs to text that is about to go, so it is given up first
+        Transforms.deselect(editor);
 
-      const replaced = editor.children.length;
-      Transforms.insertNodes(editor, markdownToSlate(value) as Descendant[], { at: [replaced] });
+        const replaced = editor.children.length;
+        Transforms.insertNodes(editor, markdownToSlate(value) as Descendant[], { at: [replaced] });
 
-      for (let index = replaced - 1; index >= 0; index -= 1) {
-        Transforms.removeNodes(editor, { at: [index] });
-      }
+        for (let index = replaced - 1; index >= 0; index -= 1) {
+          Transforms.removeNodes(editor, { at: [index] });
+        }
+      });
     });
   }, [editor, value]);
 
   const handleChange = useCallback(
     (nodes: Descendant[]) => {
-      // moving the cursor is a change to Slate, but not one the report needs to hear about
+      // moving the cursor is a change to Slate, but not one the caller needs to hear about
       if (!editor.operations.some((operation) => operation.type !== 'set_selection')) {
+        return;
+      }
+
+      // Slate reports a change after the fact, so text the caller handed in arrives here as though
+      // the author had typed it. The replacement answers for itself, once.
+      if (replacing.current) {
+        replacing.current = false;
+
         return;
       }
 
