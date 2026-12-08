@@ -1,3 +1,5 @@
+import { marked } from 'marked';
+
 import { markdownToSlate, slateToMarkdown } from './markdown';
 import { RichTextBlock } from './types';
 
@@ -369,5 +371,34 @@ describe('stability across repeated saves', () => {
   ])('a second pass over %j changes nothing more', (markdown: string) => {
     const once = roundTrip(markdown);
     expect(roundTrip(once)).toBe(once);
+  });
+});
+
+describe('text a save used to change', () => {
+  test.each([
+    ['the indentation of a code block', '    const x = 1;'],
+    ['the blank lines inside a fence', '```\na\n\n\nb\n```'],
+    ['a link whose address holds spaces', '[label](<https://example.com/a b>)'],
+    ['a block marker on the second line of a paragraph', 'first line\n\\# literal'],
+    ['an escaped asterisk inside bold text', '**2\\*3**'],
+    ['a hash at the end of a heading', '# Chapter \\#'],
+    ['two numbered lists written one after the other', '1. Planting\n2. Watering\n\n1) Review\n2) Sign'],
+    ['the state of a task list', '- [x] Complete\n- [ ] Pending'],
+  ])('leaves %s alone', (_name, markdown) => {
+    expect(roundTrip(markdown)).toBe(markdown);
+    expect(roundTrip(roundTrip(markdown))).toBe(markdown);
+  });
+
+  // what matters is what the reader sees, which is the rendered text rather than the Markdown
+  test.each([
+    ['bold text holding an asterisk', '**2\\*3**'],
+    ['a heading ending in a hash', '# Chapter \\#'],
+    ['a link whose address holds spaces', 'See [label](<https://example.com/a b>).'],
+  ])('renders %s the same after a save as before one', async (_name, markdown) => {
+    expect(await marked.parse(roundTrip(markdown))).toBe(await marked.parse(markdown));
+  });
+
+  test('gives two adjacent bulleted lists markers of their own', () => {
+    expect(roundTrip('- Planting\n- Watering\n\n* Review\n* Sign')).toBe('- Planting\n- Watering\n\n* Review\n* Sign');
   });
 });
