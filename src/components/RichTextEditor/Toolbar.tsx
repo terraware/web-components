@@ -68,7 +68,7 @@ const Toolbar = (): JSX.Element => {
   const strings = useStrings();
   const [linkOpen, setLinkOpen] = useState(false);
 
-  const styleOptions = useMemo(
+  const styleOptions: { label: string; value: 'paragraph' | HeadingType }[] = useMemo(
     () => [
       { label: strings.NORMAL_TEXT, value: 'paragraph' },
       { label: strings.HEADING_1, value: 'heading-one' },
@@ -79,10 +79,7 @@ const Toolbar = (): JSX.Element => {
     [strings]
   );
 
-  const onStyleChange = useCallback(
-    (event: { target: { value: unknown } }) => setBlockType(editor, event.target.value as 'paragraph' | HeadingType),
-    [editor]
-  );
+  const chooseStyle = useCallback((style: 'paragraph' | HeadingType) => () => setBlockType(editor, style), [editor]);
 
   const closeLink = useCallback(() => setLinkOpen(false), []);
 
@@ -129,14 +126,22 @@ const Toolbar = (): JSX.Element => {
       */}
       <Select
         inputProps={{ 'aria-label': strings.TEXT_STYLE }}
-        onChange={onStyleChange}
+        // The style shown is a summary of the selection rather than a promise that every block
+        // already has it, so choosing the one on display has to do something. Select keeps quiet
+        // when the value hasn't changed; the options answer for themselves instead.
+        onChange={() => undefined}
         onMouseDown={(event) => event.preventDefault()}
         size='small'
         sx={{ fontSize: '14px', minWidth: '150px' }}
         value={currentTextStyle(editor)}
       >
         {styleOptions.map((option) => (
-          <MenuItem key={option.value} sx={{ fontSize: '14px' }} value={option.value}>
+          <MenuItem
+            key={option.value}
+            onClick={chooseStyle(option.value)}
+            sx={{ fontSize: '14px' }}
+            value={option.value}
+          >
             {option.label}
           </MenuItem>
         ))}
