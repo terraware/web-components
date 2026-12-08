@@ -14,13 +14,13 @@ import {
 type Marks = Omit<RichTextText, 'text'>;
 
 /** The tags this editor writes when Markdown's own markers would not be read as emphasis. */
-const TAG_MARKS: Record<string, RichTextMark> = {
-  b: 'bold',
-  em: 'italic',
-  i: 'italic',
-  strong: 'bold',
-  u: 'underline',
-};
+const TAG_MARKS = new Map<string, RichTextMark>([
+  ['b', 'bold'],
+  ['em', 'italic'],
+  ['i', 'italic'],
+  ['strong', 'bold'],
+  ['u', 'underline'],
+]);
 
 const OPEN_TAG = /^<([a-z]+)>$/i;
 const CLOSE_TAG = /^<\/([a-z]+)>$/i;
@@ -28,7 +28,7 @@ const CLOSE_TAG = /^<\/([a-z]+)>$/i;
 const markOfTag = (raw: string, pattern: RegExp): RichTextMark | undefined => {
   const tag = pattern.exec(raw)?.[1]?.toLowerCase();
 
-  return tag === undefined ? undefined : TAG_MARKS[tag];
+  return tag === undefined ? undefined : TAG_MARKS.get(tag);
 };
 
 const emptyParagraph = (): RichTextBlock => ({ type: 'paragraph', children: [{ text: '' }] });
@@ -66,6 +66,7 @@ const textNode = (text: string, marks: Marks): RichTextText => ({ ...marks, text
  */
 const inlineNodes = (tokens: Token[] = [], marks: Marks = {}): (RichTextText | RichTextLink)[] => {
   const nodes: (RichTextText | RichTextLink)[] = [];
+  const open: RichTextMark[] = [];
   let active = marks;
 
   tokens.forEach((token) => {
@@ -90,12 +91,20 @@ const inlineNodes = (tokens: Token[] = [], marks: Marks = {}): (RichTextText | R
         const opened = markOfTag(raw, OPEN_TAG);
         const closed = markOfTag(raw, CLOSE_TAG);
 
+        const closing = closed === undefined ? -1 : open.lastIndexOf(closed);
+
         if (opened) {
+          open.push(opened);
           active = { ...active, [opened]: true };
-        } else if (closed) {
-          const without = { ...active };
-          delete without[closed];
-          active = without;
+        } else if (closed !== undefined && closing >= 0) {
+          open.splice(closing, 1);
+
+          // the mark stays on while a tag around this one, or the Markdown around them, still asks for it
+          if (!open.includes(closed) && !marks[closed]) {
+            const without = { ...active };
+            delete without[closed];
+            active = without;
+          }
         } else {
           // every other tag becomes the text of the tag, so stored markup can't reach the page
           nodes.push(textNode(raw, active));
