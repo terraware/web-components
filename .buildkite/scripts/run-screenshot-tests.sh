@@ -2,7 +2,7 @@
 set -euo pipefail
 .buildkite/scripts/install-deps.sh --node
 echo '--- :yarn: Install dependencies and build Storybook'
-yarn install --frozen-lockfile --prefer-offline
+yarn install --immutable
 yarn build
 echo '--- :camera_with_flash: Compare Storybook screenshots'
 status=0
