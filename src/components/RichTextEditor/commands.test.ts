@@ -125,7 +125,9 @@ describe('marks', () => {
     expect(blocks(editor)).toEqual([{ type: 'paragraph', children: [{ text: 'Hello' }] }]);
 
     editor.insertText('!');
-    expect(stored(editor)).toBe('Hello**!**');
+    // Markdown reads asterisks against a word and a mark of punctuation as asterisks, so the bold
+    // is written as a tag; what matters here is that it belongs to the character, not the block
+    expect(stored(editor)).toBe('Hello<strong>!</strong>');
   });
 
   test('a mark spanning two paragraphs marks the selected part of each', () => {
