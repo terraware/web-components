@@ -374,6 +374,39 @@ describe('stability across repeated saves', () => {
   });
 });
 
+describe('emphasis Markdown cannot write with its own markers', () => {
+  const bolded = (before: string, body: string, after: string) =>
+    slateToMarkdown([{ type: 'paragraph', children: [{ text: before }, { text: body, bold: true }, { text: after }] }]);
+
+  // rev**(draft)**2 is three literal asterisks and a word, not a bold one
+  test('writes a tag where the markers would be read as text', async () => {
+    const saved = bolded('rev', '(draft)', '2');
+
+    expect(saved).toBe('rev<strong>(draft)</strong>2');
+    expect(await marked.parse(saved)).toContain('<strong>(draft)</strong>');
+  });
+
+  test.each([
+    ['a run with space around it', 'A ', 'bold', ' word', 'A **bold** word'],
+    ['a run inside a word', 're', 'al', 'ly', 're**al**ly'],
+  ])('keeps the markers for %s', (_name, before, body, after, expected) => {
+    expect(bolded(before, body, after)).toBe(expected);
+  });
+
+  test('comes back the same way it went out', () => {
+    expect(roundTrip('rev<strong>(draft)</strong>2')).toBe('rev<strong>(draft)</strong>2');
+  });
+
+  // text already stored as tags is something an author can edit, not something to read as text
+  test.each([
+    ['bold', 'A <strong>bold</strong> word', 'A **bold** word'],
+    ['italic', 'A <em>soft</em> word', 'A *soft* word'],
+    ['underline', 'A <u>marked</u> word', 'A <u>marked</u> word'],
+  ])('reads a stored %s tag as the mark it is', (_name, stored, expected) => {
+    expect(roundTrip(stored)).toBe(expected);
+  });
+});
+
 describe('text a save used to change', () => {
   test.each([
     ['the indentation of a code block', '    const x = 1;'],
