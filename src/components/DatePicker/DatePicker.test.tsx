@@ -98,3 +98,25 @@ test.each([
   expect(onInvalidDate).toHaveBeenCalledTimes(invalid ? 1 : 0);
   expect(input).toHaveValue(expected);
 });
+
+test('rejects an image-only paste without clearing the date', () => {
+  const onDateChange = rstest.fn();
+  const onInvalidDate = rstest.fn();
+  const { getByRole } = render(
+    <DatePicker
+      aria-label='date'
+      id='date'
+      label='Date'
+      onDateChange={onDateChange}
+      onInvalidDate={onInvalidDate}
+      value='2024-01-01'
+    />
+  );
+  const input = getByRole('textbox');
+
+  fireEvent.paste(input, { clipboardData: { types: ['Files'], getData: () => '' } });
+
+  expect(onDateChange).not.toHaveBeenCalled();
+  expect(onInvalidDate).toHaveBeenCalledTimes(1);
+  expect(input).toHaveValue('2024-01-01');
+});

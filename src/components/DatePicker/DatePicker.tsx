@@ -101,7 +101,7 @@ export default function DatePicker(props: Props): JSX.Element {
     const text = event.clipboardData.getData('text');
     const isSectionPaste =
       (input.selectionStart !== 0 || input.selectionEnd !== input.value.length) && /^\d{1,4}$/.test(text);
-    if (text && !isSectionPaste && !DateTime.fromFormat(text.trim(), dateFormat).isValid) {
+    if (!isSectionPaste && !DateTime.fromFormat(text.trim(), dateFormat).isValid) {
       event.preventDefault();
       event.stopPropagation();
       props.onInvalidDate?.();
