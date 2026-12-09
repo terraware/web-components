@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { Settings } from 'luxon';
 
 import DatePicker from './DatePicker';
@@ -67,4 +67,34 @@ test('accepts a valid date paste with invalid date handling enabled', () => {
 
   expect(onInvalidDate).not.toHaveBeenCalled();
   expect(input).toHaveValue('2024-02-29');
+});
+
+test.each([
+  { text: '20261340', expected: '2024-01-01', invalid: true },
+  { text: '02', expected: '2024-02-01', invalid: false },
+])('handles a paste of $text into the month section', ({ text, expected, invalid }) => {
+  const onDateChange = rstest.fn();
+  const onInvalidDate = rstest.fn();
+  const { getByRole } = render(
+    <DatePicker
+      aria-label='date'
+      id='date'
+      label='Date'
+      onDateChange={onDateChange}
+      onInvalidDate={onInvalidDate}
+      value='2024-01-01'
+    />
+  );
+  const input = getByRole<HTMLInputElement>('textbox');
+  act(() => input.focus());
+  const monthStart = input.value.indexOf('-') + 1;
+  input.setSelectionRange(monthStart, monthStart);
+  fireEvent.click(input);
+  expect(input.value.slice(input.selectionStart!, input.selectionEnd!)).toBe('01');
+
+  fireEvent.paste(input, { clipboardData: { getData: () => text } });
+
+  expect(onDateChange).toHaveBeenCalledTimes(invalid ? 0 : 1);
+  expect(onInvalidDate).toHaveBeenCalledTimes(invalid ? 1 : 0);
+  expect(input).toHaveValue(expected);
 });
