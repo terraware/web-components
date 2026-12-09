@@ -85,7 +85,10 @@ test.each([
       value='2024-01-01'
     />
   );
-  const input = getByRole<HTMLInputElement>('textbox');
+  const input = getByRole('textbox');
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error('DatePicker textbox must be an input');
+  }
   act(() => input.focus());
   const monthStart = input.value.indexOf('-') + 1;
   input.setSelectionRange(monthStart, monthStart);
@@ -119,4 +122,25 @@ test('rejects an image-only paste without clearing the date', () => {
   expect(onDateChange).not.toHaveBeenCalled();
   expect(onInvalidDate).toHaveBeenCalledTimes(1);
   expect(input).toHaveValue('2024-01-01');
+});
+
+test('accepts a valid paste using the configured numbering system', () => {
+  const onDateChange = rstest.fn();
+  const onInvalidDate = rstest.fn();
+  const { getByRole } = render(
+    <DatePicker
+      aria-label='date'
+      id='date'
+      label='Date'
+      locale='ar-u-nu-arab'
+      onDateChange={onDateChange}
+      onInvalidDate={onInvalidDate}
+    />
+  );
+
+  fireEvent.paste(getByRole('textbox'), { clipboardData: { getData: () => '٢٠٢٤-٠٢-٢٩' } });
+
+  expect(onInvalidDate).not.toHaveBeenCalled();
+  expect(onDateChange).toHaveBeenCalledTimes(1);
+  expect(onDateChange).toHaveBeenCalledWith(expect.objectContaining({ year: 2024, month: 2, day: 29 }));
 });
