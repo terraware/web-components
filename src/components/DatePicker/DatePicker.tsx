@@ -42,6 +42,8 @@ export interface Props {
    */
   onDateChange?: (value?: DateTime) => void;
   onError?: (reason: any, value: any) => void;
+  /** Called when an invalid date paste is rejected in the date-only picker. */
+  onInvalidDate?: () => void;
   onKeyPress?: KeyboardEventHandler;
   sx?: SxProps;
   value?: DatePickerDateType;
@@ -67,6 +69,7 @@ export default function DatePicker(props: Props): JSX.Element {
   const [maxDateTime, setMaxDateTime] = useState<DateTime | null>(initializeDate(props.maxDate, props.defaultTimeZone));
   const locale = props.locale ?? 'en';
   const timezone = tz(props.defaultTimeZone);
+  const dateFormat = 'yyyy-MM-dd';
 
   React.useEffect(() => {
     setTemporalValue((prev) => {
@@ -89,11 +92,31 @@ export default function DatePicker(props: Props): JSX.Element {
     setMaxDateTime(initializeDate(props.maxDate, props.defaultTimeZone));
   }, [props.defaultTimeZone, props.maxDate]);
 
+  const onPasteCapture = (event: React.ClipboardEvent) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const text = event.clipboardData.getData('text');
+    const isSectionPaste =
+      (input.selectionStart !== 0 || input.selectionEnd !== input.value.length) && /^\d+$/.test(text);
+    if (text && !isSectionPaste && !DateTime.fromFormat(text.trim(), dateFormat).isValid) {
+      event.preventDefault();
+      event.stopPropagation();
+      props.onInvalidDate?.();
+    }
+  };
+
   // TODO: Localize the yyyy-mm-dd placeholder string that is shown to users when the input is
   //       empty. It appears to be generated programmatically deep in the guts of the MUI DatePicker
   //       code, and it most likely uses the browser's locale.
   return (
-    <Box className={`date-picker ${props.className} ${props.errorText ? 'date-picker--error' : ''}`} sx={props.sx}>
+    <Box
+      className={`date-picker ${props.className} ${props.errorText ? 'date-picker--error' : ''}`}
+      onPasteCapture={!props.showTime && props.onInvalidDate ? onPasteCapture : undefined}
+      sx={props.sx}
+    >
       <LocalizationProvider dateAdapter={AdapterLuxon} adapterLocale={locale}>
         {props.label && (
           <label htmlFor={props.id} className='textfield-label'>
@@ -150,7 +173,7 @@ export default function DatePicker(props: Props): JSX.Element {
           <DesktopDatePicker
             enableAccessibleFieldDOMStructure={false}
             disabled={props.disabled}
-            format='yyyy-MM-dd'
+            format={dateFormat}
             minDate={minDateTime && minDateTime.isValid ? minDateTime : undefined}
             maxDate={maxDateTime && maxDateTime.isValid ? maxDateTime : undefined}
             onChange={(newValue: DateTime | null) => {

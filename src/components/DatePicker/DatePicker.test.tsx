@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { Settings } from 'luxon';
 
 import DatePicker from './DatePicker';
@@ -34,4 +34,37 @@ test('shows the date in UTC without a default time zone', () => {
   const { container } = renderDatePicker();
 
   expect(container.querySelector('input')).toHaveValue('2024-01-01');
+});
+
+test.each([undefined, '2024-01-01'])('rejects an invalid date paste without changing %s', (value) => {
+  const onDateChange = rstest.fn();
+  const onInvalidDate = rstest.fn();
+  const { getByRole } = render(
+    <DatePicker
+      aria-label='date'
+      id='date'
+      label='Date'
+      onDateChange={onDateChange}
+      onInvalidDate={onInvalidDate}
+      value={value}
+    />
+  );
+  const input = getByRole('textbox');
+
+  fireEvent.paste(input, { clipboardData: { getData: () => '2024-02-30' } });
+
+  expect(onInvalidDate).toHaveBeenCalledTimes(1);
+  expect(onDateChange).not.toHaveBeenCalled();
+  expect(input).toHaveValue(value ?? '');
+});
+
+test('accepts a valid date paste with invalid date handling enabled', () => {
+  const onInvalidDate = rstest.fn();
+  const { getByRole } = render(<DatePicker aria-label='date' id='date' label='Date' onInvalidDate={onInvalidDate} />);
+  const input = getByRole('textbox');
+
+  fireEvent.paste(input, { clipboardData: { getData: () => '2024-02-29' } });
+
+  expect(onInvalidDate).not.toHaveBeenCalled();
+  expect(input).toHaveValue('2024-02-29');
 });
