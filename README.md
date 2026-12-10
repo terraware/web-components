@@ -129,8 +129,10 @@ generated from it and aren't checked in, so run this after editing the CSV:
 yarn generate-strings
 ```
 
-`yarn install` does this for you (via `postinstall`), which is also how CI gets the tables. If you see TypeScript
-complaining that `./strings-en` doesn't exist, that's the step you're missing.
+`yarn install` does this for you on a fresh checkout (via `postinstall`), and CI generates them as its own step.
+Yarn skips `postinstall` when an install changes no dependencies, so if the tables look stale after pulling
+someone else's string changes, run `yarn generate-strings`. If you see TypeScript complaining that
+`./strings-en` doesn't exist, that's the step you're missing.
 
 ### Translations
 

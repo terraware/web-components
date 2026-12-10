@@ -11,6 +11,9 @@ set -euo pipefail
 echo "--- :yarn: Install dependencies"
 yarn install --immutable
 
+echo "--- :yarn: Generate strings"
+yarn generate-strings
+
 echo "--- :scroll: License report"
 yarn license-report
 
