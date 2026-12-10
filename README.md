@@ -41,7 +41,9 @@ install standalone Corepack and run `corepack enable yarn`.
 yarn
 ```
 
-Yarn uses Plug'n'Play, so there's no `node_modules` directory. JetBrains IDEs support Plug'n'Play without extra setup.
+Yarn uses Plug'n'Play, so there's no `node_modules` directory. In VS Code, install the recommended extensions and choose
+"Use Workspace Version" when prompted to pick a TypeScript version. JetBrains IDEs support Plug'n'Play without extra
+setup.
 
 jj only auto-tracks new files up to 1 MiB, so after `yarn set version`, track the new release with
 `jj --config snapshot.max-new-file-size=10MiB file track .yarn/releases/<file>`.
