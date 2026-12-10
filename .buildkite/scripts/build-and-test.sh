@@ -7,6 +7,9 @@ echo "--- :yarn: Install dependencies"
 yarn install --immutable
 git checkout -- package.json
 
+echo "--- :yarn: Generate strings"
+yarn generate-strings
+
 echo "--- :prettier: Check formatting"
 yarn prettier --check .
 
