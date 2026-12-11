@@ -9,9 +9,14 @@ set -euo pipefail
 .buildkite/scripts/install-deps.sh --node --tools
 
 echo "--- :yarn: Install dependencies"
-yarn install --frozen-lockfile --prefer-offline --network-timeout 100000
+yarn install --immutable
+
+echo "--- :yarn: Generate strings"
+yarn generate-strings
 
 echo "--- :scroll: License report"
+# license-report reads package.json files from node_modules, which Plug'n'Play doesn't
+# create; the script runs it through pnpify.
 yarn license-report
 
 echo "--- :test_tube: Run unit tests with coverage"

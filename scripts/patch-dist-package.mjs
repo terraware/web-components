@@ -18,6 +18,8 @@ pkg.sideEffects = ['*.css', '*.scss'];
 
 // Nothing in the published package needs the toolchain that produced it.
 delete pkg.devDependencies;
+// The postinstall hook regenerates strings in this repo; it must not run in consuming applications.
+delete pkg.scripts;
 delete pkg.resolutions;
 
 writeFileSync(path, `${JSON.stringify(pkg, null, 2)}\n`);

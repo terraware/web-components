@@ -39,7 +39,7 @@ jobs:
       - name: Install Dependencies
         run: |
           npm pkg delete dependencies
-          yarn install --network-timeout 100000
+          yarn install --no-immutable
           git checkout package.json
           git checkout yarn.lock
           git status

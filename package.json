@@ -11,11 +11,11 @@
     "url": "https://github.com/terraware/web-components/issues"
   },
   "homepage": "https://github.com/terraware/web-components#readme",
-  "private": false,
   "main": "dist/index.js",
   "dependencies": {
     "@dnd-kit/core": "^6.0.7",
     "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@mui/lab": "^7.0.1-beta.25",
     "@playcanvas/react": "0.11.7",
     "@tanstack/match-sorter-utils": "^9.2.6",
@@ -26,6 +26,7 @@
     "geojson": "^0.5.0",
     "highlight-words": "2.1.1",
     "is-hotkey": "^0.2.0",
+    "lodash": "^4.17.21",
     "luxon": "^3.3.0",
     "marked": "^18.4.0",
     "playcanvas": "2.24.3",
@@ -58,10 +59,10 @@
     "screenshots": "playwright test",
     "screenshots:docker": "bash scripts/screenshot-docker.sh",
     "screenshots:update": "bash scripts/screenshot-docker.sh --update-snapshots",
-    "license-report": "license-report --only=prod --department.value=terraware --relatedTo.value=web-components --output=html > docs/license-report.html",
-    "license-report-dist": "license-report --only=prod --department.value=terraware --relatedTo.value=web-components --output=html > dist/license-report.html",
+    "license-report": "pnpify license-report --only=prod --department.value=terraware --relatedTo.value=web-components --output=html > docs/license-report.html",
+    "license-report-dist": "pnpify license-report --only=prod --department.value=terraware --relatedTo.value=web-components --output=html > dist/license-report.html",
     "check-updates": "yarn build-dictionary && yarn storybook",
-    "prepare": "yarn generate-strings",
+    "postinstall": "yarn generate-strings",
     "translate": "yarn run autotranslate && yarn generate-strings",
     "translate:start": "yarn run autotranslate --watch",
     "ts": "tsc --project ./tsconfig.json"
@@ -85,6 +86,7 @@
     "@jsdevtools/version-bump-prompt": "^6.1.0",
     "@mui/icons-material": "^7.3.11",
     "@mui/material": "^7.3.11",
+    "@mui/system": "^7.3.11",
     "@mui/x-date-pickers": "^8.29.6",
     "@playwright/test": "^1.65.2",
     "@rsbuild/core": "^2.3.8",
@@ -102,6 +104,7 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
     "@trivago/prettier-plugin-sort-imports": "^6.0.3",
+    "@types/geojson": "^7946.0.16",
     "@types/is-hotkey": "^0.1.10",
     "@types/lodash": "^4.17.28",
     "@types/luxon": "^3.2.0",
@@ -110,6 +113,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.0.0",
     "@types/react-map-gl": "^6.1.7",
+    "@yarnpkg/pnpify": "^4.1.8",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-jsdoc": "^65.7.3",
@@ -148,5 +152,5 @@
     "wrap-ansi": "10.0.2",
     "string-width": "9.0.0"
   },
-  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+  "packageManager": "yarn@4.19.0"
 }
