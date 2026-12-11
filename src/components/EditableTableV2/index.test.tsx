@@ -743,6 +743,7 @@ test.each([false, true])('renders search from the effective global-filter option
 });
 
 test('saves text once on Enter and cancels on Escape', async () => {
+  const user = userEvent.setup();
   const onSave = rstest.fn();
   render(
     <EditableTableV2
@@ -752,6 +753,8 @@ test('saves text once on Enter and cancels on Escape', async () => {
       enableEditing
     />
   );
+  await user.click(screen.getByText('Name'));
+  expect(rowNames()).toEqual(['Acacia', 'Zebra']);
   fireEvent.doubleClick(screen.getByText('Zebra'));
   const input = screen.getByLabelText('Name');
   fireEvent.change(input, { target: { value: 'Oak' } });
@@ -1002,11 +1005,15 @@ test('persists filters and tolerates corrupt storage', () => {
   expect(onColumnFiltersChange).toHaveBeenLastCalledWith(expect.any(Function));
   expect(JSON.parse(localStorage.getItem('table_columnFilters')!)).toEqual([{ id: 'name', value: 'Zebra' }]);
   view.unmount();
-  render(<EditableTableV2 {...props} />);
+  const restored = render(<EditableTableV2 {...props} />);
   expect(rowNames()).toEqual(['Zebra']);
   fireEvent.click(screen.getByText('Clear'));
   expect(onColumnFiltersChange).toHaveBeenCalledTimes(2);
   expect(localStorage.getItem('table_columnFilters')).toBe('[]');
+  expect(rowNames()).toEqual(['Zebra', 'Acacia']);
+  restored.unmount();
+  render(<EditableTableV2 {...props} />);
+  expect(rowNames()).toEqual(['Zebra', 'Acacia']);
 });
 
 test('resets column order and hides columns using the column manager', async () => {
