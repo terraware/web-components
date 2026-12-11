@@ -120,7 +120,7 @@
     "hex-rgb": "^5.0.0",
     "jsdom": "^31.0.1",
     "license-report": "^6.5.0",
-    "llm-autotranslate": "^1.0.0",
+    "llm-autotranslate": "^1.2.0",
     "mapbox-gl": "~3.36.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
