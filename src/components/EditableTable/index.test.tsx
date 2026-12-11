@@ -741,6 +741,7 @@ test.each([false, true])('renders search from the effective global-filter option
 });
 
 test('saves text once on Enter and cancels on Escape', async () => {
+  const user = userEvent.setup();
   const onSave = rstest.fn();
   render(
     <EditableTable
@@ -750,6 +751,8 @@ test('saves text once on Enter and cancels on Escape', async () => {
       enableEditing
     />
   );
+  await user.click(screen.getByText('Name'));
+  expect(rowNames()).toEqual(['Acacia', 'Zebra']);
   fireEvent.doubleClick(screen.getByText('Zebra'));
   const input = screen.getByLabelText('Name');
   fireEvent.change(input, { target: { value: 'Oak' } });
