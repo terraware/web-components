@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import DialogBox from './DialogBox';
@@ -53,4 +53,29 @@ test('contains focus while open and restores it when closed', async () => {
     </>
   );
   await waitFor(() => expect(trigger).toHaveFocus());
+});
+
+test('closes from the close button or a full backdrop click, but not from a press started inside', async () => {
+  const user = userEvent.setup();
+  const onClose = rstest.fn();
+  const { container } = render(
+    <DialogBox open size='medium' title='Edit record' onClose={onClose}>
+      <input aria-label='Record name' />
+    </DialogBox>
+  );
+  const dialog = within(screen.getByRole('dialog', { name: 'Edit record' }));
+  const input = dialog.getByRole('textbox', { name: 'Record name' });
+  const backdrop = container.querySelector('.dialog-box--opened')!;
+
+  await user.click(input);
+  await user.pointer([
+    { keys: '[MouseLeft>]', target: input },
+    { keys: '[/MouseLeft]', target: backdrop },
+  ]);
+  expect(onClose).not.toHaveBeenCalled();
+
+  await user.click(backdrop);
+  expect(onClose).toHaveBeenCalledTimes(1);
+  await user.click(dialog.getByRole('button', { name: '' }));
+  expect(onClose).toHaveBeenCalledTimes(2);
 });
