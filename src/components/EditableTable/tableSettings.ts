@@ -1,41 +1,26 @@
-import {
-  MRT_Column,
-  MRT_ColumnFiltersState,
-  MRT_ColumnOrderState,
-  MRT_ColumnPinningState,
-  MRT_RowData,
-  MRT_SortingState,
-  MRT_TableInstance,
-  MRT_VisibilityState,
-  getDefaultColumnOrderIds,
-} from 'material-react-table';
+import type { ColumnFiltersState, ColumnOrderState, ColumnVisibilityState, SortingState } from '@tanstack/react-table';
 
-import { getColumnPinPositionV2, setColumnPinningV2, toPublicPinning } from '../EditableTableV2/pinning';
-import type { EditableTableInstanceV2 } from '../EditableTableV2/types';
+import { getColumnPinPosition, setColumnPinning, toPublicPinning } from './pinning';
+import type { EditableTableColumnPinning, EditableTableFilterSelectOption, EditableTableInstance } from './types';
 
-export type EditableTableInstance<TData extends MRT_RowData> =
-  MRT_TableInstance<TData> | EditableTableInstanceV2<TData>;
+export type { EditableTableInstance };
 
-export type EditableTableToolbarContext<TData extends MRT_RowData> = { table: EditableTableInstance<TData> };
-
-export const isMrtTable = <TData extends MRT_RowData>(
-  table: EditableTableInstance<TData>
-): table is MRT_TableInstance<TData> => 'getState' in table;
+export type EditableTableToolbarContext<TData extends object> = { table: EditableTableInstance<TData> };
 
 export type TableSettings = {
-  columnFilters: MRT_ColumnFiltersState;
-  columnOrder: MRT_ColumnOrderState;
-  columnPinning: MRT_ColumnPinningState;
-  columnVisibility: MRT_VisibilityState;
+  columnFilters: ColumnFiltersState;
+  columnOrder: ColumnOrderState;
+  columnPinning: EditableTableColumnPinning;
+  columnVisibility: ColumnVisibilityState;
   globalFilter: string;
-  sorting: MRT_SortingState;
+  sorting: SortingState;
 };
 
 export type TableSettingsColumn = {
   id: string;
   header: string;
   filterVariant?: string;
-  filterSelectOptions?: MRT_Column<MRT_RowData>['columnDef']['filterSelectOptions'];
+  filterSelectOptions?: EditableTableFilterSelectOption[];
   isVisible: boolean;
   pinned: 'left' | 'right' | false;
 };
@@ -51,28 +36,19 @@ const readSettings = (state: Partial<TableSettings>): TableSettings => ({
   sorting: state.sorting ?? [],
 });
 
-export const getTableSettings = <TData extends MRT_RowData>(table: EditableTableInstance<TData>): TableSettings => {
-  if (isMrtTable(table)) {
-    return readSettings(table.getState());
-  }
+export const getTableSettings = <TData extends object>(table: EditableTableInstance<TData>): TableSettings => {
   const state = table.store.get();
 
   return readSettings({ ...state, columnPinning: toPublicPinning(state.columnPinning) });
 };
 
-export const getInitialTableSettings = <TData extends MRT_RowData>(
-  table: EditableTableInstance<TData>
-): TableSettings =>
-  readSettings(
-    isMrtTable(table)
-      ? table.initialState
-      : {
-          ...table.initialState,
-          columnPinning: toPublicPinning(table.initialState.columnPinning),
-        }
-  );
+export const getInitialTableSettings = <TData extends object>(table: EditableTableInstance<TData>): TableSettings =>
+  readSettings({
+    ...table.initialState,
+    columnPinning: toPublicPinning(table.initialState.columnPinning),
+  });
 
-export const applyTableSettings = <TData extends MRT_RowData>(
+export const applyTableSettings = <TData extends object>(
   table: EditableTableInstance<TData>,
   settings: Partial<TableSettings>
 ): void => {
@@ -80,21 +56,10 @@ export const applyTableSettings = <TData extends MRT_RowData>(
     table.setColumnFilters(settings.columnFilters);
   }
   if (settings.columnOrder !== undefined) {
-    table.setColumnOrder(
-      isMrtTable(table)
-        ? getDefaultColumnOrderIds({
-            ...table.options,
-            state: { ...table.getState(), columnOrder: settings.columnOrder.filter(isDataColumnId) },
-          })
-        : settings.columnOrder.filter(isDataColumnId)
-    );
+    table.setColumnOrder(settings.columnOrder.filter(isDataColumnId));
   }
   if (settings.columnPinning !== undefined) {
-    if (isMrtTable(table)) {
-      table.setColumnPinning(settings.columnPinning);
-    } else {
-      setColumnPinningV2(table, settings.columnPinning);
-    }
+    setColumnPinning(table, settings.columnPinning);
   }
   if (settings.columnVisibility !== undefined) {
     table.setColumnVisibility(settings.columnVisibility);
@@ -107,57 +72,30 @@ export const applyTableSettings = <TData extends MRT_RowData>(
   }
 };
 
-const toSettingsColumn = <TData extends MRT_RowData>(column: MRT_Column<TData>): TableSettingsColumn => ({
-  id: column.id,
-  header: typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id,
-  filterVariant: column.columnDef.filterVariant,
-  filterSelectOptions: column.columnDef.filterSelectOptions,
-  isVisible: column.getIsVisible(),
-  pinned: column.getIsPinned(),
-});
-
-export const getTableColumns = <TData extends MRT_RowData>(
+export const getTableColumns = <TData extends object>(
   table: EditableTableInstance<TData>,
   order: 'definition' | 'display'
-): TableSettingsColumn[] => {
-  if (isMrtTable(table)) {
-    return (
-      order === 'definition'
-        ? table.getAllFlatColumns().filter((column) => !column.columns?.length)
-        : table.getAllLeafColumns()
-    ).map(toSettingsColumn);
-  }
-
-  return (
-    order === 'definition'
-      ? table.getAllFlatColumns().filter((column) => !column.columns?.length)
-      : table.getAllLeafColumns()
+): TableSettingsColumn[] =>
+  (order === 'definition'
+    ? table.getAllFlatColumns().filter((column) => !column.columns?.length)
+    : table.getAllLeafColumns()
   ).map((column) => ({
     id: column.id,
     header: typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id,
-    ...(column.columnDef as { meta?: Pick<TableSettingsColumn, 'filterVariant' | 'filterSelectOptions'> }).meta,
+    ...column.columnDef.meta,
     isVisible: column.getIsVisible(),
-    pinned: getColumnPinPositionV2(column),
+    pinned: getColumnPinPosition(column),
   }));
-};
 
-export const getVisibleTableColumns = <TData extends MRT_RowData>(
+export const getVisibleTableColumns = <TData extends object>(
   table: EditableTableInstance<TData>
 ): TableSettingsColumn[] => {
-  if (!isMrtTable(table)) {
-    const columns = getTableColumns(table, 'display');
-    const ids = [
-      ...table.getStartVisibleLeafColumns(),
-      ...table.getCenterVisibleLeafColumns(),
-      ...table.getEndVisibleLeafColumns(),
-    ].map((column) => column.id);
-
-    return ids.map((id) => columns.find((column) => column.id === id)!);
-  }
-
-  return [
-    ...table.getLeftVisibleLeafColumns(),
+  const columns = getTableColumns(table, 'display');
+  const ids = [
+    ...table.getStartVisibleLeafColumns(),
     ...table.getCenterVisibleLeafColumns(),
-    ...table.getRightVisibleLeafColumns(),
-  ].map((column) => toSettingsColumn(column as MRT_Column<TData>));
+    ...table.getEndVisibleLeafColumns(),
+  ].map((column) => column.id);
+
+  return ids.map((id) => columns.find((column) => column.id === id)!);
 };

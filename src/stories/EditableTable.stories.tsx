@@ -1,22 +1,44 @@
 import React, { useMemo, useState } from 'react';
 
-import { Link, Typography } from '@mui/material';
-import { StoryFn as Story } from '@storybook/react';
-import {
-  MRT_ShowHideColumnsButton,
-  MRT_ToggleDensePaddingButton,
-  MRT_ToggleFiltersButton,
-  MRT_ToggleFullScreenButton,
-  MRT_ToggleGlobalFilterButton,
-} from 'material-react-table';
+import { Box, Button, TextField } from '@mui/material';
+import { StoryFn } from '@storybook/react';
+import { userEvent, within } from 'storybook/test';
 
 import EditableTable, { EditableTableColumn } from '../components/EditableTable';
+import {
+  EditableTableShowHideColumnsButton,
+  EditableTableToggleDensePaddingButton,
+  EditableTableToggleFiltersButton,
+  EditableTableToggleFullScreenButton,
+  EditableTableToggleGlobalFilterButton,
+} from '../components/EditableTable/ToolbarButtons';
 import EditableTableExportButton from './EditableTableExportButton';
 
-export default {
-  title: 'Editable Table',
-  component: EditableTable,
-};
+export default { title: 'Editable Table', component: EditableTable };
+
+export const WithOversizedPinnedContent: StoryFn = () => (
+  <EditableTable
+    clearAllFiltersLabel='Clear'
+    enableColumnPinning
+    enablePagination={false}
+    columns={[
+      { id: 'leftA', header: 'Left A', accessorKey: 'leftA', size: 120 },
+      { id: 'leftB', header: 'Left B', accessorKey: 'leftB', size: 120 },
+      { id: 'center', header: 'Center', accessorKey: 'center', size: 700 },
+      { id: 'rightA', header: 'Right A', accessorKey: 'rightA', size: 120 },
+      {
+        id: 'rightB',
+        header: 'Right B',
+        accessorKey: 'rightB',
+        size: 120,
+        Cell: () => <div style={{ width: 240 }}>Oversized content</div>,
+      },
+    ]}
+    data={[{ leftA: 'LongUnbrokenPinnedContent'.repeat(2), leftB: 'B', center: 'Center', rightA: 'D', rightB: 'E' }]}
+    tableOptions={{ initialState: { columnPinning: { left: ['leftA', 'leftB'], right: ['rightA', 'rightB'] } } }}
+  />
+);
+WithOversizedPinnedContent.tags = ['no-screenshot'];
 
 type RowData = {
   id: string;
@@ -30,114 +52,128 @@ type RowData = {
   previousStudies?: string;
 };
 
-const EditableTableWithState = ({
-  rowCount,
-  pinnedColumns = false,
-  showTopToolbar = false,
-  columnDragging = false,
-}: {
-  rowCount: number;
-  pinnedColumns?: boolean;
-  showTopToolbar?: boolean;
-  columnDragging?: boolean;
-}) => {
-  const [data, setData] = useState<RowData[]>(() => {
-    return Array(rowCount)
-      .fill(null)
-      .map((_, j) => {
-        if (j % 2 === 0) {
-          return {
-            id: `${j}`,
-            name: `Constanza_${j}`,
-            middlename: '',
-            lastname: 'Uanini',
-            occupation: 'Artist',
-            date: '2023-02-03',
-            pets: 5,
-            available: 'yes',
-          };
-        } else if (j % 3 === 0) {
-          return {
-            id: `${j}`,
-            name: `Carlos_${j}`,
-            middlename: '--',
-            lastname: 'Thurber',
-            occupation: 'Freelancer',
-            available: 'no',
-            date: '2023-04-12',
-            pets: 10,
-          };
-        } else {
-          return {
-            id: `${j}`,
-            name: `Jane${j}`,
-            middlename: 'John',
-            lastname: 'Doe',
-            occupation: 'Business analyst',
-            available: 'yes',
-            date: '2023-04-27',
-            pets: 12,
-            previousStudies: 'Natural Sciences, Social Sciences',
-          };
-        }
-      });
+type Scenario = 'default' | 'filters' | 'clearAllFilters' | 'occupationFilter' | 'withoutPagination';
+
+const createRows = (rowCount: number): RowData[] =>
+  Array.from({ length: rowCount }, (_, index) => {
+    if (index % 2 === 0) {
+      return {
+        id: String(index),
+        name: `Constanza_${index}`,
+        middlename: '',
+        lastname: 'Uanini',
+        occupation: 'Artist',
+        date: '2023-02-03',
+        pets: 5,
+        available: 'yes',
+      };
+    } else if (index % 3 === 0) {
+      return {
+        id: String(index),
+        name: `Carlos_${index}`,
+        middlename: '--',
+        lastname: 'Thurber',
+        occupation: 'Freelancer',
+        available: 'no',
+        date: '2023-04-12',
+        pets: 10,
+      };
+    } else {
+      return {
+        id: String(index),
+        name: `Jane${index}`,
+        middlename: 'John',
+        lastname: 'Doe',
+        occupation: 'Business analyst',
+        available: 'yes',
+        date: '2023-04-27',
+        pets: 12,
+        previousStudies: 'Natural Sciences, Social Sciences',
+      };
+    }
   });
 
-  const columns = useMemo<EditableTableColumn<RowData>[]>(
-    () => [
+const rowStateColumns: EditableTableColumn<RowData>[] = [
+  { id: 'name', header: 'Name', accessorKey: 'name' },
+  { id: 'occupation', header: 'Occupation', accessorKey: 'occupation' },
+];
+
+export const LoadingAndEmpty = () => (
+  <Box sx={{ display: 'grid', gap: 3 }}>
+    <Box
+      sx={{
+        '& .MuiLinearProgress-bar1Indeterminate': { animation: 'none', left: '20%', right: '45%' },
+        '& .MuiLinearProgress-bar2Indeterminate': { display: 'none' },
+      }}
+    >
+      <EditableTable
+        clearAllFiltersLabel='Clear'
+        columns={rowStateColumns}
+        data={createRows(3)}
+        enablePagination={false}
+        isLoading
+        showLoadingProgress
+      />
+    </Box>
+    <EditableTable
+      clearAllFiltersLabel='Clear'
+      columns={rowStateColumns}
+      data={[]}
+      enablePagination={false}
+      renderEmptyRowsFallback={() => 'No matching people found.'}
+    />
+  </Box>
+);
+
+const EditableTableWithState = ({
+  rowCount = 50,
+  scenario = 'default',
+  showTopToolbar = false,
+  columnDragging = false,
+  pinnedColumns = false,
+}: {
+  rowCount?: number;
+  scenario?: Scenario;
+  showTopToolbar?: boolean;
+  columnDragging?: boolean;
+  pinnedColumns?: boolean;
+}) => {
+  const [data, setData] = useState(() => createRows(rowCount));
+  const filtered = scenario === 'filters' || scenario === 'clearAllFilters' || showTopToolbar;
+  const withoutPagination = scenario === 'withoutPagination';
+  const columns = useMemo<EditableTableColumn<RowData>[]>(() => {
+    const onSave = (row: RowData, value: unknown, columnId: string) => {
+      const nextValue = columnId === 'pets' ? parseInt(String(value), 10) : value;
+      if (typeof nextValue !== 'number' || !isNaN(nextValue)) {
+        setData((previous) => previous.map((item) => (item.id === row.id ? { ...item, [columnId]: nextValue } : item)));
+      }
+    };
+    const occupations = ['Artist', 'Freelancer', 'Business analyst', 'Developer', 'Designer'];
+    const allColumns: EditableTableColumn<RowData>[] = [
       {
         id: 'name',
         header: 'Name',
         accessorKey: 'name',
         size: 150,
-        filterVariant: showTopToolbar ? 'text' : undefined,
-        editConfig: {
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
+        filterVariant: filtered ? 'text' : undefined,
+        editConfig: { onSave },
       },
-      {
-        id: 'middlename',
-        header: 'Middle Name',
-        accessorKey: 'middlename',
-        size: 150,
-        editConfig: {
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-      {
-        id: 'lastname',
-        header: 'Last Name',
-        accessorKey: 'lastname',
-        size: 150,
-        editConfig: {
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
+      { id: 'middlename', header: 'Middle Name', accessorKey: 'middlename', size: 150, editConfig: { onSave } },
+      { id: 'lastname', header: 'Last Name', accessorKey: 'lastname', size: 150, editConfig: { onSave } },
       {
         id: 'occupation',
         header: 'Occupation',
         accessorKey: 'occupation',
         size: 180,
-        filterVariant: showTopToolbar ? 'select' : undefined,
-        filterSelectOptions: ['Artist', 'Freelancer', 'Business analyst', 'Developer', 'Designer'],
+        filterVariant: filtered || scenario === 'occupationFilter' ? 'select' : undefined,
+        filterSelectOptions: occupations,
         editConfig: {
           editVariant: 'select',
-          selectOptions: [
-            { label: 'Artist', value: 'Artist' },
-            { label: 'Freelancer', value: 'Freelancer' },
-            { label: 'Business analyst', value: 'Business analyst' },
-            { label: 'Developer', value: 'Developer' },
-            { label: 'Designer', value: 'Designer' },
-          ],
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
+          selectOptions: (withoutPagination ? occupations.slice(0, 3) : occupations).map((value) => ({
+            label: value,
+            value,
+          })),
+          onSave,
         },
       },
       {
@@ -145,7 +181,7 @@ const EditableTableWithState = ({
         header: 'Available',
         accessorKey: 'available',
         size: 120,
-        filterVariant: showTopToolbar ? 'select' : undefined,
+        filterVariant: filtered ? 'select' : undefined,
         filterSelectOptions: ['yes', 'no'],
         editConfig: {
           editVariant: 'select',
@@ -153,77 +189,46 @@ const EditableTableWithState = ({
             { label: 'Yes', value: 'yes' },
             { label: 'No', value: 'no' },
           ],
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
+          onSave,
         },
       },
-      {
-        id: 'date',
-        header: 'Date',
-        accessorKey: 'date',
-        size: 130,
-        editConfig: {
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-      {
-        id: 'pets',
-        header: 'Pets',
-        accessorKey: 'pets',
-        size: 100,
-        editConfig: {
-          onSave: (row, value, columnId) => {
-            const numValue = parseInt(value, 10);
-            if (!isNaN(numValue)) {
-              setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: numValue } : item)));
-            }
-          },
-        },
-      },
+      { id: 'date', header: 'Date', accessorKey: 'date', size: 130, editConfig: { onSave } },
+      { id: 'pets', header: 'Pets', accessorKey: 'pets', size: 100, editConfig: { onSave } },
       {
         id: 'previousStudies',
         header: 'Previous Studies',
         accessorKey: 'previousStudies',
         size: 200,
-        editConfig: {
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
+        editConfig: { onSave },
       },
-    ],
-    [showTopToolbar]
-  );
+    ];
+    const columnIds =
+      scenario === 'default'
+        ? allColumns.map((column) => column.id)
+        : withoutPagination
+          ? ['name', 'lastname', 'occupation']
+          : ['name', 'occupation', 'available'];
+    return allColumns.filter((column) => columnIds.includes(column.id));
+  }, [filtered, scenario, withoutPagination]);
 
   return (
-    <EditableTable<RowData>
-      clearAllFiltersLabel='Clear all filters'
+    <EditableTable
+      clearAllFiltersLabel={scenario === 'clearAllFilters' ? 'Clear All Filters' : 'Clear all filters'}
       columns={columns}
       data={data}
-      enableEditing={true}
-      enableSorting={true}
-      enablePagination={true}
-      enableGlobalFilter={showTopToolbar}
-      enableColumnOrdering={columnDragging}
-      enableColumnFilters={showTopToolbar}
-      tableOptions={
-        pinnedColumns
-          ? { initialState: { columnPinning: { left: ['name', 'middlename'], right: ['pets', 'previousStudies'] } } }
-          : columnDragging
-            ? { enableColumnDragging: true, initialState: { showGlobalFilter: true, showColumnFilters: false } }
-            : showTopToolbar
-              ? {
-                  initialState: {
-                    showGlobalFilter: true,
-                    showColumnFilters: false,
-                    sorting: [{ id: 'name', desc: false }],
-                  },
-                }
-              : undefined
-      }
+      enableEditing={scenario !== 'clearAllFilters'}
+      enableSorting
+      enablePagination={!withoutPagination}
+      enableBottomToolbar={!withoutPagination}
+      enableGlobalFilter={filtered || showTopToolbar}
+      enableColumnDragging={columnDragging}
+      enableColumnOrdering={showTopToolbar || columnDragging}
+      enableHeaderColumnDragging={columnDragging}
+      showColumnsButton={showTopToolbar}
+      showGlobalFilterButton={showTopToolbar}
+      showColumnFiltersButton={filtered || scenario === 'occupationFilter'}
+      showDensityButton={showTopToolbar}
+      showFullScreenButton={showTopToolbar}
       renderToolbarInternalActions={
         showTopToolbar
           ? ({ table }) => (
@@ -232,531 +237,288 @@ const EditableTableWithState = ({
                   getRows={() => [
                     table.getVisibleLeafColumns().map((column) => column.columnDef.header),
                     ...table
-                      .getPrePaginationRowModel()
+                      .getPrePaginatedRowModel()
                       .rows.map((row) => row.getVisibleCells().map((cell) => cell.getValue())),
                   ]}
                 />
-                <MRT_ToggleGlobalFilterButton table={table} />
-                <MRT_ToggleFiltersButton table={table} />
-                <MRT_ShowHideColumnsButton table={table} />
-                <MRT_ToggleDensePaddingButton table={table} />
-                <MRT_ToggleFullScreenButton table={table} />
+                <EditableTableToggleGlobalFilterButton table={table} />
+                {(filtered || scenario === 'occupationFilter') && <EditableTableToggleFiltersButton table={table} />}
+                <EditableTableShowHideColumnsButton table={table} />
+                <EditableTableToggleDensePaddingButton table={table} />
+                <EditableTableToggleFullScreenButton table={table} />
               </>
             )
           : undefined
       }
-      initialSorting={pinnedColumns ? undefined : [{ id: 'name', desc: false }]}
-      enableColumnPinning={pinnedColumns}
+      enableColumnFilters={filtered || scenario === 'occupationFilter'}
+      initialSorting={scenario === 'default' && !pinnedColumns ? [{ id: 'name', desc: false }] : undefined}
+      enableColumnPinning={showTopToolbar || pinnedColumns}
       sx={pinnedColumns ? { maxWidth: 900 } : undefined}
+      tableOptions={
+        pinnedColumns
+          ? { initialState: { columnPinning: { left: ['name', 'middlename'], right: ['pets', 'previousStudies'] } } }
+          : undefined
+      }
+      onClearAllFilters={scenario === 'clearAllFilters' ? () => console.log('All filters cleared') : undefined}
     />
   );
 };
 
-const Template: Story<{ rowCount: number }> = (args) => <EditableTableWithState {...args} />;
+const Template: StoryFn<{ rowCount: number }> = (args) => <EditableTableWithState {...args} />;
 
 export const Default = Template.bind({});
-
-Default.args = {
-  rowCount: 50,
-};
-
-export const WithPinnedColumns = () => <EditableTableWithState rowCount={50} pinnedColumns />;
+Default.args = { rowCount: 50 };
 
 export const WithTopToolbar = () => <EditableTableWithState rowCount={50} showTopToolbar />;
 
 export const WithColumnDragging = () => <EditableTableWithState rowCount={10} showTopToolbar columnDragging />;
 
-export const WithFilters: Story = () => {
-  const rowCount = 50;
-  const [data, setData] = useState<RowData[]>(() => {
-    return Array(rowCount)
-      .fill(null)
-      .map((_, j) => {
-        if (j % 2 === 0) {
-          return {
-            id: `${j}`,
-            name: `Constanza_${j}`,
-            middlename: '',
-            lastname: 'Uanini',
-            occupation: 'Artist',
-            date: '2023-02-03',
-            pets: 5,
-            available: 'yes',
-          };
-        } else if (j % 3 === 0) {
-          return {
-            id: `${j}`,
-            name: `Carlos_${j}`,
-            middlename: '--',
-            lastname: 'Thurber',
-            occupation: 'Freelancer',
-            available: 'no',
-            date: '2023-04-12',
-            pets: 10,
-          };
-        } else {
-          return {
-            id: `${j}`,
-            name: `Jane${j}`,
-            middlename: 'John',
-            lastname: 'Doe',
-            occupation: 'Business analyst',
-            available: 'yes',
-            date: '2023-04-27',
-            pets: 12,
-            previousStudies: 'Natural Sciences, Social Sciences',
-          };
-        }
-      });
-  });
+export const WithCustomToolbarOrder = () => (
+  <EditableTable
+    clearAllFiltersLabel='Clear filters'
+    columns={[
+      { id: 'name', header: 'Name', accessorKey: 'name', filterVariant: 'text' },
+      { id: 'occupation', header: 'Occupation', accessorKey: 'occupation', filterVariant: 'text' },
+    ]}
+    data={createRows(5)}
+    enableGlobalFilter
+    enableColumnFilters
+    renderToolbarInternalActions={({ table }) => (
+      <Box display='flex' alignItems='center'>
+        <EditableTableToggleFiltersButton table={table} />
+        <Button onClick={() => table.resetColumnFilters()}>Reset filters</Button>
+        <EditableTableShowHideColumnsButton table={table} />
+        <EditableTableToggleDensePaddingButton table={table} />
+        <EditableTableToggleFullScreenButton table={table} />
+        <EditableTableToggleGlobalFilterButton table={table} />
+      </Box>
+    )}
+  />
+);
 
-  const columns = useMemo<EditableTableColumn<RowData>[]>(
-    () => [
+export const WithMrtProps = () => (
+  <EditableTable
+    clearAllFiltersLabel='Clear filters'
+    columns={[
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'occupation', header: 'Occupation', accessorKey: 'occupation' },
+      { id: 'available', header: 'Available', accessorKey: 'available' },
+    ]}
+    data={createRows(5)}
+    enableGlobalFilter
+    positionGlobalFilter='right'
+    enableShowAllColumnsMenuItem={false}
+    enableColumnPinning
+    renderTopToolbarCustomActions={({ table }) => (
+      <Button variant='outlined' onClick={() => table.setGlobalFilter('')}>
+        Reset view ({table.getRowModel().rows.length})
+      </Button>
+    )}
+    muiTableHeadCellProps={({ column }) => ({
+      title: column.columnDef.header as string,
+      sx: { padding: '8px', height: '56px', '& .Mui-TableHeadCell-Content-Wrapper': { whiteSpace: 'normal' } },
+    })}
+    muiTableBodyCellProps={({ cell }) => ({
+      title: String(cell.getValue()),
+      sx: { padding: '12px', '&[data-pinned="true"]': { filter: 'brightness(0.97)' } },
+    })}
+    tableOptions={{ initialState: { columnPinning: { left: ['name'], right: [] } } }}
+  />
+);
+
+export const WithFilters = () => <EditableTableWithState scenario='filters' />;
+
+export const WithPinnedColumns = () => <EditableTableWithState rowCount={50} pinnedColumns />;
+
+export const WithClearAllFilters = () => <EditableTableWithState scenario='clearAllFilters' />;
+
+export const WithOccupationFilter = () => <EditableTableWithState scenario='occupationFilter' />;
+
+export const WithSavedFilters = () => (
+  <EditableTable
+    clearAllFiltersLabel='Clear filters'
+    columns={[
+      { id: 'name', header: 'Project', accessorKey: 'name' },
       {
-        id: 'name',
-        header: 'Name',
-        accessorKey: 'name',
-        size: 150,
-        filterVariant: 'text',
-        editConfig: {
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-      {
-        id: 'occupation',
-        header: 'Occupation',
-        accessorKey: 'occupation',
-        size: 180,
+        id: 'status',
+        header: 'Status',
+        accessorKey: 'status',
         filterVariant: 'select',
-        filterSelectOptions: ['Artist', 'Freelancer', 'Business analyst', 'Developer', 'Designer'],
-        editConfig: {
-          editVariant: 'select',
-          selectOptions: [
-            { label: 'Artist', value: 'Artist' },
-            { label: 'Freelancer', value: 'Freelancer' },
-            { label: 'Business analyst', value: 'Business analyst' },
-            { label: 'Developer', value: 'Developer' },
-            { label: 'Designer', value: 'Designer' },
-          ],
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
+        filterSelectOptions: [
+          { value: 'active', label: 'In progress' },
+          { value: 'closed', label: 'Completed' },
+        ],
       },
-      {
-        id: 'available',
-        header: 'Available',
-        accessorKey: 'available',
-        size: 120,
-        filterVariant: 'select',
-        filterSelectOptions: ['yes', 'no'],
-        editConfig: {
-          editVariant: 'select',
-          selectOptions: [
-            { label: 'Yes', value: 'yes' },
-            { label: 'No', value: 'no' },
-          ],
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
+      { id: 'date', header: 'Start date', accessorKey: 'date', filterVariant: 'date-range' },
+    ]}
+    data={[
+      { name: 'Riverside', status: 'active', date: '2025-01-10' },
+      { name: 'Hillside', status: 'closed', date: '2025-01-20' },
+      { name: 'Lakeside', status: 'active', date: '2025-02-01' },
+    ]}
+    enableColumnFilters
+    enablePagination={false}
+    showColumnFilters
+    tableOptions={{
+      initialState: {
+        columnFilters: [
+          { id: 'status', value: 'active' },
+          { id: 'date', value: ['2025-01-01T00:00:00Z', '2025-01-31T23:59:59Z'] },
+        ],
       },
-    ],
-    []
-  );
+    }}
+  />
+);
 
+export const WithoutPagination = () => <EditableTableWithState scenario='withoutPagination' rowCount={20} />;
+
+export const WithRowSelection = () => (
+  <EditableTable
+    clearAllFiltersLabel='Clear'
+    columns={[
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'occupation', header: 'Occupation', accessorKey: 'occupation' },
+    ]}
+    data={createRows(4)}
+    renderToolbarAlertBannerContent={({ selectedAlert, table }) => (
+      <Box display='flex' alignItems='center' gap={2}>
+        {selectedAlert}
+        <Button onClick={() => table.resetRowSelection(true)}>Archive selected</Button>
+      </Box>
+    )}
+    tableOptions={{
+      enableRowSelection: true,
+      getRowId: (row) => row.id,
+      initialState: { rowSelection: { '0': true, '2': true } },
+    }}
+  />
+);
+
+const CreationExample = ({ open = false }: { open?: boolean }) => {
+  const newRow = { id: 'new', name: '' };
+  const [creatingRow, setCreatingRow] = useState<{ id: string; name: string } | null>(open ? newRow : null);
+  const [rows, setRows] = useState([{ id: 'existing', name: 'Acacia' }]);
   return (
-    <EditableTable<RowData>
-      clearAllFiltersLabel='Clear all filters'
-      columns={columns}
-      data={data}
-      enableEditing={true}
-      enableGlobalFilter={true}
-      enableColumnFilters={true}
-      enableSorting={true}
-      enablePagination={true}
-    />
-  );
-};
-
-export const WithClearAllFilters: Story = () => {
-  const rowCount = 50;
-  const [data, setData] = useState<RowData[]>(() => {
-    return Array(rowCount)
-      .fill(null)
-      .map((_, j) => {
-        if (j % 2 === 0) {
-          return {
-            id: `${j}`,
-            name: `Constanza_${j}`,
-            middlename: '',
-            lastname: 'Uanini',
-            occupation: 'Artist',
-            date: '2023-02-03',
-            pets: 5,
-            available: 'yes',
-          };
-        } else if (j % 3 === 0) {
-          return {
-            id: `${j}`,
-            name: `Carlos_${j}`,
-            middlename: '--',
-            lastname: 'Thurber',
-            occupation: 'Freelancer',
-            available: 'no',
-            date: '2023-04-12',
-            pets: 10,
-          };
-        } else {
-          return {
-            id: `${j}`,
-            name: `Jane${j}`,
-            middlename: 'John',
-            lastname: 'Doe',
-            occupation: 'Business analyst',
-            available: 'yes',
-            date: '2023-04-27',
-            pets: 12,
-            previousStudies: 'Natural Sciences, Social Sciences',
-          };
-        }
-      });
-  });
-
-  const columns = useMemo<EditableTableColumn<RowData>[]>(
-    () => [
-      {
-        id: 'name',
-        header: 'Name',
-        accessorKey: 'name',
-        size: 150,
-        filterVariant: 'text',
-        editConfig: {
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-      {
-        id: 'occupation',
-        header: 'Occupation',
-        accessorKey: 'occupation',
-        size: 180,
-        filterVariant: 'select',
-        filterSelectOptions: ['Artist', 'Freelancer', 'Business analyst', 'Developer', 'Designer'],
-        editConfig: {
-          editVariant: 'select',
-          selectOptions: [
-            { label: 'Artist', value: 'Artist' },
-            { label: 'Freelancer', value: 'Freelancer' },
-            { label: 'Business analyst', value: 'Business analyst' },
-            { label: 'Developer', value: 'Developer' },
-            { label: 'Designer', value: 'Designer' },
-          ],
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-      {
-        id: 'available',
-        header: 'Available',
-        accessorKey: 'available',
-        size: 120,
-        filterVariant: 'select',
-        filterSelectOptions: ['yes', 'no'],
-        editConfig: {
-          editVariant: 'select',
-          selectOptions: [
-            { label: 'Yes', value: 'yes' },
-            { label: 'No', value: 'no' },
-          ],
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-    ],
-    []
-  );
-
-  return (
-    <EditableTable<RowData>
-      clearAllFiltersLabel='Clear All Filters'
-      columns={columns}
-      data={data}
-      enableColumnFilters={true}
-      enableGlobalFilter={true}
-      enablePagination={true}
-      enableSorting={true}
-      onClearAllFilters={() => console.log('All filters cleared')}
-    />
-  );
-};
-
-export const WithOccupationFilter: Story = () => {
-  const rowCount = 50;
-  const [data, setData] = useState<RowData[]>(() => {
-    return Array(rowCount)
-      .fill(null)
-      .map((_, j) => {
-        if (j % 2 === 0) {
-          return {
-            id: `${j}`,
-            name: `Constanza_${j}`,
-            middlename: '',
-            lastname: 'Uanini',
-            occupation: 'Artist',
-            date: '2023-02-03',
-            pets: 5,
-            available: 'yes',
-          };
-        } else if (j % 3 === 0) {
-          return {
-            id: `${j}`,
-            name: `Carlos_${j}`,
-            middlename: '--',
-            lastname: 'Thurber',
-            occupation: 'Freelancer',
-            available: 'no',
-            date: '2023-04-12',
-            pets: 10,
-          };
-        } else {
-          return {
-            id: `${j}`,
-            name: `Jane${j}`,
-            middlename: 'John',
-            lastname: 'Doe',
-            occupation: 'Business analyst',
-            available: 'yes',
-            date: '2023-04-27',
-            pets: 12,
-            previousStudies: 'Natural Sciences, Social Sciences',
-          };
-        }
-      });
-  });
-
-  const columns = useMemo<EditableTableColumn<RowData>[]>(
-    () => [
-      {
-        id: 'name',
-        header: 'Name',
-        accessorKey: 'name',
-        size: 150,
-        editConfig: {
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-      {
-        id: 'occupation',
-        header: 'Occupation',
-        accessorKey: 'occupation',
-        size: 180,
-        filterVariant: 'select',
-        filterSelectOptions: ['Artist', 'Freelancer', 'Business analyst', 'Developer', 'Designer'],
-        editConfig: {
-          editVariant: 'select',
-          selectOptions: [
-            { label: 'Artist', value: 'Artist' },
-            { label: 'Freelancer', value: 'Freelancer' },
-            { label: 'Business analyst', value: 'Business analyst' },
-            { label: 'Developer', value: 'Developer' },
-            { label: 'Designer', value: 'Designer' },
-          ],
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-      {
-        id: 'available',
-        header: 'Available',
-        accessorKey: 'available',
-        size: 120,
-        editConfig: {
-          editVariant: 'select',
-          selectOptions: [
-            { label: 'Yes', value: 'yes' },
-            { label: 'No', value: 'no' },
-          ],
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-    ],
-    []
-  );
-
-  return (
-    <EditableTable<RowData>
-      clearAllFiltersLabel='Clear all filters'
-      columns={columns}
-      data={data}
-      enableEditing={true}
-      enableColumnFilters={true}
-      enableSorting={true}
-      enablePagination={true}
-    />
-  );
-};
-
-export const SortingFn: Story = () => {
-  type SimpleRow = { id: string; value: string };
-
-  const data: SimpleRow[] = [
-    { id: '1', value: '15372' },
-    { id: '2', value: '1467' },
-    { id: '3', value: '20' },
-    { id: '4', value: '113' },
-    { id: '5', value: '13770' },
-  ];
-
-  const columns = useMemo<EditableTableColumn<SimpleRow>[]>(
-    () => [
-      {
-        id: 'noSorting',
-        header: 'Without Sorting Function',
-        accessorKey: 'value',
-        size: 200,
-      },
-      {
-        id: 'withSorting',
-        header: 'With Alphanumeric Sorting Function',
-        accessorKey: 'value',
-        size: 200,
-        sortingFn: 'alphanumeric',
-      },
-    ],
-    []
-  );
-
-  return (
-    <>
-      <Typography>Clicking the headers to see the difference</Typography>
-      <EditableTable<SimpleRow>
-        clearAllFiltersLabel='Clear all filters'
-        columns={columns}
-        data={data}
-        enableSorting={true}
-        enablePagination={false}
-      />
-      <Typography>
-        Note this only makes a difference if there are fewer than 10 rows. Otherwise it will determine the correct
-        function to use (see this{' '}
-        <Link target='_blank' href={'https://github.com/TanStack/table/issues/4908'}>
-          Github Issue
-        </Link>
-        )
-      </Typography>
-    </>
-  );
-};
-
-export const WithoutPagination: Story = () => {
-  const rowCount = 20;
-  const [data, setData] = useState<RowData[]>(() => {
-    return Array(rowCount)
-      .fill(null)
-      .map((_, j) => {
-        if (j % 2 === 0) {
-          return {
-            id: `${j}`,
-            name: `Constanza_${j}`,
-            middlename: '',
-            lastname: 'Uanini',
-            occupation: 'Artist',
-            date: '2023-02-03',
-            pets: 5,
-            available: 'yes',
-          };
-        } else if (j % 3 === 0) {
-          return {
-            id: `${j}`,
-            name: `Carlos_${j}`,
-            middlename: '--',
-            lastname: 'Thurber',
-            occupation: 'Freelancer',
-            available: 'no',
-            date: '2023-04-12',
-            pets: 10,
-          };
-        } else {
-          return {
-            id: `${j}`,
-            name: `Jane${j}`,
-            middlename: 'John',
-            lastname: 'Doe',
-            occupation: 'Business analyst',
-            available: 'yes',
-            date: '2023-04-27',
-            pets: 12,
-            previousStudies: 'Natural Sciences, Social Sciences',
-          };
-        }
-      });
-  });
-
-  const columns = useMemo<EditableTableColumn<RowData>[]>(
-    () => [
-      {
-        id: 'name',
-        header: 'Name',
-        accessorKey: 'name',
-        size: 150,
-        editConfig: {
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-      {
-        id: 'lastname',
-        header: 'Last Name',
-        accessorKey: 'lastname',
-        size: 150,
-        editConfig: {
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-      {
-        id: 'occupation',
-        header: 'Occupation',
-        accessorKey: 'occupation',
-        size: 180,
-        editConfig: {
-          editVariant: 'select',
-          selectOptions: [
-            { label: 'Artist', value: 'Artist' },
-            { label: 'Freelancer', value: 'Freelancer' },
-            { label: 'Business analyst', value: 'Business analyst' },
-          ],
-          onSave: (row, value, columnId) => {
-            setData((prev) => prev.map((item) => (item.id === row.id ? { ...item, [columnId]: value } : item)));
-          },
-        },
-      },
-    ],
-    []
-  );
-
-  return (
-    <EditableTable<RowData>
-      clearAllFiltersLabel='Clear all filters'
-      columns={columns}
-      data={data}
-      enableEditing={true}
+    <EditableTable
+      clearAllFiltersLabel='Clear'
       enablePagination={false}
-      enableBottomToolbar={false}
-      enableSorting={true}
+      data={rows}
+      creatingRow={creatingRow}
+      canSaveCreatingRow={!!creatingRow?.name.trim()}
+      onCreatingRowCancel={() => setCreatingRow(null)}
+      onCreatingRowSave={(row) => {
+        setRows((previous) => [...previous, { ...row, id: String(previous.length) }]);
+        setCreatingRow(null);
+      }}
+      columns={[
+        {
+          id: 'name',
+          header: 'Species',
+          accessorKey: 'name',
+          renderDraftCell: ({ row, isSaving }) => (
+            <TextField
+              size='small'
+              value={row.original.name}
+              disabled={isSaving}
+              slotProps={{ htmlInput: { 'aria-label': 'Species name' } }}
+              onChange={(event) => setCreatingRow({ ...row.original, name: event.target.value })}
+            />
+          ),
+        },
+      ]}
+      renderBottomToolbarCustomActions={({ draft }) =>
+        draft ? (
+          <Box display='flex' gap={1}>
+            <Button disabled={!draft.canSave} onClick={() => void draft.save()}>
+              Save
+            </Button>
+            <Button disabled={draft.isSaving} onClick={draft.cancel}>
+              Cancel
+            </Button>
+          </Box>
+        ) : (
+          <Button onClick={() => setCreatingRow(newRow)}>Add species</Button>
+        )
+      }
     />
   );
 };
+
+export const WithAddRow = () => <CreationExample />;
+export const WithOpenDraft = () => <CreationExample open />;
+
+type Item = { id: string; name: string; status: string; target: number };
+
+export const Editable = () => {
+  const [data, setData] = useState<Item[]>(
+    Array.from({ length: 30 }, (_, index) => ({
+      id: String(index),
+      name: `Indicator ${index}`,
+      status: 'Active',
+      target: index,
+    }))
+  );
+  const columns = useMemo<EditableTableColumn<Item>[]>(() => {
+    const onSave = (row: Item, value: unknown, id: string) =>
+      setData((previous) =>
+        previous.map((item) => (item.id === row.id ? { ...item, [id]: id === 'target' ? Number(value) : value } : item))
+      );
+    return [
+      { id: 'name', header: 'Indicator', accessorKey: 'name', filterVariant: 'text', editConfig: { onSave } },
+      {
+        id: 'status',
+        header: 'Status',
+        accessorKey: 'status',
+        filterVariant: 'select',
+        filterSelectOptions: ['Active', 'Complete'],
+        editConfig: {
+          onSave,
+          editVariant: 'select',
+          selectOptions: [
+            { label: 'Active', value: 'Active' },
+            { label: 'Complete', value: 'Complete' },
+          ],
+        },
+      },
+      {
+        id: 'target',
+        header: 'Target',
+        accessorKey: 'target',
+        filterVariant: 'range',
+        Cell: ({ cell }) => <strong>{Number(cell.getValue()).toFixed(2)}</strong>,
+        editConfig: { onSave },
+      },
+    ];
+  }, []);
+  return (
+    <EditableTable
+      columns={columns}
+      data={data}
+      clearAllFiltersLabel='Clear all filters'
+      enableEditing
+      enableGlobalFilter
+      enableColumnFilters
+      showColumnFiltersButton
+      enableColumnOrdering
+      enableColumnPinning
+      stickyFilters
+      storageKey='editable-table-v2-story'
+      tableOptions={{
+        getRowId: (row) => row.id,
+        initialState: { columnPinning: { left: ['name'], right: ['target'] } },
+      }}
+    />
+  );
+};
+
+const openFilters = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  const button = within(canvasElement).getByRole('button', { name: 'Show/Hide filters' });
+  await userEvent.click(button);
+  await userEvent.unhover(button);
+  button.blur();
+};
+
+WithFilters.play = openFilters;
+WithClearAllFilters.play = openFilters;
+WithOccupationFilter.play = openFilters;
+Editable.play = openFilters;

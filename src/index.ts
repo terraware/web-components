@@ -13,7 +13,6 @@ import DialogBox from './components/DialogBox/DialogBox';
 import Divisor from './components/Divisor';
 import Dropdown, { DropdownV1 } from './components/Dropdown';
 import EditableTable from './components/EditableTable';
-import EditableTableV2 from './components/EditableTableV2';
 import ErrorBox from './components/ErrorBox/ErrorBox';
 import FileChooser from './components/FileChooser';
 import FormBottomBar from './components/FormBottomBar';
@@ -69,16 +68,28 @@ export type { Size } from './components/Size';
 export type { DropdownItem } from './components/types';
 export type {
   ColumnEditConfig,
+  EditableTableCell,
+  EditableTableCell as EditableTableCellV2,
   EditableTableCellContext,
-  EditableTableEditContext,
+  EditableTableCellContext as EditableTableCellContextV2,
   EditableTableColumn,
+  EditableTableColumn as EditableTableColumnV2,
+  EditableTableColumnPinning,
+  EditableTableColumnPinning as EditableTableColumnPinningV2,
+  EditableTableDraftCellContext,
+  EditableTableDraftCellContext as EditableTableDraftCellContextV2,
+  EditableTableEditContext,
+  EditableTableEditContext as EditableTableEditContextV2,
   EditableTableFilterSelectOption,
-  EditableTableProps,
-} from './components/EditableTable';
+  EditableTableInstance,
+  EditableTableInstance as EditableTableInstanceV2,
+  EditableTableOptions,
+  EditableTableOptions as EditableTableOptionsV2,
+} from './components/EditableTable/types';
+export type { EditableTableProps, EditableTableProps as EditableTablePropsV2 } from './components/EditableTable';
 export type {
   TableSettings,
   TableSettingsColumn,
-  EditableTableInstance,
   EditableTableToolbarContext,
 } from './components/EditableTable/tableSettings';
 export {
@@ -88,28 +99,27 @@ export {
   getTableColumns,
   getVisibleTableColumns,
   isDataColumnId,
-  isMrtTable,
 } from './components/EditableTable/tableSettings';
-export { getColumnPinningV2, setColumnPinningV2, getColumnPinPositionV2 } from './components/EditableTableV2/pinning';
 export {
-  EditableTableToggleGlobalFilterButtonV2,
-  EditableTableToggleFiltersButtonV2,
-  EditableTableShowHideColumnsButtonV2,
-  EditableTableToggleDensePaddingButtonV2,
-  EditableTableToggleFullScreenButtonV2,
-} from './components/EditableTableV2/ToolbarButtons';
-
-export type {
-  EditableTableCellV2,
-  EditableTableCellContextV2,
-  EditableTableColumnV2,
-  EditableTableColumnPinningV2,
-  EditableTableDraftCellContextV2,
-  EditableTableEditContextV2,
-  EditableTableInstanceV2,
-  EditableTableOptionsV2,
-  EditableTablePropsV2,
-} from './components/EditableTableV2';
+  getColumnPinning,
+  setColumnPinning,
+  getColumnPinPosition,
+  getColumnPinning as getColumnPinningV2,
+  setColumnPinning as setColumnPinningV2,
+  getColumnPinPosition as getColumnPinPositionV2,
+} from './components/EditableTable/pinning';
+export {
+  EditableTableToggleGlobalFilterButton,
+  EditableTableToggleFiltersButton,
+  EditableTableShowHideColumnsButton,
+  EditableTableToggleDensePaddingButton,
+  EditableTableToggleFullScreenButton,
+  EditableTableToggleGlobalFilterButton as EditableTableToggleGlobalFilterButtonV2,
+  EditableTableToggleFiltersButton as EditableTableToggleFiltersButtonV2,
+  EditableTableShowHideColumnsButton as EditableTableShowHideColumnsButtonV2,
+  EditableTableToggleDensePaddingButton as EditableTableToggleDensePaddingButtonV2,
+  EditableTableToggleFullScreenButton as EditableTableToggleFullScreenButtonV2,
+} from './components/EditableTable/ToolbarButtons';
 export type { EnhancedTableDetailsRow, RendererProps, TableColumnType, TableRowType, SortOrder };
 export type { FormButton } from './components/FormBottomBar';
 export type { PhotoChooserErrorType, PhotoChooserProps } from './components/PhotoChooser';
@@ -151,6 +161,7 @@ export {
   Dropdown,
   DropdownV1,
   EditableTable,
+  EditableTable as EditableTableV2,
   ErrorBox,
   FileChooser,
   findLocaleDetails,
@@ -194,7 +205,6 @@ export {
   Svg,
   Table,
   Tabs,
-  EditableTableV2,
   Textfield,
   TextTruncated,
   TimelineSlider,
