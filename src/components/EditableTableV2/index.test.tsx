@@ -11,8 +11,8 @@ import {
   WithTopToolbar,
 } from '../../stories/EditableTableV2.stories';
 import { getStrings } from '../../strings';
-import { EditableTableToolbarContext, isMrtTable } from '../EditableTable/tableSettings';
 import { EditableTableToggleDensePaddingButtonV2 } from './ToolbarButtons';
+import { EditableTableToolbarContext } from './tableSettings';
 
 type Item = { id: string; name: string; count: number };
 
@@ -586,9 +586,7 @@ test('custom density control cycles all padding sizes without the default-button
       data={data}
       clearAllFiltersLabel='Clear'
       muiTableBodyCellProps={{ sx: { py: '12px' } }}
-      renderToolbarInternalActions={({ table }) =>
-        !isMrtTable(table) && <EditableTableToggleDensePaddingButtonV2 table={table} />
-      }
+      renderToolbarInternalActions={({ table }) => <EditableTableToggleDensePaddingButtonV2 table={table} />}
     />
   );
   const cell = screen.getByText('Zebra');
@@ -1463,14 +1461,12 @@ test('exposes typed filter metadata on generated TanStack columns', () => {
     ...(filterVariant === 'select' || filterVariant === 'multi-select' ? { filterSelectOptions } : {}),
   }));
   const inspect = rs.fn(({ table }: EditableTableToolbarContext<Item>) => {
-    if (!isMrtTable(table)) {
-      table.getAllLeafColumns().forEach((column, index) => {
-        const variant: EditableTableColumnV2<Item>['filterVariant'] = column.columnDef.meta?.filterVariant;
-        const options: EditableTableColumnV2<Item>['filterSelectOptions'] = column.columnDef.meta?.filterSelectOptions;
-        expect(variant).toBe(variants[index]);
-        expect(options).toEqual(definitions[index].filterSelectOptions);
-      });
-    }
+    table.getAllLeafColumns().forEach((column, index) => {
+      const variant: EditableTableColumnV2<Item>['filterVariant'] = column.columnDef.meta?.filterVariant;
+      const options: EditableTableColumnV2<Item>['filterSelectOptions'] = column.columnDef.meta?.filterSelectOptions;
+      expect(variant).toBe(variants[index]);
+      expect(options).toEqual(definitions[index].filterSelectOptions);
+    });
     return null;
   });
   const { rerender } = render(
@@ -1507,9 +1503,7 @@ test('round trips controlled left/right pinning through menus and raw TanStack u
         enableColumnPinning
         showColumnsButton
         renderTopToolbarCustomActions={({ table: instance }) => {
-          if (!isMrtTable(instance)) {
-            table = instance;
-          }
+          table = instance;
           return <output aria-label='Pinning state'>{JSON.stringify(columnPinning)}</output>;
         }}
         tableOptions={{

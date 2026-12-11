@@ -28,7 +28,6 @@
     "is-hotkey": "^0.2.0",
     "luxon": "^3.3.0",
     "marked": "^18.4.0",
-    "material-react-table": "^3.2.1",
     "playcanvas": "2.24.3",
     "prettier": "^3.10.2",
     "react-intersection-observer": "^11.0.0",

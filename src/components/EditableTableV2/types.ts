@@ -24,11 +24,26 @@ import {
   tableFeatures,
 } from '@tanstack/react-table';
 
-import type { ColumnEditConfig, EditableTableColumn } from '../EditableTable';
-import type { EditableTableCellContext, EditableTableEditContext } from '../EditableTable/contexts';
-import type { EditableTableInstance } from '../EditableTable/tableSettings';
+export type EditableTableCellContext<TData extends object> = {
+  cell: { getValue: () => unknown };
+  row: { original: TData };
+  column: { id: string };
+};
 
-type ColumnFilterMeta = Pick<EditableTableColumn<object>, 'filterVariant' | 'filterSelectOptions'>;
+export type EditableTableEditContext<TData extends object> = EditableTableCellContext<TData> & {
+  save: (value: unknown) => Promise<void>;
+  cancel: () => void;
+  isSaving: boolean;
+};
+
+export type EditableTableFilterSelectOption = string | { value: string; label: string };
+
+type ColumnFilterVariant = 'text' | 'select' | 'multi-select' | 'range' | 'date-range';
+
+type ColumnFilterMeta = {
+  filterVariant?: ColumnFilterVariant;
+  filterSelectOptions?: EditableTableFilterSelectOption[];
+};
 
 export const editableTableFeatures = tableFeatures({
   columnMeta: metaHelper<ColumnFilterMeta>(),
@@ -76,7 +91,7 @@ export type EditableTableOptionsV2<TData extends object> = Partial<
 export type EditableTableCellContextV2<TData extends object> = EditableTableCellContext<TData> & {
   isEditing?: boolean;
   isCreating?: boolean;
-  table?: EditableTableInstance<TData>;
+  table?: EditableTableInstanceV2<TData>;
   renderedCellValue?: ReactNode;
 };
 
@@ -93,18 +108,51 @@ export type EditableTableDraftCellContextV2<TData extends object> = {
 
 type Renderer<TContext, TResult = ReactNode> = { render(context: TContext): TResult }['render'];
 
-export type EditableTableColumnV2<TData extends object> = Omit<
-  EditableTableColumn<TData>,
-  'Cell' | 'enableEditing' | 'editConfig'
-> & {
+export type ColumnEditConfig<TData extends object> = {
+  /** Function to call when a cell value is saved (on blur) */
+  onSave?: (row: TData, value: any, columnId: string) => void | Promise<void>;
+  /** Edit variant: 'text' (default), 'select', or 'custom' */
+  editVariant?: 'text' | 'select' | 'custom';
+  /** Options for select variant */
+  selectOptions?: { label: string; value: string | number }[];
+  /** Custom edit component */
+  customEditComponent?: Renderer<EditableTableEditContextV2<TData>>;
+};
+
+export type EditableTableColumnV2<TData extends object> = {
+  id: string;
+  /** Column header text */
+  header: string;
+  /** Key to access data in row object */
+  accessorKey?: keyof TData;
+  /** Custom accessor function for computed values */
+  accessorFn?: (row: TData) => any;
+  /** Width of the column in pixels */
+  size?: number;
+  /** Whether the column is editable. Can be a boolean or a function that receives the row and returns a boolean */
+  enableEditing?: boolean | Renderer<{ original: TData; id: string }, boolean>;
+  /** Whether the column can be hidden */
+  enableHiding?: boolean;
+  enableSorting?: boolean;
+  enableColumnDragging?: boolean;
+  enableColumnActions?: boolean;
   enableGlobalFilter?: boolean;
   enableFilterMatchHighlighting?: boolean;
-  enableEditing?: boolean | Renderer<{ original: TData; id: string }, boolean>;
+  /** Edit configuration for this column */
+  editConfig?: ColumnEditConfig<TData>;
+  /** Custom cell renderer */
   Cell?: Renderer<EditableTableCellContextV2<TData>>;
   renderDraftCell?: Renderer<EditableTableDraftCellContextV2<TData>>;
+  /** Filter variant: 'text', 'select', 'multi-select', 'range', 'date-range' */
+  filterVariant?: ColumnFilterVariant;
+  /** Options for select/multi-select filters */
+  filterSelectOptions?: EditableTableFilterSelectOption[];
+  /** Custom filter function */
+  filterFn?: 'fuzzy' | 'between' | 'arrIncludesSome' | ((row: TData, columnId: string, filterValue: any) => boolean);
+  /** Custom sorting function */
+  sortingFn?: ColumnDef<Features, TData>['sortFn'];
   sortFn?: ColumnDef<Features, TData>['sortFn'];
   sortUndefined?: ColumnDef<Features, TData>['sortUndefined'];
-  editConfig?: Omit<ColumnEditConfig<TData>, 'customEditComponent'> & {
-    customEditComponent?: Renderer<EditableTableEditContextV2<TData>>;
-  };
 };
+
+export type EditableTableColumn<TData extends object> = EditableTableColumnV2<TData>;

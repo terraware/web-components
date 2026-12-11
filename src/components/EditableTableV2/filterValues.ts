@@ -1,4 +1,4 @@
-import type { EditableTableFilterSelectOption } from '../EditableTable';
+import type { EditableTableFilterSelectOption } from './types';
 
 export const getFilterOptionValue = (option: EditableTableFilterSelectOption) =>
   typeof option === 'string' ? option : option.value;

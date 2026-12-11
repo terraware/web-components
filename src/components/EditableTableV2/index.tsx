@@ -70,8 +70,6 @@ import { DateTime } from 'luxon';
 
 import { getLocale, useStrings } from '../../strings';
 import Button from '../Button/Button';
-import type { EditableTableProps } from '../EditableTable';
-import type { EditableTableToolbarContext } from '../EditableTable/tableSettings';
 import {
   ColumnDragBodyCell,
   ColumnDragHandle,
@@ -94,6 +92,7 @@ import { getFilterOptionLabel, getFilterOptionValue, toDateInputValue } from './
 import { namedFilterFns, namedSortFns } from './functions';
 import { highlightValue } from './highlightValue';
 import { toInternalPinning, toPublicPinning } from './pinning';
+import type { EditableTableToolbarContext } from './tableSettings';
 import {
   EditableTableCellV2,
   EditableTableColumnV2,
@@ -117,7 +116,6 @@ export type {
 } from './types';
 
 type Callback<TArgs, TResult> = (args: TArgs) => TResult;
-type CallbackArgs<T> = T extends (args: infer TArgs) => unknown ? TArgs : never;
 type SelectionBannerContext<TData extends object> = {
   table: EditableTableInstanceV2<TData>;
   selectedAlert: ReactNode;
@@ -215,31 +213,25 @@ export type EditableTablePropsV2<TData extends object> = {
   muiTableBodyProps?: TableBodyProps;
   muiTableBodyRowProps?:
     | TableRowProps
-    | Callback<
-        | CallbackArgs<NonNullable<EditableTableProps<TData>['tableOptions']>['muiTableBodyRowProps']>
-        | { row: Row<typeof editableTableFeatures, TData>; table: EditableTableInstanceV2<TData> },
-        TableRowProps
-      >;
+    | Callback<{ row: Row<typeof editableTableFeatures, TData>; table: EditableTableInstanceV2<TData> }, TableRowProps>;
   muiTableHeadCellProps?:
     | TableCellProps
     | Callback<
-        | CallbackArgs<EditableTableProps<TData>['muiTableHeadCellProps']>
-        | {
-            column: Column<typeof editableTableFeatures, TData>;
-            table: EditableTableInstanceV2<TData>;
-          },
+        {
+          column: Column<typeof editableTableFeatures, TData>;
+          table: EditableTableInstanceV2<TData>;
+        },
         TableCellProps
       >;
   muiTableBodyCellProps?:
     | TableCellProps
     | Callback<
-        | CallbackArgs<EditableTableProps<TData>['muiTableBodyCellProps']>
-        | {
-            cell: EditableTableCellV2<TData>;
-            column: Column<typeof editableTableFeatures, TData>;
-            row: Row<typeof editableTableFeatures, TData>;
-            table: EditableTableInstanceV2<TData>;
-          },
+        {
+          cell: EditableTableCellV2<TData>;
+          column: Column<typeof editableTableFeatures, TData>;
+          row: Row<typeof editableTableFeatures, TData>;
+          table: EditableTableInstanceV2<TData>;
+        },
         TableCellProps
       >;
   tableOptions?: EditableTableOptionsV2<TData>;
