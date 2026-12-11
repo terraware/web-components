@@ -14,7 +14,7 @@ test('keeps both pin groups adjacent with intrinsic widths, resizing, and horizo
   await page.route('**/*', (route) =>
     new URL(route.request().url()).origin === 'http://127.0.0.1:6006' ? route.continue() : route.abort()
   );
-  await page.goto('/iframe.html?id=editable-table-v2--with-oversized-pinned-content&viewMode=story');
+  await page.goto('/iframe.html?id=editable-table--with-oversized-pinned-content&viewMode=story');
   const container = page.locator('.MuiTableContainer-root');
   const table = container.locator('table');
   const positions = () =>

@@ -2,8 +2,8 @@ import React from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import EditableTableV2 from '.';
-import type { EditableTableColumnV2 } from './types';
+import EditableTable from '.';
+import type { EditableTableColumn } from './types';
 
 test('inherits default sorting permissions while preserving explicit column overrides', () => {
   const columns = [
@@ -13,7 +13,7 @@ test('inherits default sorting permissions while preserving explicit column over
   ];
   const data = [{ name: 'Alpha', value: 1, fixed: 'Fixed' }];
   const table = (enabled: boolean) => (
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       columns={columns}
       data={data}
@@ -35,13 +35,13 @@ test.each([
   { tableDefault: 'last', columnOverride: undefined },
   { tableDefault: 'first', columnOverride: 'last' },
 ] as const)('keeps missing values last in both directions with %o', ({ tableDefault, columnOverride }) => {
-  const columns: EditableTableColumnV2<{ name: string; count?: number }>[] = [
+  const columns: EditableTableColumn<{ name: string; count?: number }>[] = [
     { id: 'name', header: 'Name', accessorKey: 'name' },
     { id: 'count', header: 'Count', accessorKey: 'count', sortUndefined: columnOverride },
   ];
 
   render(
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       columns={columns}
       data={[{ name: 'Missing' }, { name: 'Five', count: 5 }, { name: 'One', count: 1 }]}

@@ -24,18 +24,6 @@ import {
   tableFeatures,
 } from '@tanstack/react-table';
 
-export type EditableTableCellContext<TData extends object> = {
-  cell: { getValue: () => unknown };
-  row: { original: TData };
-  column: { id: string };
-};
-
-export type EditableTableEditContext<TData extends object> = EditableTableCellContext<TData> & {
-  save: (value: unknown) => Promise<void>;
-  cancel: () => void;
-  isSaving: boolean;
-};
-
 export type EditableTableFilterSelectOption = string | { value: string; label: string };
 
 type ColumnFilterVariant = 'text' | 'select' | 'multi-select' | 'range' | 'date-range';
@@ -64,41 +52,48 @@ export const editableTableFeatures = tableFeatures({
 });
 
 type Features = typeof editableTableFeatures;
-export type EditableTableCellV2<TData extends object> = Cell<Features, TData>;
-export type EditableTableInstanceV2<TData extends object> = Table<Features, TData>;
-export type EditableTableColumnPinningV2 = { left?: string[]; right?: string[] };
+export type EditableTableCell<TData extends object> = Cell<Features, TData>;
+export type EditableTableInstance<TData extends object> = Table<Features, TData>;
+export type EditableTableColumnPinning = { left?: string[]; right?: string[] };
 type RowSelection = Record<string, boolean>;
 
-export type EditableTableOptionsV2<TData extends object> = Partial<
+export type EditableTableOptions<TData extends object> = Partial<
   Omit<
     TableOptions<Features, TData>,
     'features' | 'columns' | 'data' | 'initialState' | 'state' | 'onColumnPinningChange' | 'onRowSelectionChange'
   >
 > & {
   initialState?: Omit<NonNullable<TableOptions<Features, TData>['initialState']>, 'columnPinning' | 'rowSelection'> & {
-    columnPinning?: EditableTableColumnPinningV2;
+    columnPinning?: EditableTableColumnPinning;
     rowSelection?: RowSelection;
   };
   state?: Omit<NonNullable<TableOptions<Features, TData>['state']>, 'columnPinning' | 'rowSelection'> & {
-    columnPinning?: EditableTableColumnPinningV2;
+    columnPinning?: EditableTableColumnPinning;
     rowSelection?: RowSelection;
   };
-  onColumnPinningChange?: (updater: Updater<EditableTableColumnPinningV2>) => void;
+  onColumnPinningChange?: (updater: Updater<EditableTableColumnPinning>) => void;
   onRowSelectionChange?: (updater: Updater<RowSelection>) => void;
   enableSelectAll?: boolean;
   selectAllMode?: 'page' | 'all';
 };
-export type EditableTableCellContextV2<TData extends object> = EditableTableCellContext<TData> & {
+
+export type EditableTableCellContext<TData extends object> = {
+  cell: { getValue: () => unknown };
+  row: { original: TData };
+  column: { id: string };
   isEditing?: boolean;
   isCreating?: boolean;
-  table?: EditableTableInstanceV2<TData>;
+  table?: EditableTableInstance<TData>;
   renderedCellValue?: ReactNode;
 };
 
-export type EditableTableEditContextV2<TData extends object> = EditableTableEditContext<TData> &
-  EditableTableCellContextV2<TData>;
+export type EditableTableEditContext<TData extends object> = EditableTableCellContext<TData> & {
+  save: (value: unknown) => Promise<void>;
+  cancel: () => void;
+  isSaving: boolean;
+};
 
-export type EditableTableDraftCellContextV2<TData extends object> = {
+export type EditableTableDraftCellContext<TData extends object> = {
   row: { id: 'mrt-row-create'; original: TData };
   column: { id: string };
   isEditing: true;
@@ -116,10 +111,10 @@ export type ColumnEditConfig<TData extends object> = {
   /** Options for select variant */
   selectOptions?: { label: string; value: string | number }[];
   /** Custom edit component */
-  customEditComponent?: Renderer<EditableTableEditContextV2<TData>>;
+  customEditComponent?: Renderer<EditableTableEditContext<TData>>;
 };
 
-export type EditableTableColumnV2<TData extends object> = {
+export type EditableTableColumn<TData extends object> = {
   id: string;
   /** Column header text */
   header: string;
@@ -141,8 +136,8 @@ export type EditableTableColumnV2<TData extends object> = {
   /** Edit configuration for this column */
   editConfig?: ColumnEditConfig<TData>;
   /** Custom cell renderer */
-  Cell?: Renderer<EditableTableCellContextV2<TData>>;
-  renderDraftCell?: Renderer<EditableTableDraftCellContextV2<TData>>;
+  Cell?: Renderer<EditableTableCellContext<TData>>;
+  renderDraftCell?: Renderer<EditableTableDraftCellContext<TData>>;
   /** Filter variant: 'text', 'select', 'multi-select', 'range', 'date-range' */
   filterVariant?: ColumnFilterVariant;
   /** Options for select/multi-select filters */
@@ -154,5 +149,3 @@ export type EditableTableColumnV2<TData extends object> = {
   sortFn?: ColumnDef<Features, TData>['sortFn'];
   sortUndefined?: ColumnDef<Features, TData>['sortUndefined'];
 };
-
-export type EditableTableColumn<TData extends object> = EditableTableColumnV2<TData>;

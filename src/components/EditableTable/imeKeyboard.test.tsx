@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 
 test.each([
   ['Enter', { isComposing: true }],
@@ -14,7 +14,7 @@ test.each([
   const user = userEvent.setup();
   const onSave = rs.fn().mockResolvedValue(undefined);
   render(
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       enableEditing
       data={[{ name: 'Alpha' }]}

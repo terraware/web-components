@@ -78,13 +78,13 @@ import {
   DraggableColumnHeader,
   DraggableColumnItem,
 } from './ColumnDragging';
-import EditableCellV2 from './EditableCellV2';
+import EditableCell from './EditableCell';
 import {
-  EditableTableShowHideColumnsButtonV2,
-  EditableTableToggleDensePaddingButtonV2,
-  EditableTableToggleFiltersButtonV2,
-  EditableTableToggleFullScreenButtonV2,
-  EditableTableToggleGlobalFilterButtonV2,
+  EditableTableShowHideColumnsButton,
+  EditableTableToggleDensePaddingButton,
+  EditableTableToggleFiltersButton,
+  EditableTableToggleFullScreenButton,
+  EditableTableToggleGlobalFilterButton,
   EditableTableToolbarRoot,
 } from './ToolbarButtons';
 import { filterTooltip } from './filterTooltip';
@@ -94,10 +94,10 @@ import { highlightValue } from './highlightValue';
 import { toInternalPinning, toPublicPinning } from './pinning';
 import type { EditableTableToolbarContext } from './tableSettings';
 import {
-  EditableTableCellV2,
-  EditableTableColumnV2,
-  EditableTableInstanceV2,
-  EditableTableOptionsV2,
+  EditableTableCell,
+  EditableTableColumn,
+  EditableTableInstance,
+  EditableTableOptions,
   editableTableFeatures,
 } from './types';
 
@@ -105,19 +105,19 @@ let fullScreenTableCount = 0;
 let originalBodyOverflow = '';
 
 export type {
-  EditableTableDraftCellContextV2,
-  EditableTableColumnPinningV2,
-  EditableTableCellV2,
-  EditableTableCellContextV2,
-  EditableTableColumnV2,
-  EditableTableEditContextV2,
-  EditableTableInstanceV2,
-  EditableTableOptionsV2,
+  EditableTableDraftCellContext,
+  EditableTableColumnPinning,
+  EditableTableCell,
+  EditableTableCellContext,
+  EditableTableColumn,
+  EditableTableEditContext,
+  EditableTableInstance,
+  EditableTableOptions,
 } from './types';
 
 type Callback<TArgs, TResult> = (args: TArgs) => TResult;
 type SelectionBannerContext<TData extends object> = {
-  table: EditableTableInstanceV2<TData>;
+  table: EditableTableInstance<TData>;
   selectedAlert: ReactNode;
   groupedAlert: null;
 };
@@ -153,9 +153,9 @@ const useToolbarState = <T, TInitial>(controlled: T | undefined, initial: TIniti
   return [controlled ?? uncontrolled, update] as const;
 };
 
-export type EditableTablePropsV2<TData extends object> = {
+export type EditableTableProps<TData extends object> = {
   clearAllFiltersLabel: string;
-  columns: EditableTableColumnV2<TData>[];
+  columns: EditableTableColumn<TData>[];
   data: TData[];
   enableClearAllFilters?: boolean;
   enableEditing?: boolean;
@@ -207,19 +207,19 @@ export type EditableTablePropsV2<TData extends object> = {
   renderRowSelectionCheckbox?: Callback<{ row: TData; checkbox: ReactNode }, ReactNode>;
   positionToolbarAlertBanner?: 'top' | 'bottom' | 'none';
   renderToolbarAlertBannerContent?: Callback<SelectionBannerContext<TData>, ReactNode>;
-  muiToolbarAlertBannerProps?: AlertProps | Callback<{ table: EditableTableInstanceV2<TData> }, AlertProps>;
+  muiToolbarAlertBannerProps?: AlertProps | Callback<{ table: EditableTableInstance<TData> }, AlertProps>;
   renderEmptyRowsFallback?: Callback<EditableTableToolbarContext<TData>, ReactNode>;
   muiTopToolbarProps?: ToolbarProps;
   muiTableBodyProps?: TableBodyProps;
   muiTableBodyRowProps?:
     | TableRowProps
-    | Callback<{ row: Row<typeof editableTableFeatures, TData>; table: EditableTableInstanceV2<TData> }, TableRowProps>;
+    | Callback<{ row: Row<typeof editableTableFeatures, TData>; table: EditableTableInstance<TData> }, TableRowProps>;
   muiTableHeadCellProps?:
     | TableCellProps
     | Callback<
         {
           column: Column<typeof editableTableFeatures, TData>;
-          table: EditableTableInstanceV2<TData>;
+          table: EditableTableInstance<TData>;
         },
         TableCellProps
       >;
@@ -227,14 +227,14 @@ export type EditableTablePropsV2<TData extends object> = {
     | TableCellProps
     | Callback<
         {
-          cell: EditableTableCellV2<TData>;
+          cell: EditableTableCell<TData>;
           column: Column<typeof editableTableFeatures, TData>;
           row: Row<typeof editableTableFeatures, TData>;
-          table: EditableTableInstanceV2<TData>;
+          table: EditableTableInstance<TData>;
         },
         TableCellProps
       >;
-  tableOptions?: EditableTableOptionsV2<TData>;
+  tableOptions?: EditableTableOptions<TData>;
   containerProps?: TableContainerProps;
   sx?: SxProps<Theme>;
 };
@@ -312,7 +312,7 @@ const UnsortedIcon = (props: React.ComponentProps<typeof SyncAlt>) => (
   <SyncAlt {...props} style={{ ...props.style, transform: 'rotate(-90deg) scaleX(0.9) translateX(-1px)' }} />
 );
 
-const ColumnActionMenuItemV2 = ({
+const ColumnActionMenuItem = ({
   icon,
   children,
   ...props
@@ -330,7 +330,7 @@ const ColumnFilter = <TData extends object>({
   definition,
 }: {
   column: Column<typeof editableTableFeatures, TData>;
-  definition: EditableTableColumnV2<TData>;
+  definition: EditableTableColumn<TData>;
 }) => {
   const strings = useStrings();
   const label = `${strings.FILTER}: ${definition.header}`;
@@ -476,7 +476,7 @@ const sameRow = <TData extends object>(previous: TData, next: TData) =>
 const physicalColumnOrder = <T,>(start: T[], center: T[], end: T[], direction: Theme['direction']) =>
   direction === 'rtl' ? [...end.toReversed(), ...center, ...start.toReversed()] : [...start, ...center, ...end];
 
-const EditableTableV2 = <TData extends object>({
+const EditableTable = <TData extends object>({
   clearAllFiltersLabel,
   columns: dataColumns,
   data,
@@ -536,7 +536,7 @@ const EditableTableV2 = <TData extends object>({
   tableOptions,
   containerProps,
   sx,
-}: EditableTablePropsV2<TData>) => {
+}: EditableTableProps<TData>) => {
   const strings = useStrings();
   const draftRef = useRef<HTMLTableRowElement>(null);
   const saveRequest = useRef<object | null>(null);
@@ -596,7 +596,7 @@ const EditableTableV2 = <TData extends object>({
         };
   const theme = useTheme();
   const selectionEnabled = !!tableOptions?.enableRowSelection;
-  const columns = useMemo<EditableTableColumnV2<TData>[]>(
+  const columns = useMemo<EditableTableColumn<TData>[]>(
     () =>
       selectionEnabled
         ? [
@@ -857,7 +857,7 @@ const EditableTableV2 = <TData extends object>({
       row.getEndVisibleCells(),
       theme.direction
     );
-  const getBodyCellProps = (cell: EditableTableCellV2<TData>) =>
+  const getBodyCellProps = (cell: EditableTableCell<TData>) =>
     typeof muiTableBodyCellProps === 'function'
       ? muiTableBodyCellProps({ cell, column: cell.column, row: cell.row, table })
       : muiTableBodyCellProps;
@@ -1201,14 +1201,12 @@ const EditableTableV2 = <TData extends object>({
               ) : (
                 <>
                   {showGlobalFilterButton && table.options.enableGlobalFilter && (
-                    <EditableTableToggleGlobalFilterButtonV2 table={table} />
+                    <EditableTableToggleGlobalFilterButton table={table} />
                   )}
-                  {showColumnFiltersButton && enableColumnFilters && (
-                    <EditableTableToggleFiltersButtonV2 table={table} />
-                  )}
-                  {showColumnsButton && controlsEnabled && <EditableTableShowHideColumnsButtonV2 table={table} />}
-                  {showDensityButton && <EditableTableToggleDensePaddingButtonV2 table={table} />}
-                  {showFullScreenButton && <EditableTableToggleFullScreenButtonV2 table={table} />}
+                  {showColumnFiltersButton && enableColumnFilters && <EditableTableToggleFiltersButton table={table} />}
+                  {showColumnsButton && controlsEnabled && <EditableTableShowHideColumnsButton table={table} />}
+                  {showDensityButton && <EditableTableToggleDensePaddingButton table={table} />}
+                  {showFullScreenButton && <EditableTableToggleFullScreenButton table={table} />}
                 </>
               )}
             </Box>
@@ -1263,7 +1261,7 @@ const EditableTableV2 = <TData extends object>({
                 action: () => table.getColumn(menuColumnId)?.toggleSorting(true),
               },
             ].map(({ label, icon, disabled, divider, action }) => (
-              <ColumnActionMenuItemV2
+              <ColumnActionMenuItem
                 key={label}
                 icon={icon}
                 disabled={disabled}
@@ -1274,10 +1272,10 @@ const EditableTableV2 = <TData extends object>({
                 }}
               >
                 {label}
-              </ColumnActionMenuItemV2>
+              </ColumnActionMenuItem>
             ))}
           {menuColumnId && table.getColumn(menuColumnId)?.getCanFilter() && (
-            <ColumnActionMenuItemV2
+            <ColumnActionMenuItem
               icon={<FilterListOff />}
               disabled={!table.getColumn(menuColumnId)?.getIsFiltered()}
               onClick={() => {
@@ -1286,10 +1284,10 @@ const EditableTableV2 = <TData extends object>({
               }}
             >
               {strings.CLEAR_FILTER}
-            </ColumnActionMenuItemV2>
+            </ColumnActionMenuItem>
           )}
           {menuColumnId && table.getColumn(menuColumnId)?.getCanFilter() && (
-            <ColumnActionMenuItemV2
+            <ColumnActionMenuItem
               icon={<FilterList />}
               disabled={!enableFilterByColumnMenuItem}
               divider={enableHiding || enableColumnPinning}
@@ -1302,7 +1300,7 @@ const EditableTableV2 = <TData extends object>({
               }}
             >
               {strings.FILTER_BY_COLUMN.replace('{column}', definitions.get(menuColumnId)!.header)}
-            </ColumnActionMenuItemV2>
+            </ColumnActionMenuItem>
           )}
           {menuColumnId &&
             enableColumnPinning &&
@@ -1313,7 +1311,7 @@ const EditableTableV2 = <TData extends object>({
                 { label: strings.TABLE_UNPIN, direction: false, rotation: '0deg' },
               ] as const
             ).map(({ label, direction, rotation }) => (
-              <ColumnActionMenuItemV2
+              <ColumnActionMenuItem
                 key={label}
                 icon={<PushPin sx={{ transform: `rotate(${rotation})` }} />}
                 disabled={
@@ -1327,10 +1325,10 @@ const EditableTableV2 = <TData extends object>({
                 }}
               >
                 {label}
-              </ColumnActionMenuItemV2>
+              </ColumnActionMenuItem>
             ))}
           {menuColumnId && enableHiding && (
-            <ColumnActionMenuItemV2
+            <ColumnActionMenuItem
               icon={<VisibilityOff />}
               disabled={
                 !table.getColumn(menuColumnId)?.getCanHide() ||
@@ -1342,10 +1340,10 @@ const EditableTableV2 = <TData extends object>({
               }}
             >
               {strings.TABLE_HIDE_COLUMN.replace('{column}', definitions.get(menuColumnId)!.header)}
-            </ColumnActionMenuItemV2>
+            </ColumnActionMenuItem>
           )}
           {menuColumnId && enableHiding && enableShowAllColumnsMenuItem && (
-            <ColumnActionMenuItemV2
+            <ColumnActionMenuItem
               icon={<ViewColumn />}
               disabled={hideableColumns.every((column) => column.getIsVisible())}
               onClick={() => {
@@ -1354,7 +1352,7 @@ const EditableTableV2 = <TData extends object>({
               }}
             >
               {strings.TABLE_SHOW_ALL_COLUMNS}
-            </ColumnActionMenuItemV2>
+            </ColumnActionMenuItem>
           )}
           {!menuColumnId && controlsEnabled && (
             <Box display='flex' justifyContent='space-between' px={1} pb={1}>
@@ -1653,7 +1651,7 @@ const EditableTableV2 = <TData extends object>({
                           renderSelectionCell(row)
                         ) : editingCell?.id === cell.id &&
                           (options.getRowId !== undefined || sameRow(editingCell.original, row.original)) ? (
-                          <EditableCellV2
+                          <EditableCell
                             key={cell.id}
                             cell={cell}
                             column={definition}
@@ -1774,4 +1772,4 @@ const EditableTableV2 = <TData extends object>({
   );
 };
 
-export default EditableTableV2;
+export default EditableTable;

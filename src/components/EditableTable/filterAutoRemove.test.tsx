@@ -2,12 +2,12 @@ import React from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 import { getTableSettings } from './tableSettings';
 
 test('auto-removes empty named filters through column.setFilterValue', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       enableColumnFilters
       columns={[

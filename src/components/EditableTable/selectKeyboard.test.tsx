@@ -3,13 +3,13 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 
 test('opens a select with Enter, chooses with the keyboard, and saves the chosen value on blur', async () => {
   const user = userEvent.setup();
   const onSave = rs.fn().mockResolvedValue(undefined);
   render(
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       enableEditing
       data={[{ name: 'Alpha' }]}
