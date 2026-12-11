@@ -12,7 +12,6 @@ import DatePicker from './components/DatePicker/DatePicker';
 import DialogBox from './components/DialogBox/DialogBox';
 import Divisor from './components/Divisor';
 import Dropdown, { DropdownV1 } from './components/Dropdown';
-import EditableTable from './components/EditableTable';
 import EditableTableV2 from './components/EditableTableV2';
 import ErrorBox from './components/ErrorBox/ErrorBox';
 import FileChooser from './components/FileChooser';
@@ -73,14 +72,13 @@ export type {
   EditableTableEditContext,
   EditableTableColumn,
   EditableTableFilterSelectOption,
-  EditableTableProps,
-} from './components/EditableTable';
+} from './components/EditableTableV2/types';
 export type {
   TableSettings,
   TableSettingsColumn,
   EditableTableInstance,
   EditableTableToolbarContext,
-} from './components/EditableTable/tableSettings';
+} from './components/EditableTableV2/tableSettings';
 export {
   getTableSettings,
   getInitialTableSettings,
@@ -88,8 +86,7 @@ export {
   getTableColumns,
   getVisibleTableColumns,
   isDataColumnId,
-  isMrtTable,
-} from './components/EditableTable/tableSettings';
+} from './components/EditableTableV2/tableSettings';
 export { getColumnPinningV2, setColumnPinningV2, getColumnPinPositionV2 } from './components/EditableTableV2/pinning';
 export {
   EditableTableToggleGlobalFilterButtonV2,
@@ -150,7 +147,6 @@ export {
   Divisor,
   Dropdown,
   DropdownV1,
-  EditableTable,
   ErrorBox,
   FileChooser,
   findLocaleDetails,

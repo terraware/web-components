@@ -7,7 +7,7 @@ import {
   getTableColumns,
   getTableSettings,
   getVisibleTableColumns,
-} from '../EditableTable/tableSettings';
+} from './tableSettings';
 import { editableTableFeatures } from './types';
 
 test('round trips saved views on V2 with public pinning, definition order, and partial application', () => {

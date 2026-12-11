@@ -3,31 +3,11 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import EditableTableV2, { EditableTableColumnV2, EditableTablePropsV2 } from '.';
-import type { EditableTableColumn, EditableTableProps } from '../EditableTable';
-import type { EditableTableCellContext, EditableTableEditContext } from '../EditableTable/contexts';
-import { EditableTableToolbarContext, applyTableSettings, getTableSettings } from '../EditableTable/tableSettings';
+import { EditableTableToolbarContext, applyTableSettings, getTableSettings } from './tableSettings';
+import type { EditableTableCellContext, EditableTableColumn, EditableTableEditContext } from './types';
 
 type Item = { name: string; count: number; tags: string[] };
 
-type CallbackOnly<T> = T extends (args: infer Args) => infer Result ? (args: Args) => Result : never;
-
-test('rejects callbacks that require MRT-only instance APIs', () => {
-  const toolbar: NonNullable<EditableTableProps<Item>['renderTopToolbarCustomActions']> = ({ table }) =>
-    table.getState().pagination.pageIndex;
-  const head: CallbackOnly<EditableTableProps<Item>['muiTableHeadCellProps']> = ({ table }) => ({
-    id: String(table.getState().pagination.pageIndex),
-  });
-  const body: CallbackOnly<EditableTableProps<Item>['muiTableBodyCellProps']> = ({ table }) => ({
-    id: String(table.getState().pagination.pageIndex),
-  });
-  // @ts-expect-error MRT-only toolbar callbacks cannot accept a V2 instance.
-  const unsafeToolbar: EditableTablePropsV2<Item>['renderTopToolbarCustomActions'] = toolbar;
-  // @ts-expect-error MRT-only header callbacks cannot accept a V2 instance.
-  const unsafeHead: EditableTablePropsV2<Item>['muiTableHeadCellProps'] = head;
-  // @ts-expect-error MRT-only body callbacks cannot accept a V2 instance.
-  const unsafeBody: EditableTablePropsV2<Item>['muiTableBodyCellProps'] = body;
-  expect([unsafeToolbar, unsafeHead, unsafeBody]).toEqual([toolbar, head, body]);
-});
 const data: Item[] = [
   { name: 'Zebra', count: 1, tags: ['a'] },
   { name: 'Acacia', count: 2, tags: ['b'] },
@@ -121,10 +101,8 @@ test.each([
         Filter {getTableSettings(table).columnFilters.length}
       </button>
     ),
-  } satisfies Omit<EditableTablePropsV2<Item>, 'tableOptions'> & Omit<EditableTableProps<Item>, 'tableOptions'>;
-  const legacyProps = props satisfies Omit<EditableTableProps<Item>, 'tableOptions'>;
-  const compatibleProps: EditableTablePropsV2<Item> = legacyProps;
-  render(<EditableTableV2 {...compatibleProps} />);
+  } satisfies Omit<EditableTablePropsV2<Item>, 'tableOptions'>;
+  render(<EditableTableV2 {...props} />);
   fireEvent.click(screen.getByRole('button', { name: 'Filter 0' }));
   expect(
     screen

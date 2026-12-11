@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import EditableTableV2 from '.';
-import { getTableSettings } from '../EditableTable/tableSettings';
+import { getTableSettings } from './tableSettings';
 
 test('auto-removes empty named filters through column.setFilterValue', () => {
   render(
