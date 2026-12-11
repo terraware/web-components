@@ -120,7 +120,7 @@ for (const story of Object.values(index.entries)) {
       }, story.id)
     ).toEqual([]);
     await page.waitForLoadState('networkidle');
-    if (story.id === 'editable-table-v2--with-top-toolbar') {
+    if (story.id === 'editable-table--with-top-toolbar') {
       await expect(page.getByRole('button', { name: 'Export', exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Toggle full screen', exact: true })).toBeVisible();
     }
@@ -141,7 +141,7 @@ for (const story of Object.values(index.entries)) {
         )
       )
     ).toBe(true);
-    if (story.id === 'editable-table-v2--with-top-toolbar') {
+    if (story.id === 'editable-table--with-top-toolbar') {
       await page.getByRole('button', { name: /^(Columns|Show\/Hide columns)$/ }).click();
       const menu = page.getByRole('menu');
       await expect(menu.getByLabel('Name', { exact: true })).toBeChecked();
@@ -241,7 +241,7 @@ for (const story of Object.values(index.entries)) {
       caret: 'hide',
       maxDiffPixelRatio: 0.001,
     });
-    if (story.id === 'editable-table-v2--with-pinned-columns') {
+    if (story.id === 'editable-table--with-pinned-columns') {
       const container = page.locator('.MuiTableContainer-root');
       const pinnedHeaders = ['Name', 'Previous Studies'].map((name) =>
         page.getByRole('columnheader', { name: new RegExp(`^${name}`) })
@@ -264,7 +264,7 @@ for (const story of Object.values(index.entries)) {
         await expect(page).toHaveScreenshot(`${story.id}-${label}.png`, { clip });
       }
     }
-    if (story.id === 'editable-table-v2--with-filters') {
+    if (story.id === 'editable-table--with-filters') {
       await page.getByRole('textbox', { name: /^(Filter: Name|Filter by Name)$/ }).fill('Carlos');
       await expect(page.getByRole('cell', { name: 'Constanza_0', exact: true })).not.toBeVisible();
       const header = page.getByRole('columnheader', { name: /^Name/ });

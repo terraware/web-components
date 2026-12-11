@@ -3,12 +3,12 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 
 test.each([false, true])('steps a wide header to its narrow neighbour and back (RTL: %s)', async (rtl) => {
   const user = userEvent.setup();
   render(
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       enableColumnDragging
       columns={[

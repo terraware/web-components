@@ -1,9 +1,9 @@
 import { ComponentStrings } from '../../strings';
 import { getFilterOptionLabel } from './filterValues';
-import { EditableTableColumnV2 } from './types';
+import { EditableTableColumn } from './types';
 
 export const filterTooltip = <TData extends object>(
-  definition: EditableTableColumnV2<TData>,
+  definition: EditableTableColumn<TData>,
   value: unknown,
   strings: ComponentStrings
 ): string => {

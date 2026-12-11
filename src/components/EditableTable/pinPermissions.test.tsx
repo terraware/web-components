@@ -3,12 +3,12 @@ import React from 'react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 
 test('keeps persisted left and right pin groups on their physical sides in RTL', () => {
   render(
     <ThemeProvider theme={createTheme({ direction: 'rtl' })}>
-      <EditableTableV2
+      <EditableTable
         clearAllFiltersLabel='Clear'
         columns={['a', 'b', 'c', 'd'].map((id) => ({ id, header: id, accessorKey: id as 'a', size: 100 }))}
         data={[{ a: 'A', b: 'B', c: 'C', d: 'D' }]}
@@ -25,7 +25,7 @@ test('keeps persisted left and right pin groups on their physical sides in RTL',
 
 test('omits the column-manager pin actions when the column cannot pin', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       columns={[{ id: 'name', header: 'Name', accessorKey: 'name' }]}
       data={[] as { name: string }[]}

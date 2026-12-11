@@ -2,7 +2,7 @@ import React from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 
 test.each([
   ['missing', null, ['Alpha']],
@@ -27,7 +27,7 @@ test.each([
   });
   try {
     const table = (storageKey = 'sticky-defaults') => (
-      <EditableTableV2
+      <EditableTable
         columns={[{ id: 'name', accessorKey: 'name', header: 'Name', filterVariant: 'text' }]}
         data={[{ name: 'Alpha' }, { name: 'Beta' }]}
         clearAllFiltersLabel='Clear all'

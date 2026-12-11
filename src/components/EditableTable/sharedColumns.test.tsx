@@ -2,9 +2,9 @@ import React from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import EditableTableV2, { EditableTableColumnV2, EditableTablePropsV2 } from '.';
+import EditableTable, { EditableTableColumn, EditableTableProps } from '.';
 import { EditableTableToolbarContext, applyTableSettings, getTableSettings } from './tableSettings';
-import type { EditableTableCellContext, EditableTableColumn, EditableTableEditContext } from './types';
+import type { EditableTableCellContext, EditableTableEditContext } from './types';
 
 type Item = { name: string; count: number; tags: string[] };
 
@@ -39,11 +39,10 @@ const columns: EditableTableColumn<Item>[] = [
     filterFn: 'arrIncludesSome',
   },
 ];
-const v2Columns: EditableTableColumnV2<Item>[] = columns;
 
 test('defaults text filters to fuzzy matching and preserves column hiding restrictions', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[{ ...columns[0], filterFn: undefined, enableHiding: false }]}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -64,7 +63,7 @@ test.each([
   ['tags', ['a'], 'ZebraOak'],
 ] as const)('uses the shared %s filter without a column adapter', (id, value, expected) => {
   const props = {
-    columns: v2Columns,
+    columns,
     data,
     clearAllFiltersLabel: 'Clear',
     enableColumnFilters: true,
@@ -101,8 +100,8 @@ test.each([
         Filter {getTableSettings(table).columnFilters.length}
       </button>
     ),
-  } satisfies Omit<EditableTablePropsV2<Item>, 'tableOptions'>;
-  render(<EditableTableV2 {...props} />);
+  } satisfies Omit<EditableTableProps<Item>, 'tableOptions'>;
+  render(<EditableTable {...props} />);
   fireEvent.click(screen.getByRole('button', { name: 'Filter 0' }));
   expect(
     screen
@@ -115,7 +114,7 @@ test.each([
 
 test('uses the shared sortingFn name', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'

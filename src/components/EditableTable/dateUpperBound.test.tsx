@@ -2,11 +2,11 @@ import React from 'react';
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 
 const renderUpperBound = (max: string) =>
   render(
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       enableColumnFilters
       showColumnFilters

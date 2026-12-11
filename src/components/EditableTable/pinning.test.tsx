@@ -3,16 +3,11 @@ import React, { useState } from 'react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { act, render, screen } from '@testing-library/react';
 
-import EditableTableV2, { EditableTableColumnV2, EditableTableInstanceV2 } from '.';
-import {
-  EditableTableColumnPinningV2,
-  getColumnPinPositionV2,
-  getColumnPinningV2,
-  setColumnPinningV2,
-} from '../../index';
+import EditableTable, { EditableTableColumn, EditableTableInstance } from '.';
+import { EditableTableColumnPinning, getColumnPinPosition, getColumnPinning, setColumnPinning } from '../../index';
 
 type Item = { name: string; count: number };
-const columns: EditableTableColumnV2<Item>[] = [
+const columns: EditableTableColumn<Item>[] = [
   { id: 'name', header: 'Name', accessorKey: 'name' },
   { id: 'count', header: 'Count', accessorKey: 'count' },
 ];
@@ -20,7 +15,7 @@ const columns: EditableTableColumnV2<Item>[] = [
 test.each(['ltr', 'rtl'] as const)('keeps headers aligned with physically left-pinned cells in %s', (direction) => {
   render(
     <ThemeProvider theme={createTheme({ direction })}>
-      <EditableTableV2
+      <EditableTable
         clearAllFiltersLabel='Clear'
         columns={columns}
         data={[{ name: 'Oak', count: 4 }]}
@@ -40,11 +35,11 @@ test.each(['ltr', 'rtl'] as const)('keeps headers aligned with physically left-p
 });
 
 test.each([false, true])('round trips public pinning helpers (controlled=%s)', (controlled) => {
-  let table: EditableTableInstanceV2<Item>;
+  let table: EditableTableInstance<Item>;
   const Example = () => {
-    const [pinning, setPinning] = useState<EditableTableColumnPinningV2>({ left: ['name'], right: [] });
+    const [pinning, setPinning] = useState<EditableTableColumnPinning>({ left: ['name'], right: [] });
     return (
-      <EditableTableV2
+      <EditableTable
         columns={columns}
         data={[]}
         clearAllFiltersLabel='Clear'
@@ -61,18 +56,18 @@ test.each([false, true])('round trips public pinning helpers (controlled=%s)', (
     );
   };
   render(<Example />);
-  expect(getColumnPinningV2(table!)).toEqual({ left: ['name'], right: [] });
-  expect(getColumnPinPositionV2(table!.getColumn('name')!)).toBe('left');
-  expect(getColumnPinPositionV2(table!.getColumn('count')!)).toBe(false);
+  expect(getColumnPinning(table!)).toEqual({ left: ['name'], right: [] });
+  expect(getColumnPinPosition(table!.getColumn('name')!)).toBe('left');
+  expect(getColumnPinPosition(table!.getColumn('count')!)).toBe(false);
 
-  act(() => setColumnPinningV2(table!, (previous) => ({ left: previous.right, right: previous.left })));
-  expect(getColumnPinningV2(table!)).toEqual({ left: [], right: ['name'] });
+  act(() => setColumnPinning(table!, (previous) => ({ left: previous.right, right: previous.left })));
+  expect(getColumnPinning(table!)).toEqual({ left: [], right: ['name'] });
   expect(table!.store.get().columnPinning).toEqual({ start: [], end: ['name'] });
-  expect(getColumnPinPositionV2(table!.getColumn('name')!)).toBe('right');
+  expect(getColumnPinPosition(table!.getColumn('name')!)).toBe('right');
 
-  act(() => setColumnPinningV2(table!, { left: ['count'] }));
-  expect(getColumnPinningV2(table!)).toEqual({ left: ['count'], right: [] });
-  act(() => setColumnPinningV2(table!, {}));
-  expect(getColumnPinningV2(table!)).toEqual({ left: [], right: [] });
-  expect(getColumnPinPositionV2(table!.getColumn('count')!)).toBe(false);
+  act(() => setColumnPinning(table!, { left: ['count'] }));
+  expect(getColumnPinning(table!)).toEqual({ left: ['count'], right: [] });
+  act(() => setColumnPinning(table!, {}));
+  expect(getColumnPinning(table!)).toEqual({ left: [], right: [] });
+  expect(getColumnPinPosition(table!.getColumn('count')!)).toBe(false);
 });

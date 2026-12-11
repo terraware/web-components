@@ -3,7 +3,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import EditableTableV2, { EditableTableColumnV2 } from '.';
+import EditableTable, { EditableTableColumn } from '.';
 import { getStrings } from '../../strings';
 import { filterTooltip } from './filterTooltip';
 
@@ -23,14 +23,14 @@ test.each([
 
 test('shows the legacy tooltip only while a filter is active and updates it with the filter value', async () => {
   const user = userEvent.setup();
-  const column: EditableTableColumnV2<{ name: string }> = {
+  const column: EditableTableColumn<{ name: string }> = {
     id: 'name',
     header: 'Name',
     accessorKey: 'name',
     filterVariant: 'text',
   };
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[column]}
       data={[{ name: 'Acacia koa' }]}
       clearAllFiltersLabel='Clear'
@@ -51,7 +51,7 @@ test('shows the legacy tooltip only while a filter is active and updates it with
 test('restores and changes a select filter by code while showing localized labels', async () => {
   const user = userEvent.setup();
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[
         {
           id: 'status',

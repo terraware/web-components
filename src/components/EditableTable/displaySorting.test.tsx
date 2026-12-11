@@ -2,11 +2,11 @@ import React from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 
 test('keeps the real active sort when a display-only header is clicked', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       data={[{ name: 'Zebra' }, { name: 'Alpha' }]}
       columns={[

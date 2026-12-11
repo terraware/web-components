@@ -3,13 +3,13 @@ import React, { useState } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 
 test('does not rewrite global column order when reordering a differently ordered pin group', async () => {
   const onOrderChange = rs.fn();
   const user = userEvent.setup();
   render(
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       showColumnsButton
       enableColumnOrdering
@@ -55,7 +55,7 @@ test('keyboard-reorders unpinned manager items in their rendered order', async (
     const [columnOrder, setColumnOrder] = useState<string[]>([]);
 
     return (
-      <EditableTableV2
+      <EditableTable
         clearAllFiltersLabel='Clear'
         showColumnsButton
         enableColumnOrdering

@@ -1,16 +1,16 @@
 import type { ColumnFiltersState, ColumnOrderState, ColumnVisibilityState, SortingState } from '@tanstack/react-table';
 
-import { getColumnPinPositionV2, setColumnPinningV2, toPublicPinning } from './pinning';
-import type { EditableTableColumnPinningV2, EditableTableFilterSelectOption, EditableTableInstanceV2 } from './types';
+import { getColumnPinPosition, setColumnPinning, toPublicPinning } from './pinning';
+import type { EditableTableColumnPinning, EditableTableFilterSelectOption, EditableTableInstance } from './types';
 
-export type EditableTableInstance<TData extends object> = EditableTableInstanceV2<TData>;
+export type { EditableTableInstance };
 
 export type EditableTableToolbarContext<TData extends object> = { table: EditableTableInstance<TData> };
 
 export type TableSettings = {
   columnFilters: ColumnFiltersState;
   columnOrder: ColumnOrderState;
-  columnPinning: EditableTableColumnPinningV2;
+  columnPinning: EditableTableColumnPinning;
   columnVisibility: ColumnVisibilityState;
   globalFilter: string;
   sorting: SortingState;
@@ -59,7 +59,7 @@ export const applyTableSettings = <TData extends object>(
     table.setColumnOrder(settings.columnOrder.filter(isDataColumnId));
   }
   if (settings.columnPinning !== undefined) {
-    setColumnPinningV2(table, settings.columnPinning);
+    setColumnPinning(table, settings.columnPinning);
   }
   if (settings.columnVisibility !== undefined) {
     table.setColumnVisibility(settings.columnVisibility);
@@ -84,7 +84,7 @@ export const getTableColumns = <TData extends object>(
     header: typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id,
     ...column.columnDef.meta,
     isVisible: column.getIsVisible(),
-    pinned: getColumnPinPositionV2(column),
+    pinned: getColumnPinPosition(column),
   }));
 
 export const getVisibleTableColumns = <TData extends object>(

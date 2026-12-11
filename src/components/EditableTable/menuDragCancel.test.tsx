@@ -3,12 +3,12 @@ import React from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 
 test('Escape cancels a keyboard manager drag before closing the menu', async () => {
   const user = userEvent.setup();
   render(
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       showColumnsButton
       enableColumnOrdering

@@ -4,20 +4,20 @@ import { Box, Button, TextField } from '@mui/material';
 import { StoryFn } from '@storybook/react';
 import { userEvent, within } from 'storybook/test';
 
-import EditableTableV2, { EditableTableColumnV2 } from '../components/EditableTableV2';
+import EditableTable, { EditableTableColumn } from '../components/EditableTable';
 import {
-  EditableTableShowHideColumnsButtonV2,
-  EditableTableToggleDensePaddingButtonV2,
-  EditableTableToggleFiltersButtonV2,
-  EditableTableToggleFullScreenButtonV2,
-  EditableTableToggleGlobalFilterButtonV2,
-} from '../components/EditableTableV2/ToolbarButtons';
+  EditableTableShowHideColumnsButton,
+  EditableTableToggleDensePaddingButton,
+  EditableTableToggleFiltersButton,
+  EditableTableToggleFullScreenButton,
+  EditableTableToggleGlobalFilterButton,
+} from '../components/EditableTable/ToolbarButtons';
 import EditableTableExportButton from './EditableTableExportButton';
 
-export default { title: 'Editable Table V2', component: EditableTableV2 };
+export default { title: 'Editable Table', component: EditableTable };
 
 export const WithOversizedPinnedContent: StoryFn = () => (
-  <EditableTableV2
+  <EditableTable
     clearAllFiltersLabel='Clear'
     enableColumnPinning
     enablePagination={false}
@@ -93,7 +93,7 @@ const createRows = (rowCount: number): RowData[] =>
     }
   });
 
-const rowStateColumns: EditableTableColumnV2<RowData>[] = [
+const rowStateColumns: EditableTableColumn<RowData>[] = [
   { id: 'name', header: 'Name', accessorKey: 'name' },
   { id: 'occupation', header: 'Occupation', accessorKey: 'occupation' },
 ];
@@ -106,7 +106,7 @@ export const LoadingAndEmpty = () => (
         '& .MuiLinearProgress-bar2Indeterminate': { display: 'none' },
       }}
     >
-      <EditableTableV2
+      <EditableTable
         clearAllFiltersLabel='Clear'
         columns={rowStateColumns}
         data={createRows(3)}
@@ -115,7 +115,7 @@ export const LoadingAndEmpty = () => (
         showLoadingProgress
       />
     </Box>
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       columns={rowStateColumns}
       data={[]}
@@ -125,7 +125,7 @@ export const LoadingAndEmpty = () => (
   </Box>
 );
 
-const EditableTableWithStateV2 = ({
+const EditableTableWithState = ({
   rowCount = 50,
   scenario = 'default',
   showTopToolbar = false,
@@ -141,7 +141,7 @@ const EditableTableWithStateV2 = ({
   const [data, setData] = useState(() => createRows(rowCount));
   const filtered = scenario === 'filters' || scenario === 'clearAllFilters' || showTopToolbar;
   const withoutPagination = scenario === 'withoutPagination';
-  const columns = useMemo<EditableTableColumnV2<RowData>[]>(() => {
+  const columns = useMemo<EditableTableColumn<RowData>[]>(() => {
     const onSave = (row: RowData, value: unknown, columnId: string) => {
       const nextValue = columnId === 'pets' ? parseInt(String(value), 10) : value;
       if (typeof nextValue !== 'number' || !isNaN(nextValue)) {
@@ -149,7 +149,7 @@ const EditableTableWithStateV2 = ({
       }
     };
     const occupations = ['Artist', 'Freelancer', 'Business analyst', 'Developer', 'Designer'];
-    const allColumns: EditableTableColumnV2<RowData>[] = [
+    const allColumns: EditableTableColumn<RowData>[] = [
       {
         id: 'name',
         header: 'Name',
@@ -212,7 +212,7 @@ const EditableTableWithStateV2 = ({
   }, [filtered, scenario, withoutPagination]);
 
   return (
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel={scenario === 'clearAllFilters' ? 'Clear All Filters' : 'Clear all filters'}
       columns={columns}
       data={data}
@@ -241,11 +241,11 @@ const EditableTableWithStateV2 = ({
                       .rows.map((row) => row.getVisibleCells().map((cell) => cell.getValue())),
                   ]}
                 />
-                <EditableTableToggleGlobalFilterButtonV2 table={table} />
-                {(filtered || scenario === 'occupationFilter') && <EditableTableToggleFiltersButtonV2 table={table} />}
-                <EditableTableShowHideColumnsButtonV2 table={table} />
-                <EditableTableToggleDensePaddingButtonV2 table={table} />
-                <EditableTableToggleFullScreenButtonV2 table={table} />
+                <EditableTableToggleGlobalFilterButton table={table} />
+                {(filtered || scenario === 'occupationFilter') && <EditableTableToggleFiltersButton table={table} />}
+                <EditableTableShowHideColumnsButton table={table} />
+                <EditableTableToggleDensePaddingButton table={table} />
+                <EditableTableToggleFullScreenButton table={table} />
               </>
             )
           : undefined
@@ -264,17 +264,17 @@ const EditableTableWithStateV2 = ({
   );
 };
 
-const Template: StoryFn<{ rowCount: number }> = (args) => <EditableTableWithStateV2 {...args} />;
+const Template: StoryFn<{ rowCount: number }> = (args) => <EditableTableWithState {...args} />;
 
 export const Default = Template.bind({});
 Default.args = { rowCount: 50 };
 
-export const WithTopToolbar = () => <EditableTableWithStateV2 rowCount={50} showTopToolbar />;
+export const WithTopToolbar = () => <EditableTableWithState rowCount={50} showTopToolbar />;
 
-export const WithColumnDragging = () => <EditableTableWithStateV2 rowCount={10} showTopToolbar columnDragging />;
+export const WithColumnDragging = () => <EditableTableWithState rowCount={10} showTopToolbar columnDragging />;
 
 export const WithCustomToolbarOrder = () => (
-  <EditableTableV2
+  <EditableTable
     clearAllFiltersLabel='Clear filters'
     columns={[
       { id: 'name', header: 'Name', accessorKey: 'name', filterVariant: 'text' },
@@ -285,19 +285,19 @@ export const WithCustomToolbarOrder = () => (
     enableColumnFilters
     renderToolbarInternalActions={({ table }) => (
       <Box display='flex' alignItems='center'>
-        <EditableTableToggleFiltersButtonV2 table={table} />
+        <EditableTableToggleFiltersButton table={table} />
         <Button onClick={() => table.resetColumnFilters()}>Reset filters</Button>
-        <EditableTableShowHideColumnsButtonV2 table={table} />
-        <EditableTableToggleDensePaddingButtonV2 table={table} />
-        <EditableTableToggleFullScreenButtonV2 table={table} />
-        <EditableTableToggleGlobalFilterButtonV2 table={table} />
+        <EditableTableShowHideColumnsButton table={table} />
+        <EditableTableToggleDensePaddingButton table={table} />
+        <EditableTableToggleFullScreenButton table={table} />
+        <EditableTableToggleGlobalFilterButton table={table} />
       </Box>
     )}
   />
 );
 
 export const WithMrtProps = () => (
-  <EditableTableV2
+  <EditableTable
     clearAllFiltersLabel='Clear filters'
     columns={[
       { id: 'name', header: 'Name', accessorKey: 'name' },
@@ -326,16 +326,16 @@ export const WithMrtProps = () => (
   />
 );
 
-export const WithFilters = () => <EditableTableWithStateV2 scenario='filters' />;
+export const WithFilters = () => <EditableTableWithState scenario='filters' />;
 
-export const WithPinnedColumns = () => <EditableTableWithStateV2 rowCount={50} pinnedColumns />;
+export const WithPinnedColumns = () => <EditableTableWithState rowCount={50} pinnedColumns />;
 
-export const WithClearAllFilters = () => <EditableTableWithStateV2 scenario='clearAllFilters' />;
+export const WithClearAllFilters = () => <EditableTableWithState scenario='clearAllFilters' />;
 
-export const WithOccupationFilter = () => <EditableTableWithStateV2 scenario='occupationFilter' />;
+export const WithOccupationFilter = () => <EditableTableWithState scenario='occupationFilter' />;
 
 export const WithSavedFilters = () => (
-  <EditableTableV2
+  <EditableTable
     clearAllFiltersLabel='Clear filters'
     columns={[
       { id: 'name', header: 'Project', accessorKey: 'name' },
@@ -370,10 +370,10 @@ export const WithSavedFilters = () => (
   />
 );
 
-export const WithoutPagination = () => <EditableTableWithStateV2 scenario='withoutPagination' rowCount={20} />;
+export const WithoutPagination = () => <EditableTableWithState scenario='withoutPagination' rowCount={20} />;
 
 export const WithRowSelection = () => (
-  <EditableTableV2
+  <EditableTable
     clearAllFiltersLabel='Clear'
     columns={[
       { id: 'name', header: 'Name', accessorKey: 'name' },
@@ -399,7 +399,7 @@ const CreationExample = ({ open = false }: { open?: boolean }) => {
   const [creatingRow, setCreatingRow] = useState<{ id: string; name: string } | null>(open ? newRow : null);
   const [rows, setRows] = useState([{ id: 'existing', name: 'Acacia' }]);
   return (
-    <EditableTableV2
+    <EditableTable
       clearAllFiltersLabel='Clear'
       enablePagination={false}
       data={rows}
@@ -458,7 +458,7 @@ export const Editable = () => {
       target: index,
     }))
   );
-  const columns = useMemo<EditableTableColumnV2<Item>[]>(() => {
+  const columns = useMemo<EditableTableColumn<Item>[]>(() => {
     const onSave = (row: Item, value: unknown, id: string) =>
       setData((previous) =>
         previous.map((item) => (item.id === row.id ? { ...item, [id]: id === 'target' ? Number(value) : value } : item))
@@ -491,7 +491,7 @@ export const Editable = () => {
     ];
   }, []);
   return (
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear all filters'

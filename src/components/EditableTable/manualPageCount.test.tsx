@@ -3,7 +3,7 @@ import React from 'react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 
 test.each([
   ['ltr', 5],
@@ -24,7 +24,7 @@ test.each([
   const theme = createTheme({ direction });
   const table = (data: typeof rows) => (
     <ThemeProvider theme={theme}>
-      <EditableTableV2 {...props} data={data} />
+      <EditableTable {...props} data={data} />
     </ThemeProvider>
   );
   const { rerender } = render(table(rows));

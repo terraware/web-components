@@ -3,15 +3,15 @@ import React, { StrictMode, useState } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import EditableTableV2, { EditableTableColumnPinningV2, EditableTableColumnV2, EditableTableInstanceV2 } from '.';
+import EditableTable, { EditableTableColumn, EditableTableColumnPinning, EditableTableInstance } from '.';
 import {
   WithColumnDragging,
   WithCustomToolbarOrder,
   WithMrtProps,
   WithTopToolbar,
-} from '../../stories/EditableTableV2.stories';
+} from '../../stories/EditableTable.stories';
 import { getStrings } from '../../strings';
-import { EditableTableToggleDensePaddingButtonV2 } from './ToolbarButtons';
+import { EditableTableToggleDensePaddingButton } from './ToolbarButtons';
 import { EditableTableToolbarContext } from './tableSettings';
 
 type Item = { id: string; name: string; count: number };
@@ -20,7 +20,7 @@ const data: Item[] = [
   { id: 'a', name: 'Zebra', count: 3 },
   { id: 'b', name: 'Acacia', count: 1 },
 ];
-const columns: EditableTableColumnV2<Item>[] = [
+const columns: EditableTableColumn<Item>[] = [
   { id: 'name', header: 'Name', accessorKey: 'name', filterVariant: 'text' },
   { id: 'count', header: 'Count', accessorKey: 'count', enableEditing: false },
 ];
@@ -44,7 +44,7 @@ test('uses controlled selection and does not activate the row when selecting it'
   const Table = () => {
     const [rowSelection, onRowSelectionChange] = useState({ b: false } as Record<string, boolean>);
     return (
-      <EditableTableV2
+      <EditableTable
         clearAllFiltersLabel='Clear'
         columns={columns}
         data={data}
@@ -76,7 +76,7 @@ test('selects only the current page and retains selections on other pages', asyn
   const user = userEvent.setup();
   const strings = getStrings();
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={[...data, { id: 'c', name: 'Cedar', count: 2 }, { id: 'd', name: 'Oak', count: 4 }]}
       clearAllFiltersLabel='Clear'
@@ -123,7 +123,7 @@ test.each([
 ])('counts selection in the banner: %j', async ({ manualPagination, rowCount, pageCount, expected }) => {
   const user = userEvent.setup();
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -161,7 +161,7 @@ test.each(['left', 'right'] as const)(
   async (side) => {
     const user = userEvent.setup();
     render(
-      <EditableTableV2
+      <EditableTable
         columns={[...columns, { id: 'id', header: 'ID', accessorKey: 'id' }]}
         data={data}
         clearAllFiltersLabel='Clear'
@@ -202,7 +202,7 @@ test.each(['left', 'right'] as const)(
   (positionGlobalFilter) => {
     const custom = rs.fn(({ table }) => <button>Rows: {table.getRowModel().rows.length}</button>);
     render(
-      <EditableTableV2
+      <EditableTable
         columns={columns}
         data={data}
         clearAllFiltersLabel='Clear'
@@ -227,7 +227,7 @@ test.each(['left', 'right'] as const)(
 
 test('removes only the per-column show-all action and avoids a trailing divider', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -273,7 +273,7 @@ test.each([false, true])('merges cell props and preserves table interactions (fu
     return bodyProps;
   });
   const view = render(
-    <EditableTableV2
+    <EditableTable
       columns={[{ ...columns[0], editConfig: { onSave: rs.fn() } }, columns[1]]}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -332,7 +332,7 @@ test.each([
   { enableColumnDragging: false, enableColumnOrdering: true, handles: 2 },
   { enableColumnDragging: false, enableColumnOrdering: true, enableHeaderColumnDragging: false, handles: 0 },
 ])('gates header and manager dragging: %j', (props) => {
-  render(<EditableTableV2 columns={columns} data={[]} clearAllFiltersLabel='Clear' showColumnsButton {...props} />);
+  render(<EditableTable columns={columns} data={[]} clearAllFiltersLabel='Clear' showColumnsButton {...props} />);
   expect(screen.queryAllByLabelText(/^Drag column:/)).toHaveLength(props.handles);
   fireEvent.click(screen.getByRole('button', { name: 'Columns' }));
   expect(within(screen.getByRole('menu')).queryAllByLabelText(/^Drag column:/)).toHaveLength(
@@ -352,7 +352,7 @@ test.each([
     typeof updater === 'function' ? updater(['name', 'count']) : updater
   );
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -403,7 +403,7 @@ test.each([
 test('keeps the first data column in place when dragged toward the selection column', async () => {
   const user = userEvent.setup();
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -424,7 +424,7 @@ test('keeps the first data column in place when dragged toward the selection col
 
 test('uses switches and bulk visibility controls while respecting non-hideable columns', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[{ ...columns[0], enableHiding: false }, columns[1], { id: 'id', header: '', accessorKey: 'id' }]}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -454,7 +454,7 @@ test('uses switches and bulk visibility controls while respecting non-hideable c
 });
 
 test('can hide and restore all columns from the toolbar manager', () => {
-  render(<EditableTableV2 columns={columns} data={data} clearAllFiltersLabel='Clear' showColumnsButton />);
+  render(<EditableTable columns={columns} data={data} clearAllFiltersLabel='Clear' showColumnsButton />);
   fireEvent.click(screen.getByRole('button', { name: 'Columns' }));
   fireEvent.click(screen.getByRole('button', { name: 'Hide all' }));
   expect(screen.queryByRole('columnheader', { hidden: true })).not.toBeInTheDocument();
@@ -466,7 +466,7 @@ test('can hide and restore all columns from the toolbar manager', () => {
 
 test('keeps the default internal toolbar button order', () => {
   const view = render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -492,7 +492,7 @@ test('keeps the default internal toolbar button order', () => {
 
 test.each([false, true])('custom internal actions replace defaults and preserve clear-all (empty: %s)', (empty) => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -517,7 +517,7 @@ test.each([false, true])('custom internal actions replace defaults and preserve 
 
 test('keeps a column visible when custom actions replace the columns button', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -581,12 +581,12 @@ test('composes exported toolbar buttons in consumer order and drives shared tabl
 
 test('custom density control cycles all padding sizes without the default-button flag', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
       muiTableBodyCellProps={{ sx: { py: '12px' } }}
-      renderToolbarInternalActions={({ table }) => <EditableTableToggleDensePaddingButtonV2 table={table} />}
+      renderToolbarInternalActions={({ table }) => <EditableTableToggleDensePaddingButton table={table} />}
     />
   );
   const cell = screen.getByText('Zebra');
@@ -602,7 +602,7 @@ test('opens and focuses a controlled column filter from the column menu', async 
     const [showColumnFilters, setShowColumnFilters] = useState(false);
     const [showGlobalFilter, setShowGlobalFilter] = useState(false);
     return (
-      <EditableTableV2
+      <EditableTable
         columns={columns}
         data={data}
         clearAllFiltersLabel='Clear'
@@ -632,7 +632,7 @@ test.each([false, true])('keeps scroll locked until the last fullscreen table ex
   document.body.style.overflow = 'scroll';
   const table = (
     <StrictMode>
-      <EditableTableV2 columns={columns} data={data} clearAllFiltersLabel='Clear' showFullScreenButton />
+      <EditableTable columns={columns} data={data} clearAllFiltersLabel='Clear' showFullScreenButton />
     </StrictMode>
   );
   const first = render(table);
@@ -698,7 +698,7 @@ test('toggles search, column filters, density, and fullscreen in the full V2 too
 
 test('sorts and filters rows, and clears global and column filters', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -721,7 +721,7 @@ test('sorts and filters rows, and clears global and column filters', () => {
 
 test.each([false, true])('renders search from the effective global-filter option (%s)', (enabled) => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -743,7 +743,7 @@ test.each([false, true])('renders search from the effective global-filter option
 test('saves text once on Enter and cancels on Escape', async () => {
   const onSave = rstest.fn();
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[{ ...columns[0], editConfig: { onSave } }, columns[1]]}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -769,7 +769,7 @@ test('requires a save handler for built-in editors but permits self-saving custo
   const Example = () => {
     const [rows, setRows] = useState(data);
     return (
-      <EditableTableV2
+      <EditableTable
         columns={[
           columns[0],
           {
@@ -818,7 +818,7 @@ test.each([false, true])('keeps the current editor open when an older save resol
   );
   render(
     <StrictMode>
-      <EditableTableV2
+      <EditableTable
         columns={[{ ...columns[0], editConfig: { onSave } }]}
         data={data}
         clearAllFiltersLabel='Clear'
@@ -854,7 +854,7 @@ test.each([false, true])('clears the edit session when its row leaves view (savi
   );
   const editableColumns = [{ ...columns[0], editConfig: { onSave } }];
   const table = (rows: Item[]) => (
-    <EditableTableV2 columns={editableColumns} data={rows} clearAllFiltersLabel='Clear' enableEditing />
+    <EditableTable columns={editableColumns} data={rows} clearAllFiltersLabel='Clear' enableEditing />
   );
   const { rerender } = render(table(data));
   fireEvent.doubleClick(screen.getByText('Zebra'));
@@ -878,7 +878,7 @@ test('discards drafts when a positional row is replaced', async () => {
   const onSave = rstest.fn();
   const editableColumns = [{ ...columns[0], editConfig: { onSave } }];
   const table = (rows: Item[]) => (
-    <EditableTableV2 columns={editableColumns} data={rows} clearAllFiltersLabel='Clear' enableEditing />
+    <EditableTable columns={editableColumns} data={rows} clearAllFiltersLabel='Clear' enableEditing />
   );
   const { rerender } = render(table(data));
   fireEvent.doubleClick(screen.getByText('Zebra'));
@@ -894,7 +894,7 @@ test('discards drafts when a positional row is replaced', async () => {
 
 test('sticks pinned headers and body cells at their column offsets', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns.map((column) => ({ ...column, size: 100 }))}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -917,7 +917,7 @@ test('sticks pinned headers and body cells at their column offsets', () => {
 
 test('paginates with first, last, next and previous controls', () => {
   const table = (rows: Item[]) => (
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={rows}
       clearAllFiltersLabel='Clear'
@@ -955,7 +955,7 @@ test('paginates with first, last, next and previous controls', () => {
 
 test('omits disabled header controls without removing the row action', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[
         ...columns,
         {
@@ -993,14 +993,14 @@ test('persists filters and tolerates corrupt storage', () => {
     storageKey: 'table',
     tableOptions: { onColumnFiltersChange },
   };
-  const view = render(<EditableTableV2 {...props} />);
+  const view = render(<EditableTable {...props} />);
   fireEvent.click(screen.getByRole('button', { name: 'Show/Hide filters' }));
   fireEvent.change(screen.getByLabelText('Filter: Name'), { target: { value: 'Zebra' } });
   expect(onColumnFiltersChange).toHaveBeenCalledTimes(1);
   expect(onColumnFiltersChange).toHaveBeenLastCalledWith(expect.any(Function));
   expect(JSON.parse(localStorage.getItem('table_columnFilters')!)).toEqual([{ id: 'name', value: 'Zebra' }]);
   view.unmount();
-  render(<EditableTableV2 {...props} />);
+  render(<EditableTable {...props} />);
   expect(rowNames()).toEqual(['Zebra']);
   fireEvent.click(screen.getByText('Clear'));
   expect(onColumnFiltersChange).toHaveBeenCalledTimes(2);
@@ -1010,13 +1010,7 @@ test('persists filters and tolerates corrupt storage', () => {
 test('resets column order and hides columns using the column manager', async () => {
   const user = userEvent.setup();
   render(
-    <EditableTableV2
-      columns={columns}
-      data={data}
-      clearAllFiltersLabel='Clear'
-      enableColumnOrdering
-      showColumnsButton
-    />
+    <EditableTable columns={columns} data={data} clearAllFiltersLabel='Clear' enableColumnOrdering showColumnsButton />
   );
   fireEvent.click(screen.getByLabelText('Columns'));
   const reset = screen.getByRole('button', { name: 'Reset order' });
@@ -1042,7 +1036,7 @@ test('resets column order and hides columns using the column manager', async () 
 test('does not show the empty message during a load or after results arrive', () => {
   const defaultEmptyMessage = getStrings().NO_RECORDS_TO_DISPLAY;
   const table = (isLoading: boolean, rows: Item[]) => (
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={rows}
       clearAllFiltersLabel='Clear'
@@ -1069,7 +1063,7 @@ test('supports custom renderers, custom editors and row clicks', async () => {
   const onRowClick = rstest.fn();
   const onCustomRowClick = rstest.fn();
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[
         {
           ...columns[0],
@@ -1109,7 +1103,7 @@ test.each([false, true])(
   (callback) => {
     const cellProps = { sx: [{ padding: '5px' }] };
     const table = (items: Item[]) => (
-      <EditableTableV2
+      <EditableTable
         columns={[
           {
             ...columns[0],
@@ -1162,7 +1156,7 @@ test('focuses the draft and leaves it available for retry after a failed save', 
   const DraftTable = () => {
     const [draft, setDraft] = useState<Item | null>(null);
     return (
-      <EditableTableV2
+      <EditableTable
         columns={[
           {
             ...columns[0],
@@ -1221,7 +1215,7 @@ test('focuses the draft and leaves it available for retry after a failed save', 
 
 test('renders bottom actions without pagination and respects the toolbar toggle', () => {
   const table = (enableBottomToolbar: boolean) => (
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -1241,7 +1235,7 @@ test('lets custom editor buttons handle Enter without restarting cell editing', 
   const user = userEvent.setup();
   const onSave = rstest.fn();
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[
         {
           ...columns[0],
@@ -1271,7 +1265,7 @@ test.each([false, true])(
     const user = userEvent.setup();
     const onRowClick = rstest.fn();
     render(
-      <EditableTableV2
+      <EditableTable
         columns={[
           { ...columns[0], enableEditing: (row) => row.original.id === 'a', editConfig: { onSave: rstest.fn() } },
         ]}
@@ -1294,7 +1288,7 @@ test('shows a rejected save and permits retrying', async () => {
   const user = userEvent.setup();
   const onSave = rstest.fn().mockRejectedValueOnce(new Error('failed')).mockResolvedValue(undefined);
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[{ ...columns[0], editConfig: { onSave } }]}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -1313,7 +1307,7 @@ test('shows a rejected save and permits retrying', async () => {
 test('edits select values and saves on blur', async () => {
   const onSave = rstest.fn();
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[
         {
           ...columns[0],
@@ -1341,7 +1335,7 @@ test('edits select values and saves on blur', async () => {
 
 test('filters numeric ranges', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[{ ...columns[1], filterVariant: 'range' }]}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -1356,7 +1350,7 @@ test('filters numeric ranges', () => {
 });
 
 test('shows unsorted indicators and cycles numeric sorting ascending first', () => {
-  render(<EditableTableV2 columns={columns} data={data} clearAllFiltersLabel='Clear' />);
+  render(<EditableTable columns={columns} data={data} clearAllFiltersLabel='Clear' />);
   expect(screen.getAllByTestId('SyncAltIcon')).toHaveLength(2);
   const header = screen.getByRole('columnheader', { name: /Count/ });
   expect(header).not.toHaveAttribute('aria-sort');
@@ -1372,8 +1366,8 @@ test('shows unsorted indicators and cycles numeric sorting ascending first', () 
 });
 
 test.each([false, true])('closes actions when their column disappears (no remaining columns: %s)', async (empty) => {
-  const table = (definitions: EditableTableColumnV2<Item>[]) => (
-    <EditableTableV2 columns={definitions} data={data} clearAllFiltersLabel='Clear' />
+  const table = (definitions: EditableTableColumn<Item>[]) => (
+    <EditableTable columns={definitions} data={data} clearAllFiltersLabel='Clear' />
   );
   const view = render(table(columns));
   fireEvent.click(screen.getByLabelText('Column actions: Count'));
@@ -1388,7 +1382,7 @@ test.each([false, true])('closes actions when their column disappears (no remain
 
 test('keeps the last header menu available to restore hidden columns', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[...columns, { id: 'actions', header: '', enableColumnActions: false }]}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -1404,7 +1398,7 @@ test('keeps the last header menu available to restore hidden columns', () => {
 });
 
 test('offers per-column sorting and visibility actions without a top toolbar', () => {
-  render(<EditableTableV2 columns={columns} data={data} clearAllFiltersLabel='Clear' enableTopToolbar={false} />);
+  render(<EditableTable columns={columns} data={data} clearAllFiltersLabel='Clear' enableTopToolbar={false} />);
   const actions = () => fireEvent.click(screen.getByLabelText('Column actions: Count'));
   actions();
   fireEvent.click(screen.getByRole('menuitem', { name: 'Sort by Count ascending' }));
@@ -1430,7 +1424,7 @@ test.each([{ left: ['name'], right: ['count'] }, { left: ['name'] }, { right: ['
   'translates uncontrolled initial pinning %j',
   (columnPinning) => {
     render(
-      <EditableTableV2
+      <EditableTable
         columns={columns}
         data={[]}
         clearAllFiltersLabel='Clear'
@@ -1453,7 +1447,7 @@ test.each([{ left: ['name'], right: ['count'] }, { left: ['name'] }, { right: ['
 test('exposes typed filter metadata on generated TanStack columns', () => {
   const variants = ['text', 'select', 'multi-select', 'range', 'date-range', undefined] as const;
   const filterSelectOptions = ['Zebra', 'Acacia'];
-  const definitions: EditableTableColumnV2<Item>[] = variants.map((filterVariant, index) => ({
+  const definitions: EditableTableColumn<Item>[] = variants.map((filterVariant, index) => ({
     id: String(index),
     header: `Column ${index}`,
     accessorKey: 'name',
@@ -1462,15 +1456,15 @@ test('exposes typed filter metadata on generated TanStack columns', () => {
   }));
   const inspect = rs.fn(({ table }: EditableTableToolbarContext<Item>) => {
     table.getAllLeafColumns().forEach((column, index) => {
-      const variant: EditableTableColumnV2<Item>['filterVariant'] = column.columnDef.meta?.filterVariant;
-      const options: EditableTableColumnV2<Item>['filterSelectOptions'] = column.columnDef.meta?.filterSelectOptions;
+      const variant: EditableTableColumn<Item>['filterVariant'] = column.columnDef.meta?.filterVariant;
+      const options: EditableTableColumn<Item>['filterSelectOptions'] = column.columnDef.meta?.filterSelectOptions;
       expect(variant).toBe(variants[index]);
       expect(options).toEqual(definitions[index].filterSelectOptions);
     });
     return null;
   });
   const { rerender } = render(
-    <EditableTableV2
+    <EditableTable
       columns={definitions}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -1479,7 +1473,7 @@ test('exposes typed filter metadata on generated TanStack columns', () => {
   );
   const callsBeforeEmptyData = inspect.mock.calls.length;
   rerender(
-    <EditableTableV2
+    <EditableTable
       columns={definitions}
       data={[]}
       clearAllFiltersLabel='Clear'
@@ -1492,11 +1486,11 @@ test('exposes typed filter metadata on generated TanStack columns', () => {
 test('round trips controlled left/right pinning through menus and raw TanStack updaters', () => {
   const initialPinning = { left: ['name'], right: [] };
   const onChange = rs.fn();
-  let table: EditableTableInstanceV2<Item>;
+  let table: EditableTableInstance<Item>;
   const Controlled = () => {
-    const [columnPinning, setColumnPinning] = useState<EditableTableColumnPinningV2>(initialPinning);
+    const [columnPinning, setColumnPinning] = useState<EditableTableColumnPinning>(initialPinning);
     return (
-      <EditableTableV2
+      <EditableTable
         columns={columns}
         data={data}
         clearAllFiltersLabel='Clear'
@@ -1541,7 +1535,7 @@ test('round trips controlled left/right pinning through menus and raw TanStack u
 });
 
 test('pins columns and restores hidden columns directly from header action menus', () => {
-  render(<EditableTableV2 columns={columns} data={data} clearAllFiltersLabel='Clear' enableColumnPinning />);
+  render(<EditableTable columns={columns} data={data} clearAllFiltersLabel='Clear' enableColumnPinning />);
   fireEvent.click(screen.getByLabelText('Column actions: Count'));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Pin to right' }));
   expect(getComputedStyle(screen.getByText('3')).position).toBe('sticky');
@@ -1558,7 +1552,7 @@ test('pins columns and restores hidden columns directly from header action menus
 
 test('marks filtered columns and clears search independently from column filters', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear'
@@ -1593,7 +1587,7 @@ test.each(['select', 'multi-select'] as const)(
   async (filterVariant) => {
     const user = userEvent.setup();
     render(
-      <EditableTableV2
+      <EditableTable
         columns={[{ ...columns[0], filterVariant, filterSelectOptions: ['Zebra', 'Acacia'] }]}
         data={data}
         clearAllFiltersLabel='Clear'
@@ -1620,7 +1614,7 @@ test.each(['select', 'multi-select'] as const)(
 
 test('automatically selects alphanumeric sorting with fewer than ten rows', () => {
   render(
-    <EditableTableV2
+    <EditableTable
       columns={[{ id: 'name', header: 'Name', accessorKey: 'name' }]}
       data={['15372', '1467', '20', '113', '13770'].map((name) => ({ name }))}
       clearAllFiltersLabel='Clear'
@@ -1631,6 +1625,6 @@ test('automatically selects alphanumeric sorting with fewer than ten rows', () =
 });
 
 test('can disable per-column action buttons', () => {
-  render(<EditableTableV2 columns={columns} data={data} clearAllFiltersLabel='Clear' enableColumnActions={false} />);
+  render(<EditableTable columns={columns} data={data} clearAllFiltersLabel='Clear' enableColumnActions={false} />);
   expect(screen.queryByLabelText('Column actions: Name')).not.toBeInTheDocument();
 });

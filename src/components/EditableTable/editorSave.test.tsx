@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import EditableTableV2 from '.';
+import EditableTable from '.';
 
 test('keeps stable-ID custom editors mounted when parent drafts rebuild nested row data', async () => {
   const onSave = rs.fn();
@@ -11,7 +11,7 @@ test('keeps stable-ID custom editors mounted when parent drafts rebuild nested r
   const Example = () => {
     const [draft, setDraft] = useState('');
     return (
-      <EditableTableV2
+      <EditableTable
         clearAllFiltersLabel='Clear'
         enableEditing
         data={[{ id: 'stable', name: 'Alpha', nested: { draft } }]}
@@ -60,7 +60,7 @@ test('keeps custom editor inputs mounted and saves values equal to the display v
   const Example = () => {
     const [value, setValue] = useState('');
     return (
-      <EditableTableV2
+      <EditableTable
         clearAllFiltersLabel='Clear'
         enableEditing
         data={[{ name: 'Alpha' }]}
