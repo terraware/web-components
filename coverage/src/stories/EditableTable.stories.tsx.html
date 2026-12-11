@@ -3,7 +3,7 @@
 <html lang="en">
 
 <head>
-    <title>Code coverage report for src/stories/EditableTableV2.stories.tsx</title>
+    <title>Code coverage report for src/stories/EditableTable.stories.tsx</title>
     <meta charset="utf-8" />
     <link rel="stylesheet" href="../../prettify.css" />
     <link rel="stylesheet" href="../../base.css" />
@@ -19,34 +19,34 @@
 <body>
 <div class='wrapper'>
     <div class='pad1'>
-        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/stories</a> EditableTableV2.stories.tsx</h1>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/stories</a> EditableTable.stories.tsx</h1>
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">49.07% </span>
+                <span class="strong">47.32% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>53/108</span>
+                <span class='fraction'>53/112</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">46.26% </span>
+                <span class="strong">43.75% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>31/67</span>
+                <span class='fraction'>28/64</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">22.41% </span>
+                <span class="strong">20.96% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>13/58</span>
+                <span class='fraction'>13/62</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">56.47% </span>
+                <span class="strong">54.54% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>48/85</span>
+                <span class='fraction'>48/88</span>
             </div>
         
             
@@ -587,14 +587,7 @@
 <a name='L522'></a><a href='#L522'>522</a>
 <a name='L523'></a><a href='#L523'>523</a>
 <a name='L524'></a><a href='#L524'>524</a>
-<a name='L525'></a><a href='#L525'>525</a>
-<a name='L526'></a><a href='#L526'>526</a>
-<a name='L527'></a><a href='#L527'>527</a>
-<a name='L528'></a><a href='#L528'>528</a>
-<a name='L529'></a><a href='#L529'>529</a>
-<a name='L530'></a><a href='#L530'>530</a>
-<a name='L531'></a><a href='#L531'>531</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L525'></a><a href='#L525'>525</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -827,17 +820,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -882,12 +872,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">17x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1129,21 +1117,20 @@ import { Box, Button, TextField } from '@mui/material';
 import { StoryFn } from '@storybook/react';
 import { userEvent, within } from 'storybook/test';
 &nbsp;
-import { isMrtTable } from '../components/EditableTable/tableSettings';
-import EditableTableV2, { EditableTableColumnV2 } from '../components/EditableTableV2';
+import EditableTable, { EditableTableColumn } from '../components/EditableTable';
 import {
-  EditableTableShowHideColumnsButtonV2,
-  EditableTableToggleDensePaddingButtonV2,
-  EditableTableToggleFiltersButtonV2,
-  EditableTableToggleFullScreenButtonV2,
-  EditableTableToggleGlobalFilterButtonV2,
-} from '../components/EditableTableV2/ToolbarButtons';
+  EditableTableShowHideColumnsButton,
+  EditableTableToggleDensePaddingButton,
+  EditableTableToggleFiltersButton,
+  EditableTableToggleFullScreenButton,
+  EditableTableToggleGlobalFilterButton,
+} from '../components/EditableTable/ToolbarButtons';
 import EditableTableExportButton from './EditableTableExportButton';
 &nbsp;
-export default { title: 'Editable Table V2', component: EditableTableV2 };
+export default { title: 'Editable Table', component: EditableTable };
 &nbsp;
 export const WithOversizedPinnedContent: StoryFn = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >(</span></span>
-  &lt;EditableTableV2
+  &lt;EditableTable
     clearAllFiltersLabel='Clear'
     enableColumnPinning
     enablePagination={false}
@@ -1219,7 +1206,7 @@ const createRows = (rowCount: number): RowData[] =&gt;
     }
   });
 &nbsp;
-const rowStateColumns: EditableTableColumnV2&lt;RowData&gt;[] = [
+const rowStateColumns: EditableTableColumn&lt;RowData&gt;[] = [
   { id: 'name', header: 'Name', accessorKey: 'name' },
   { id: 'occupation', header: 'Occupation', accessorKey: 'occupation' },
 ];
@@ -1232,7 +1219,7 @@ export const LoadingAndEmpty = <span class="fstat-no" title="function not covere
         '&amp; .MuiLinearProgress-bar2Indeterminate': { display: 'none' },
       }}
     &gt;
-      &lt;EditableTableV2
+      &lt;EditableTable
         clearAllFiltersLabel='Clear'
         columns={rowStateColumns}
         data={createRows(3)}
@@ -1241,7 +1228,7 @@ export const LoadingAndEmpty = <span class="fstat-no" title="function not covere
         showLoadingProgress
       /&gt;
     &lt;/Box&gt;
-    &lt;EditableTableV2
+    &lt;EditableTable
       clearAllFiltersLabel='Clear'
       columns={rowStateColumns}
       data={[]}
@@ -1251,7 +1238,7 @@ export const LoadingAndEmpty = <span class="fstat-no" title="function not covere
   &lt;/Box&gt;
 );
 &nbsp;
-const EditableTableWithStateV2 = ({
+const EditableTableWithState = ({
   rowCount = 50,
   scenario = 'default',
   showTopToolbar = false,
@@ -1267,7 +1254,7 @@ const EditableTableWithStateV2 = ({
   const [data, setData] = useState(() =&gt; createRows(rowCount));
   const filtered = scenario === 'filters' || scenario === 'clearAllFilters' || showTopToolbar;
   const withoutPagination = scenario === 'withoutPagination';
-  const columns = useMemo&lt;EditableTableColumnV2&lt;RowData&gt;[]&gt;(() =&gt; {
+  const columns = useMemo&lt;EditableTableColumn&lt;RowData&gt;[]&gt;(() =&gt; {
     const onSave = <span class="fstat-no" title="function not covered" >(row: RowData, value: unknown, columnId: string) =&gt; {</span>
       const nextValue = <span class="cstat-no" title="statement not covered" >columnId === 'pets' ? parseInt(String(value), 10) : value;</span>
 <span class="cstat-no" title="statement not covered" >      if (typeof nextValue !== 'number' || !isNaN(nextValue)) {</span>
@@ -1275,7 +1262,7 @@ const EditableTableWithStateV2 = ({
       }
     };
     const occupations = ['Artist', 'Freelancer', 'Business analyst', 'Developer', 'Designer'];
-    const allColumns: EditableTableColumnV2&lt;RowData&gt;[] = [
+    const allColumns: EditableTableColumn&lt;RowData&gt;[] = [
       {
         id: 'name',
         header: 'Name',
@@ -1338,7 +1325,7 @@ const EditableTableWithStateV2 = ({
   }, [filtered, scenario, withoutPagination]);
 &nbsp;
   return (
-    &lt;EditableTableV2
+    &lt;EditableTable
       clearAllFiltersLabel={scenario === 'clearAllFilters' ? <span class="branch-0 cbranch-no" title="branch not covered" >'Clear All Filters' </span>: 'Clear all filters'}
       columns={columns}
       data={data}
@@ -1357,26 +1344,23 @@ const EditableTableWithStateV2 = ({
       showFullScreenButton={showTopToolbar}
       renderToolbarInternalActions={
         showTopToolbar
-          ? ({ table }) =&gt;
-              !isMrtTable(table) &amp;&amp; (
-                &lt;&gt;
-                  &lt;EditableTableExportButton
-                    getRows={() =&gt; [
-                      table.getVisibleLeafColumns().map((column) =&gt; column.columnDef.header),
-                      ...table
-                        .getPrePaginatedRowModel()
-                        .rows.map((row) =&gt; row.getVisibleCells().map((cell) =&gt; cell.getValue())),
-                    ]}
-                  /&gt;
-                  &lt;EditableTableToggleGlobalFilterButtonV2 table={table} /&gt;
-                  {(filtered || <span class="branch-2 cbranch-no" title="branch not covered" >scenario === 'occupationFilter')</span> &amp;&amp; (
-                    &lt;EditableTableToggleFiltersButtonV2 table={table} /&gt;
-                  )}
-                  &lt;EditableTableShowHideColumnsButtonV2 table={table} /&gt;
-                  &lt;EditableTableToggleDensePaddingButtonV2 table={table} /&gt;
-                  &lt;EditableTableToggleFullScreenButtonV2 table={table} /&gt;
-                &lt;/&gt;
-              )
+          ? ({ table }) =&gt; (
+              &lt;&gt;
+                &lt;EditableTableExportButton
+                  getRows={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >[</span></span>
+                    table.getVisibleLeafColumns().map(<span class="fstat-no" title="function not covered" >(column) =&gt; <span class="cstat-no" title="statement not covered" >column.columnDef.header)</span></span>,
+                    ...table
+                      .getPrePaginatedRowModel()
+                      .rows.map(<span class="fstat-no" title="function not covered" >(row) =&gt; <span class="cstat-no" title="statement not covered" >row.getVisibleCells().map(<span class="fstat-no" title="function not covered" >(cell) =&gt; <span class="cstat-no" title="statement not covered" >cell.getValue())</span></span>)</span></span>,
+                  ]}
+                /&gt;
+                &lt;EditableTableToggleGlobalFilterButton table={table} /&gt;
+                {(filtered || <span class="branch-1 cbranch-no" title="branch not covered" >scenario === 'occupationFilter')</span> &amp;&amp; &lt;EditableTableToggleFiltersButton table={table} /&gt;}
+                &lt;EditableTableShowHideColumnsButton table={table} /&gt;
+                &lt;EditableTableToggleDensePaddingButton table={table} /&gt;
+                &lt;EditableTableToggleFullScreenButton table={table} /&gt;
+              &lt;/&gt;
+            )
           : <span class="branch-1 cbranch-no" title="branch not covered" >undefined</span>
       }
       enableColumnFilters={filtered || <span class="branch-1 cbranch-no" title="branch not covered" >scenario === 'occupationFilter'}</span>
@@ -1393,17 +1377,17 @@ const EditableTableWithStateV2 = ({
   );
 };
 &nbsp;
-const Template: StoryFn&lt;{ rowCount: number }&gt; = <span class="fstat-no" title="function not covered" >(args) =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithStateV2 {...args} /&gt;;</span></span>
+const Template: StoryFn&lt;{ rowCount: number }&gt; = <span class="fstat-no" title="function not covered" >(args) =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithState {...args} /&gt;;</span></span>
 &nbsp;
 export const Default = Template.bind({});
 Default.args = { rowCount: 50 };
 &nbsp;
-export const WithTopToolbar = () =&gt; &lt;EditableTableWithStateV2 rowCount={50} showTopToolbar /&gt;;
+export const WithTopToolbar = () =&gt; &lt;EditableTableWithState rowCount={50} showTopToolbar /&gt;;
 &nbsp;
-export const WithColumnDragging = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithStateV2 rowCount={10} showTopToolbar columnDragging /&gt;;</span></span>
+export const WithColumnDragging = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithState rowCount={10} showTopToolbar columnDragging /&gt;;</span></span>
 &nbsp;
 export const WithCustomToolbarOrder = () =&gt; (
-  &lt;EditableTableV2
+  &lt;EditableTable
     clearAllFiltersLabel='Clear filters'
     columns={[
       { id: 'name', header: 'Name', accessorKey: 'name', filterVariant: 'text' },
@@ -1412,23 +1396,21 @@ export const WithCustomToolbarOrder = () =&gt; (
     data={createRows(5)}
     enableGlobalFilter
     enableColumnFilters
-    renderToolbarInternalActions={({ table }) =&gt;
-      !isMrtTable(table) &amp;&amp; (
-        &lt;Box display='flex' alignItems='center'&gt;
-          &lt;EditableTableToggleFiltersButtonV2 table={table} /&gt;
-          &lt;Button onClick={() =&gt; table.resetColumnFilters()}&gt;Reset filters&lt;/Button&gt;
-          &lt;EditableTableShowHideColumnsButtonV2 table={table} /&gt;
-          &lt;EditableTableToggleDensePaddingButtonV2 table={table} /&gt;
-          &lt;EditableTableToggleFullScreenButtonV2 table={table} /&gt;
-          &lt;EditableTableToggleGlobalFilterButtonV2 table={table} /&gt;
-        &lt;/Box&gt;
-      )
-    }
+    renderToolbarInternalActions={({ table }) =&gt; (
+      &lt;Box display='flex' alignItems='center'&gt;
+        &lt;EditableTableToggleFiltersButton table={table} /&gt;
+        &lt;Button onClick={() =&gt; table.resetColumnFilters()}&gt;Reset filters&lt;/Button&gt;
+        &lt;EditableTableShowHideColumnsButton table={table} /&gt;
+        &lt;EditableTableToggleDensePaddingButton table={table} /&gt;
+        &lt;EditableTableToggleFullScreenButton table={table} /&gt;
+        &lt;EditableTableToggleGlobalFilterButton table={table} /&gt;
+      &lt;/Box&gt;
+    )}
   /&gt;
 );
 &nbsp;
 export const WithMrtProps = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >(</span></span>
-  &lt;EditableTableV2
+  &lt;EditableTable
     clearAllFiltersLabel='Clear filters'
     columns={[
       { id: 'name', header: 'Name', accessorKey: 'name' },
@@ -1457,16 +1439,16 @@ export const WithMrtProps = <span class="fstat-no" title="function not covered" 
   /&gt;
 );
 &nbsp;
-export const WithFilters = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithStateV2 scenario='filters' /&gt;;</span></span>
+export const WithFilters = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithState scenario='filters' /&gt;;</span></span>
 &nbsp;
-export const WithPinnedColumns = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithStateV2 rowCount={50} pinnedColumns /&gt;;</span></span>
+export const WithPinnedColumns = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithState rowCount={50} pinnedColumns /&gt;;</span></span>
 &nbsp;
-export const WithClearAllFilters = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithStateV2 scenario='clearAllFilters' /&gt;;</span></span>
+export const WithClearAllFilters = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithState scenario='clearAllFilters' /&gt;;</span></span>
 &nbsp;
-export const WithOccupationFilter = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithStateV2 scenario='occupationFilter' /&gt;;</span></span>
+export const WithOccupationFilter = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithState scenario='occupationFilter' /&gt;;</span></span>
 &nbsp;
 export const WithSavedFilters = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >(</span></span>
-  &lt;EditableTableV2
+  &lt;EditableTable
     clearAllFiltersLabel='Clear filters'
     columns={[
       { id: 'name', header: 'Project', accessorKey: 'name' },
@@ -1501,10 +1483,10 @@ export const WithSavedFilters = <span class="fstat-no" title="function not cover
   /&gt;
 );
 &nbsp;
-export const WithoutPagination = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithStateV2 scenario='withoutPagination' rowCount={20} /&gt;;</span></span>
+export const WithoutPagination = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >&lt;EditableTableWithState scenario='withoutPagination' rowCount={20} /&gt;;</span></span>
 &nbsp;
 export const WithRowSelection = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >(</span></span>
-  &lt;EditableTableV2
+  &lt;EditableTable
     clearAllFiltersLabel='Clear'
     columns={[
       { id: 'name', header: 'Name', accessorKey: 'name' },
@@ -1530,7 +1512,7 @@ const CreationExample = <span class="fstat-no" title="function not covered" >({ 
   const [creatingRow, setCreatingRow] = <span class="cstat-no" title="statement not covered" >useState&lt;{ id: string; name: string } | null&gt;(open ? newRow : null);</span>
   const [rows, setRows] = <span class="cstat-no" title="statement not covered" >useState([{ id: 'existing', name: 'Acacia' }]);</span>
 <span class="cstat-no" title="statement not covered" >  return (</span>
-    &lt;EditableTableV2
+    &lt;EditableTable
       clearAllFiltersLabel='Clear'
       enablePagination={false}
       data={rows}
@@ -1589,7 +1571,7 @@ export const Editable = <span class="fstat-no" title="function not covered" >() 
       target: index,
     }))
   );
-  const columns = <span class="cstat-no" title="statement not covered" >useMemo&lt;EditableTableColumnV2&lt;Item&gt;[]&gt;(<span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
+  const columns = <span class="cstat-no" title="statement not covered" >useMemo&lt;EditableTableColumn&lt;Item&gt;[]&gt;(<span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
     const onSave = <span class="fstat-no" title="function not covered" >(row: Item, value: unknown, id: string) =&gt;</span>
 <span class="cstat-no" title="statement not covered" >      setData(<span class="fstat-no" title="function not covered" >(previous) =&gt;</span></span>
 <span class="cstat-no" title="statement not covered" >        previous.map(<span class="fstat-no" title="function not covered" >(item) =&gt; <span class="cstat-no" title="statement not covered" >(item.id === row.id ? { ...item, [id]: id === 'target' ? Number(value) : value } : item))</span></span></span>
@@ -1622,7 +1604,7 @@ export const Editable = <span class="fstat-no" title="function not covered" >() 
     ];
   }, []);
 <span class="cstat-no" title="statement not covered" >  return (</span>
-    &lt;EditableTableV2
+    &lt;EditableTable
       columns={columns}
       data={data}
       clearAllFiltersLabel='Clear all filters'
@@ -1660,7 +1642,7 @@ Editable.play = openFilters;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-09T21:09:21.373Z
+                at 2026-12-11T22:11:43.657Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

@@ -3,7 +3,7 @@
 <html lang="en">
 
 <head>
-    <title>Code coverage report for src/components/EditableTableV2/pinning.ts</title>
+    <title>Code coverage report for src/components/EditableTable/filterValues.ts</title>
     <meta charset="utf-8" />
     <link rel="stylesheet" href="../../../prettify.css" />
     <link rel="stylesheet" href="../../../base.css" />
@@ -19,27 +19,27 @@
 <body>
 <div class='wrapper'>
     <div class='pad1'>
-        <h1><a href="../../../index.html">All files</a> / <a href="index.html">src/components/EditableTableV2</a> pinning.ts</h1>
+        <h1><a href="../../../index.html">All files</a> / <a href="index.html">src/components/EditableTable</a> filterValues.ts</h1>
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>13/13</span>
+                <span class='fraction'>11/11</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">70.83% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>8/8</span>
+                <span class='fraction'>17/24</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>6/6</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
@@ -91,70 +91,61 @@
 <a name='L26'></a><a href='#L26'>26</a>
 <a name='L27'></a><a href='#L27'>27</a>
 <a name='L28'></a><a href='#L28'>28</a>
-<a name='L29'></a><a href='#L29'>29</a>
-<a name='L30'></a><a href='#L30'>30</a>
-<a name='L31'></a><a href='#L31'>31</a>
-<a name='L32'></a><a href='#L32'>32</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L29'></a><a href='#L29'>29</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">82x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">54x</span>
+<span class="cline-any cline-yes">29x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">29x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">120x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">119x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">21x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">21x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">7x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">21x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Column, ColumnPinningState, Updater, functionalUpdate } from '@tanstack/react-table';
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import type { EditableTableFilterSelectOption } from './types';
 &nbsp;
-import { EditableTableColumnPinningV2, EditableTableInstanceV2, editableTableFeatures } from './types';
+export const getFilterOptionValue = (option: EditableTableFilterSelectOption) =&gt;
+  typeof option === 'string' ? option : option.value;
 &nbsp;
-export const toInternalPinning = (pinning: EditableTableColumnPinningV2): ColumnPinningState =&gt; ({
-  start: pinning.left ?? [],
-  end: pinning.right ?? [],
-});
+export const getFilterOptionLabel = (options: EditableTableFilterSelectOption[] | undefined, value: unknown) =&gt; {
+  const option = options?.find((item) =&gt; getFilterOptionValue(item) === value);
+  const fallback = String(value);
 &nbsp;
-export const toPublicPinning = (pinning: ColumnPinningState): EditableTableColumnPinningV2 =&gt; ({
-  left: pinning.start,
-  right: pinning.end,
-});
+  return option !== undefined &amp;&amp; typeof option !== 'string'
+    ? option.label
+    : value === null || value === undefined
+      ? <span class="branch-0 cbranch-no" title="branch not covered" >''</span>
+      : fallback;
+};
 &nbsp;
-export const getColumnPinningV2 = &lt;TData extends object&gt;(
-  table: EditableTableInstanceV2&lt;TData&gt;
-): EditableTableColumnPinningV2 =&gt; toPublicPinning(table.store.get().columnPinning);
+export const toDateInputValue = (value: unknown): string =&gt; {
+  const date =
+    value instanceof Date
+      ? <span class="branch-0 cbranch-no" title="branch not covered" >Number.isNaN(value.getTime())</span>
+        ? ''
+        : value.toISOString()
+      : value &amp;&amp; typeof value === 'object' &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >'format' in value </span>&amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >typeof value.format === 'function'</span>
+        ? <span class="branch-0 cbranch-no" title="branch not covered" >value.format('YYYY-MM-DD')</span>
+        : value;
 &nbsp;
-export const setColumnPinningV2 = &lt;TData extends object&gt;(
-  table: EditableTableInstanceV2&lt;TData&gt;,
-  updater: Updater&lt;EditableTableColumnPinningV2&gt;
-): void =&gt;
-  table.setColumnPinning((previous) =&gt; toInternalPinning(functionalUpdate(updater, toPublicPinning(previous))));
-&nbsp;
-export const getColumnPinPositionV2 = &lt;TData extends object&gt;(
-  column: Column&lt;typeof editableTableFeatures, TData&gt;
-): 'left' | 'right' | false =&gt; {
-  const position = column.getIsPinned();
-&nbsp;
-  return position === 'start' ? 'left' : position === 'end' ? 'right' : false;
+  return typeof date === 'string' &amp;&amp; /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(date) ? date.slice(0, 10) : '';
 };
 &nbsp;</pre></td></tr></table></pre>
 
@@ -163,7 +154,7 @@ export const getColumnPinPositionV2 = &lt;TData extends object&gt;(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-09T21:09:21.373Z
+                at 2026-12-11T22:11:43.657Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
