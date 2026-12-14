@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/8</span>
+                <span class='fraction'>8/8</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">32.14% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/28</span>
+                <span class='fraction'>9/28</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/3</span>
+                <span class='fraction'>3/3</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/7</span>
+                <span class='fraction'>7/7</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -196,21 +196,21 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -308,22 +308,22 @@ type Props = {
   i: number;
 };
 &nbsp;
-export default function <span class="fstat-no" title="function not covered" >TableHeaderItem(</span>props: Props): JSX.Element {
-  const { headCell, order, orderBy, onRequestSort, i } = <span class="cstat-no" title="statement not covered" >props;</span>
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = <span class="cstat-no" title="statement not covered" >useSortable({</span>
+export default function TableHeaderItem(props: Props): JSX.Element {
+  const { headCell, order, orderBy, onRequestSort, i } = props;
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: headCell.id,
   });
-  const theme = <span class="cstat-no" title="statement not covered" >useTheme();</span>
-  const style = <span class="cstat-no" title="statement not covered" >{</span>
+  const theme = useTheme();
+  const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1,
+    opacity: isDragging ? <span class="branch-0 cbranch-no" title="branch not covered" >0.5 </span>: 1,
   };
-  const createSortHandler = <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >(property: string) =&gt; <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >(event: React.MouseEvent&lt;unknown&gt;) =&gt; {</span></span></span></span>
-<span class="cstat-no" title="statement not covered" >    onRequestSort(event, property);</span>
+  const createSortHandler = (property: string) =&gt; (event: React.MouseEvent&lt;unknown&gt;) =&gt; {
+    onRequestSort(event, property);
   };
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return headCell.alignment === 'right' ? (</span>
+  return headCell.alignment === 'right' ? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
     &lt;TableCell
       ref={setNodeRef}
       id={`table-header-${headCell.id}`}
@@ -370,8 +370,8 @@ export default function <span class="fstat-no" title="function not covered" >Tab
       id={`table-header-${headCell.id}`}
       key={headCell.id}
       align={'left'}
-      padding={headCell.disablePadding ? 'none' : 'normal'}
-      sortDirection={orderBy === headCell.id ? order : false}
+      padding={headCell.disablePadding ? <span class="branch-0 cbranch-no" title="branch not covered" >'none' </span>: 'normal'}
+      sortDirection={orderBy === headCell.id ? order : <span class="branch-1 cbranch-no" title="branch not covered" >false}</span>
       style={style}
       className={headCell.className || ''}
       sx={headCell.sx}
@@ -382,7 +382,7 @@ export default function <span class="fstat-no" title="function not covered" >Tab
           direction={orderBy === headCell.id ? order : 'asc'}
           onClick={createSortHandler(headCell.id)}
         &gt;
-          {i &gt; 0 &amp;&amp; (
+          {i &gt; 0 &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >(</span>
             &lt;DragHandle
               {...attributes}
               {...listeners}
@@ -396,7 +396,7 @@ export default function <span class="fstat-no" title="function not covered" >Tab
             /&gt;
           )}
           {headCell.label}
-          {headCell.tooltipTitle &amp;&amp; &lt;IconTooltip title={headCell.tooltipTitle} /&gt;}
+          {headCell.tooltipTitle &amp;&amp; <span class="branch-4 cbranch-no" title="branch not covered" >&lt;IconTooltip title={headCell.tooltipTitle} /&gt;}</span>
         &lt;/TableSortLabel&gt;
       )}
     &lt;/TableCell&gt;
@@ -409,7 +409,7 @@ export default function <span class="fstat-no" title="function not covered" >Tab
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T20:09:19.355Z
+                at 2026-12-14T20:15:40.268Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

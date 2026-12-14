@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">33.33% </span>
+                <span class="strong">66.66% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>4/12</span>
+                <span class='fraction'>8/12</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">33.33% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/6</span>
+                <span class='fraction'>2/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/2</span>
+                <span class='fraction'>2/2</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">20% </span>
+                <span class="strong">60% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>2/10</span>
+                <span class='fraction'>6/10</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line medium'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -88,21 +88,21 @@
 <a name='L23'></a><a href='#L23'>23</a>
 <a name='L24'></a><a href='#L24'>24</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">17x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">37x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">37x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -111,24 +111,24 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { TableDensityType } from './types';
 &nbsp;
-export const getTableCellPaddingY = <span class="fstat-no" title="function not covered" >(tableDensity: TableDensityType) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >  switch (tableDensity) {</span>
+export const getTableCellPaddingY = (tableDensity: TableDensityType) =&gt; {
+  switch (tableDensity) {
     case 'comfortable':
-<span class="cstat-no" title="statement not covered" >      return '16px';</span>
-    case 'compact':
+      return '16px';
+<span class="branch-1 cbranch-no" title="branch not covered" >    case 'compact':</span>
 <span class="cstat-no" title="statement not covered" >      return '12px';</span>
-    case 'roomy':
+<span class="branch-2 cbranch-no" title="branch not covered" >    case 'roomy':</span>
 <span class="cstat-no" title="statement not covered" >      return '20px';</span>
   }
 };
 &nbsp;
-export const getTableRowHeight = <span class="fstat-no" title="function not covered" >(tableDensity: TableDensityType) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >  switch (tableDensity) {</span>
+export const getTableRowHeight = (tableDensity: TableDensityType) =&gt; {
+  switch (tableDensity) {
     case 'comfortable':
-<span class="cstat-no" title="statement not covered" >      return '52px';</span>
-    case 'compact':
+      return '52px';
+<span class="branch-1 cbranch-no" title="branch not covered" >    case 'compact':</span>
 <span class="cstat-no" title="statement not covered" >      return '36px';</span>
-    case 'roomy':
+<span class="branch-2 cbranch-no" title="branch not covered" >    case 'roomy':</span>
 <span class="cstat-no" title="statement not covered" >      return '60px';</span>
   }
 };
@@ -139,7 +139,7 @@ export const getTableRowHeight = <span class="fstat-no" title="function not cove
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T20:09:19.355Z
+                at 2026-12-14T20:15:40.268Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

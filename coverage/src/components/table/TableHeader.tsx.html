@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/10</span>
+                <span class='fraction'>10/10</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">85.71% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/14</span>
+                <span class='fraction'>12/14</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/5</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/9</span>
+                <span class='fraction'>9/9</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -176,23 +176,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -200,13 +187,24 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -221,7 +219,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -262,11 +262,11 @@ interface Props {
   density?: TableDensityType;
 }
 &nbsp;
-export default function <span class="fstat-no" title="function not covered" >EnhancedTableHead(</span>props: Props): JSX.Element {
-  const theme = <span class="cstat-no" title="statement not covered" >useTheme();</span>
-  const { order, orderBy, onRequestSort, numSelected, rowCount, onSelectAllClick, density = 'comfortable' } = <span class="cstat-no" title="statement not covered" >props;</span>
+export default function EnhancedTableHead(props: Props): JSX.Element {
+  const theme = useTheme();
+  const { order, orderBy, onRequestSort, numSelected, rowCount, onSelectAllClick, density = 'comfortable' } = props;
 &nbsp;
-  const headerCellStyles = <span class="cstat-no" title="statement not covered" >{</span>
+  const headerCellStyles = {
     '&amp;.MuiTableCell-root': {
       borderBottom: `2px solid ${theme.palette.TwClrBrdrSecondary}`,
     },
@@ -274,24 +274,24 @@ export default function <span class="fstat-no" title="function not covered" >Enh
     paddingBottom: '0px',
   };
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  React.useEffect(<span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
-<span class="cstat-no" title="statement not covered" >    setHeadCells(columnsToHeadCells(props.columns));</span>
+  React.useEffect(() =&gt; {
+    setHeadCells(columnsToHeadCells(props.columns));
   }, [props.columns]);
 &nbsp;
-  function <span class="fstat-no" title="function not covered" >columnsToHeadCells(</span>columns: TableColumnType[]): HeadCell[] {
-<span class="cstat-no" title="statement not covered" >    return columns.map(<span class="fstat-no" title="function not covered" >(c) =&gt; <span class="cstat-no" title="statement not covered" >({</span></span></span>
+  function columnsToHeadCells(columns: TableColumnType[]): HeadCell[] {
+    return columns.map((c) =&gt; ({
       id: c.key,
       disablePadding: false,
       className: c.className,
-      label: typeof c.name === 'string' &amp;&amp; c.name.length &gt; 0 ? titleCase(c.name) : c.name,
+      label: typeof c.name === 'string' &amp;&amp; c.name.length &gt; 0 ? titleCase(c.name) : <span class="branch-1 cbranch-no" title="branch not covered" >c.name,</span>
       tooltipTitle: c.tooltipTitle,
       alignment: c.alignment,
-      sx: [headerCellStyles, ...(Array.isArray(c.sx) ? c.sx : [c.sx])],
+      sx: [headerCellStyles, ...(Array.isArray(c.sx) ? <span class="branch-0 cbranch-no" title="branch not covered" >c.sx </span>: [c.sx])],
     }));
   }
-  const [headCells, setHeadCells] = <span class="cstat-no" title="statement not covered" >React.useState&lt;HeadCell[]&gt;(columnsToHeadCells(props.columns));</span>
+  const [headCells, setHeadCells] = React.useState&lt;HeadCell[]&gt;(columnsToHeadCells(props.columns));
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  return (
     &lt;TableHead&gt;
       &lt;TableRow id='table-header' sx={{ height: getTableRowHeight(density) }}&gt;
         {numSelected !== undefined &amp;&amp; rowCount !== undefined &amp;&amp; rowCount &gt; 0 &amp;&amp; onSelectAllClick &amp;&amp; (
@@ -307,8 +307,8 @@ export default function <span class="fstat-no" title="function not covered" >Enh
           &lt;/TableCell&gt;
         )}
         &lt;SortableContext items={headCells}&gt;
-          {headCells.map(<span class="fstat-no" title="function not covered" >(headCell, i) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >            return (</span>
+          {headCells.map((headCell, i) =&gt; {
+            return (
               &lt;TableHeaderItem
                 headCell={headCell}
                 order={order}
@@ -331,7 +331,7 @@ export default function <span class="fstat-no" title="function not covered" >Enh
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T20:09:19.355Z
+                at 2026-12-14T20:15:40.268Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
