@@ -4,8 +4,11 @@ set -euo pipefail
 .buildkite/scripts/install-deps.sh --node --tools
 
 echo "--- :yarn: Install dependencies"
-yarn install --frozen-lockfile --prefer-offline --network-timeout 100000
+yarn install --immutable
 git checkout -- package.json
+
+echo "--- :yarn: Generate strings"
+yarn generate-strings
 
 echo "--- :prettier: Check formatting"
 yarn prettier --check .
