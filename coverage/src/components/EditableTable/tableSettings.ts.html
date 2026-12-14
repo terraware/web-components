@@ -164,7 +164,25 @@
 <a name='L99'></a><a href='#L99'>99</a>
 <a name='L100'></a><a href='#L100'>100</a>
 <a name='L101'></a><a href='#L101'>101</a>
-<a name='L102'></a><a href='#L102'>102</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -203,12 +221,16 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">93x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">93x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -265,22 +287,29 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import type { ColumnFiltersState, ColumnOrderState, ColumnVisibilityState, SortingState } from '@tanstack/react-table';
-&nbsp;
-import { getColumnPinPosition, setColumnPinning, toPublicPinning } from './pinning';
-import type { EditableTableColumnPinning, EditableTableFilterSelectOption, EditableTableInstance } from './types';
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { getColumnPinPosition, setColumnPinning, toPublicPinning } from './pinning';
+import type {
+  EditableTableColumnFiltersState,
+  EditableTableColumnOrderState,
+  EditableTableColumnPinning,
+  EditableTableColumnVisibilityState,
+  EditableTableFilterSelectOption,
+  EditableTableInstance,
+  EditableTableRowData,
+  EditableTableSortingState,
+} from './types';
 &nbsp;
 export type { EditableTableInstance };
 &nbsp;
-export type EditableTableToolbarContext&lt;TData extends object&gt; = { table: EditableTableInstance&lt;TData&gt; };
+export type EditableTableToolbarContext&lt;TData extends EditableTableRowData&gt; = { table: EditableTableInstance&lt;TData&gt; };
 &nbsp;
 export type TableSettings = {
-  columnFilters: ColumnFiltersState;
-  columnOrder: ColumnOrderState;
+  columnFilters: EditableTableColumnFiltersState;
+  columnOrder: EditableTableColumnOrderState;
   columnPinning: EditableTableColumnPinning;
-  columnVisibility: ColumnVisibilityState;
+  columnVisibility: EditableTableColumnVisibilityState;
   globalFilter: string;
-  sorting: SortingState;
+  sorting: EditableTableSortingState;
 };
 &nbsp;
 export type TableSettingsColumn = {
@@ -303,19 +332,23 @@ const readSettings = (state: Partial&lt;TableSettings&gt;): TableSettings =&gt; 
   sorting: state.sorting ?? <span class="branch-1 cbranch-no" title="branch not covered" >[],</span>
 });
 &nbsp;
-export const getTableSettings = &lt;TData extends object&gt;(table: EditableTableInstance&lt;TData&gt;): TableSettings =&gt; {
+export const getTableSettings = &lt;TData extends EditableTableRowData&gt;(
+  table: EditableTableInstance&lt;TData&gt;
+): TableSettings =&gt; {
   const state = table.store.get();
 &nbsp;
   return readSettings({ ...state, columnPinning: toPublicPinning(state.columnPinning) });
 };
 &nbsp;
-export const getInitialTableSettings = &lt;TData extends object&gt;(table: EditableTableInstance&lt;TData&gt;): TableSettings =&gt;
+export const getInitialTableSettings = &lt;TData extends EditableTableRowData&gt;(
+  table: EditableTableInstance&lt;TData&gt;
+): TableSettings =&gt;
   readSettings({
     ...table.initialState,
     columnPinning: toPublicPinning(table.initialState.columnPinning),
   });
 &nbsp;
-export const applyTableSettings = &lt;TData extends object&gt;(
+export const applyTableSettings = &lt;TData extends EditableTableRowData&gt;(
   table: EditableTableInstance&lt;TData&gt;,
   settings: Partial&lt;TableSettings&gt;
 ): void =&gt; {
@@ -339,7 +372,7 @@ export const applyTableSettings = &lt;TData extends object&gt;(
   }
 };
 &nbsp;
-export const getTableColumns = &lt;TData extends object&gt;(
+export const getTableColumns = &lt;TData extends EditableTableRowData&gt;(
   table: EditableTableInstance&lt;TData&gt;,
   order: 'definition' | 'display'
 ): TableSettingsColumn[] =&gt;
@@ -354,7 +387,7 @@ export const getTableColumns = &lt;TData extends object&gt;(
     pinned: getColumnPinPosition(column),
   }));
 &nbsp;
-export const getVisibleTableColumns = &lt;TData extends object&gt;(
+export const getVisibleTableColumns = &lt;TData extends EditableTableRowData&gt;(
   table: EditableTableInstance&lt;TData&gt;
 ): TableSettingsColumn[] =&gt; {
   const columns = getTableColumns(table, 'display');
@@ -373,7 +406,7 @@ export const getVisibleTableColumns = &lt;TData extends object&gt;(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T17:55:41.285Z
+                at 2026-12-14T18:12:22.803Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">95.83% </span>
+                <span class="strong">96.15% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>23/24</span>
+                <span class='fraction'>25/26</span>
             </div>
         
             
@@ -178,7 +178,10 @@
 <a name='L113'></a><a href='#L113'>113</a>
 <a name='L114'></a><a href='#L114'>114</a>
 <a name='L115'></a><a href='#L115'>115</a>
-<a name='L116'></a><a href='#L116'>116</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -223,6 +226,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">298x</span>
 <span class="cline-any cline-yes">298x</span>
 <span class="cline-any cline-yes">298x</span>
@@ -278,18 +284,18 @@
 <span class="cline-any cline-yes">298x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">37x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">66x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">109x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">35x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">51x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -310,7 +316,7 @@ import {
 import { Box, BoxProps, IconButton, Tooltip } from '@mui/material';
 &nbsp;
 import { useStrings } from '../../strings';
-import { EditableTableInstance } from './types';
+import { EditableTableInstance, EditableTableRowData } from './types';
 &nbsp;
 type ToolbarState = {
   table: object;
@@ -334,10 +340,13 @@ export const EditableTableToolbarRoot = ({ value, ...props }: BoxProps &amp; { v
   &lt;/ToolbarContext.Provider&gt;
 );
 &nbsp;
-type ButtonProps&lt;TData extends object&gt; = { table: EditableTableInstance&lt;TData&gt; };
+type ButtonProps&lt;TData extends EditableTableRowData&gt; = { table: EditableTableInstance&lt;TData&gt; };
 type Action = 'globalFilter' | 'filters' | 'columns' | 'density' | 'fullScreen';
 &nbsp;
-const ToolbarButton = &lt;TData extends object&gt;({ table, action }: ButtonProps&lt;TData&gt; &amp; { action: Action }) =&gt; {
+const ToolbarButton = &lt;TData extends EditableTableRowData&gt;({
+  table,
+  action,
+}: ButtonProps&lt;TData&gt; &amp; { action: Action }) =&gt; {
   const state = useContext(ToolbarContext);
   const strings = useStrings();
   const registerColumnsButton = state?.registerColumnsButton;
@@ -393,19 +402,19 @@ const ToolbarButton = &lt;TData extends object&gt;({ table, action }: ButtonProp
   return action === 'columns' ? button : &lt;Tooltip title={label}&gt;{button}&lt;/Tooltip&gt;;
 };
 &nbsp;
-export const EditableTableToggleGlobalFilterButton = &lt;TData extends object&gt;(props: ButtonProps&lt;TData&gt;) =&gt; (
-  &lt;ToolbarButton {...props} action='globalFilter' /&gt;
-);
-export const EditableTableToggleFiltersButton = &lt;TData extends object&gt;(props: ButtonProps&lt;TData&gt;) =&gt; (
+export const EditableTableToggleGlobalFilterButton = &lt;TData extends EditableTableRowData&gt;(
+  props: ButtonProps&lt;TData&gt;
+) =&gt; &lt;ToolbarButton {...props} action='globalFilter' /&gt;;
+export const EditableTableToggleFiltersButton = &lt;TData extends EditableTableRowData&gt;(props: ButtonProps&lt;TData&gt;) =&gt; (
   &lt;ToolbarButton {...props} action='filters' /&gt;
 );
-export const EditableTableShowHideColumnsButton = &lt;TData extends object&gt;(props: ButtonProps&lt;TData&gt;) =&gt; (
+export const EditableTableShowHideColumnsButton = &lt;TData extends EditableTableRowData&gt;(props: ButtonProps&lt;TData&gt;) =&gt; (
   &lt;ToolbarButton {...props} action='columns' /&gt;
 );
-export const EditableTableToggleDensePaddingButton = &lt;TData extends object&gt;(props: ButtonProps&lt;TData&gt;) =&gt; (
-  &lt;ToolbarButton {...props} action='density' /&gt;
-);
-export const EditableTableToggleFullScreenButton = &lt;TData extends object&gt;(props: ButtonProps&lt;TData&gt;) =&gt; (
+export const EditableTableToggleDensePaddingButton = &lt;TData extends EditableTableRowData&gt;(
+  props: ButtonProps&lt;TData&gt;
+) =&gt; &lt;ToolbarButton {...props} action='density' /&gt;;
+export const EditableTableToggleFullScreenButton = &lt;TData extends EditableTableRowData&gt;(props: ButtonProps&lt;TData&gt;) =&gt; (
   &lt;ToolbarButton {...props} action='fullScreen' /&gt;
 );
 &nbsp;</pre></td></tr></table></pre>
@@ -415,7 +424,7 @@ export const EditableTableToggleFullScreenButton = &lt;TData extends object&gt;(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T17:55:41.285Z
+                at 2026-12-14T18:12:22.803Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

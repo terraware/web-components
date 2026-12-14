@@ -1838,7 +1838,12 @@
 <a name='L1773'></a><a href='#L1773'>1773</a>
 <a name='L1774'></a><a href='#L1774'>1774</a>
 <a name='L1775'></a><a href='#L1775'>1775</a>
-<a name='L1776'></a><a href='#L1776'>1776</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L1776'></a><a href='#L1776'>1776</a>
+<a name='L1777'></a><a href='#L1777'>1777</a>
+<a name='L1778'></a><a href='#L1778'>1778</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1943,7 +1948,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">19x</span>
 <span class="cline-any cline-yes">19x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -3711,8 +3715,11 @@ import type { EditableTableToolbarContext } from './tableSettings';
 import {
   EditableTableCell,
   EditableTableColumn,
+  EditableTableDensity,
   EditableTableInstance,
   EditableTableOptions,
+  EditableTableRowData,
+  EditableTableRowSelectionState,
   editableTableFeatures,
 } from './types';
 &nbsp;
@@ -3731,7 +3738,7 @@ export type {
 } from './types';
 &nbsp;
 type Callback&lt;TArgs, TResult&gt; = (args: TArgs) =&gt; TResult;
-type SelectionBannerContext&lt;TData extends object&gt; = {
+type SelectionBannerContext&lt;TData extends EditableTableRowData&gt; = {
   table: EditableTableInstance&lt;TData&gt;;
   selectedAlert: ReactNode;
   groupedAlert: null;
@@ -3742,10 +3749,9 @@ type DraftToolbarContext = {
   save: () =&gt; Promise&lt;void&gt;;
   cancel: () =&gt; void;
 };
-type Density = 'compact' | 'comfortable' | 'spacious';
 const densities = ['compact', 'comfortable', 'spacious'] as const;
 const selectionColumnId = 'mrt-row-select';
-const normalizeSelection = (selection: Record&lt;string, boolean&gt;): RowSelectionState =&gt;
+const normalizeSelection = (selection: EditableTableRowSelectionState): RowSelectionState =&gt;
   Object.fromEntries(
     Object.keys(selection)
       .filter((id) =&gt; selection[id])
@@ -3768,7 +3774,7 @@ const useToolbarState = &lt;T, TInitial&gt;(controlled: T | undefined, initial: 
   return [controlled ?? uncontrolled, update] as const;
 };
 &nbsp;
-export type EditableTableProps&lt;TData extends object&gt; = {
+export type EditableTableProps&lt;TData extends EditableTableRowData&gt; = {
   clearAllFiltersLabel: string;
   columns: EditableTableColumn&lt;TData&gt;[];
   data: TData[];
@@ -3792,8 +3798,8 @@ export type EditableTableProps&lt;TData extends object&gt; = {
   onShowColumnFiltersChange?: (show: boolean) =&gt; void;
   showGlobalFilter?: boolean;
   onShowGlobalFilterChange?: (show: boolean) =&gt; void;
-  density?: Density;
-  onDensityChange?: (density: Density) =&gt; void;
+  density?: EditableTableDensity;
+  onDensityChange?: (density: EditableTableDensity) =&gt; void;
   showDensityButton?: boolean;
   showFullScreenButton?: boolean;
   enableColumnPinning?: boolean;
@@ -3882,7 +3888,7 @@ const readFilters = (storageKey?: string): ColumnFiltersState | undefined =&gt; 
   }
 };
 &nbsp;
-const pinnedStyles = &lt;TData extends object&gt;(
+const pinnedStyles = &lt;TData extends EditableTableRowData&gt;(
   column: Column&lt;typeof editableTableFeatures, TData&gt;,
   theme: Theme,
   offsets: Record&lt;string, number&gt;
@@ -3940,7 +3946,7 @@ const ColumnActionMenuItem = ({
   &lt;/MenuItem&gt;
 );
 &nbsp;
-const ColumnFilter = &lt;TData extends object&gt;({
+const ColumnFilter = &lt;TData extends EditableTableRowData&gt;({
   column,
   definition,
 }: {
@@ -4081,7 +4087,7 @@ const ColumnFilter = &lt;TData extends object&gt;({
   );
 };
 &nbsp;
-const sameRow = &lt;TData extends object&gt;(previous: TData, next: TData) =&gt;
+const sameRow = &lt;TData extends EditableTableRowData&gt;(previous: TData, next: TData) =&gt;
   previous === next ||
   (Object.keys(previous).length === Object.keys(next).length &amp;&amp;
     (Object.keys(previous) as (keyof TData)[]).every(
@@ -4091,7 +4097,7 @@ const sameRow = &lt;TData extends object&gt;(previous: TData, next: TData) =&gt;
 const physicalColumnOrder = &lt;T,&gt;(start: T[], center: T[], end: T[], direction: Theme['direction']) =&gt;
   direction === 'rtl' ? [...end.toReversed(), ...center, ...start.toReversed()] : [...start, ...center, ...end];
 &nbsp;
-const EditableTable = &lt;TData extends object&gt;({
+const EditableTable = &lt;TData extends EditableTableRowData&gt;({
   clearAllFiltersLabel,
   columns: dataColumns,
   data,
@@ -5395,7 +5401,7 @@ export default EditableTable;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T17:55:41.285Z
+                at 2026-12-14T18:12:22.803Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
