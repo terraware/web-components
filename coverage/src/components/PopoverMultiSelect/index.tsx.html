@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/21</span>
+                <span class='fraction'>21/21</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/8</span>
+                <span class='fraction'>8/8</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/21</span>
+                <span class='fraction'>21/21</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -147,42 +147,42 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -211,43 +211,43 @@ export type PopoverMultiSelectProps = {
   setAnchorElement: (anchorEl: HTMLElement | null) =&gt; void;
 };
 &nbsp;
-export default function <span class="fstat-no" title="function not covered" >PopoverMultiSelect(</span>props: PopoverMultiSelectProps): JSX.Element {
-  const { anchorElement, initialSelection, menuAlign, onChange, sections, setAnchorElement } = <span class="cstat-no" title="statement not covered" >props;</span>
-  const [selection, setSelection] = <span class="cstat-no" title="statement not covered" >useState(initialSelection);</span>
-  const addToSelection = <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >(value: DropdownItem) =&gt; {</span></span>
-    const newSelection = <span class="cstat-no" title="statement not covered" >[...selection];</span>
-<span class="cstat-no" title="statement not covered" >    newSelection.push(value);</span>
-<span class="cstat-no" title="statement not covered" >    setSelection(newSelection);</span>
-<span class="cstat-no" title="statement not covered" >    onChange(newSelection);</span>
+export default function PopoverMultiSelect(props: PopoverMultiSelectProps): JSX.Element {
+  const { anchorElement, initialSelection, menuAlign, onChange, sections, setAnchorElement } = props;
+  const [selection, setSelection] = useState(initialSelection);
+  const addToSelection = (value: DropdownItem) =&gt; {
+    const newSelection = [...selection];
+    newSelection.push(value);
+    setSelection(newSelection);
+    onChange(newSelection);
   };
-  const removeFromSelection = <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >(index: number) =&gt; {</span></span>
-    const newSelection = <span class="cstat-no" title="statement not covered" >[...selection];</span>
-<span class="cstat-no" title="statement not covered" >    newSelection.splice(index, 1);</span>
-<span class="cstat-no" title="statement not covered" >    setSelection(newSelection);</span>
-<span class="cstat-no" title="statement not covered" >    onChange(newSelection);</span>
-  };
-&nbsp;
-  const iconSpacer = <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
-<span class="cstat-no" title="statement not covered" >    return &lt;div className='popover-multi-select__checkmark-spacer' /&gt;;</span>
+  const removeFromSelection = (index: number) =&gt; {
+    const newSelection = [...selection];
+    newSelection.splice(index, 1);
+    setSelection(newSelection);
+    onChange(newSelection);
   };
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  const iconSpacer = () =&gt; {
+    return &lt;div className='popover-multi-select__checkmark-spacer' /&gt;;
+  };
+&nbsp;
+  return (
     &lt;Popover
       sections={sections}
-      handleClick={<span class="fstat-no" title="function not covered" >(item) =&gt; {</span>
-        const itemIndex = selection.findIndex(<span class="fstat-no" title="function not covered" >(s) =&gt; <span class="cstat-no" title="statement not covered" >s === item.value)</span></span>;
-<span class="cstat-no" title="statement not covered" >        if (itemIndex &gt;= 0) {</span>
-<span class="cstat-no" title="statement not covered" >          removeFromSelection(itemIndex);</span>
+      handleClick={(item) =&gt; {
+        const itemIndex = selection.findIndex((s) =&gt; s === item.value);
+        if (itemIndex &gt;= 0) {
+          removeFromSelection(itemIndex);
         } else {
-<span class="cstat-no" title="statement not covered" >          addToSelection(item.value);</span>
+          addToSelection(item.value);
         }
       }}
       anchorElement={anchorElement}
       setAnchorElement={setAnchorElement}
-      itemRenderer={<span class="fstat-no" title="function not covered" >(item) =&gt; {</span>
-        const selected = selection.find(<span class="fstat-no" title="function not covered" >(s) =&gt; <span class="cstat-no" title="statement not covered" >s === item.value)</span></span>;
+      itemRenderer={(item) =&gt; {
+        const selected = selection.find((s) =&gt; s === item.value);
 &nbsp;
-<span class="cstat-no" title="statement not covered" >        return (</span>
+        return (
           &lt;&gt;
             {selected ? &lt;Icon name='checkmark' className='popover-multi-select__checkmark-selection' /&gt; : iconSpacer()}
             &lt;ListItemText&gt;{item.label}&lt;/ListItemText&gt;
@@ -265,7 +265,7 @@ export default function <span class="fstat-no" title="function not covered" >Pop
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T18:15:58.161Z
+                at 2026-12-14T19:47:59.436Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
