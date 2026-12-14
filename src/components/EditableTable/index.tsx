@@ -96,8 +96,11 @@ import type { EditableTableToolbarContext } from './tableSettings';
 import {
   EditableTableCell,
   EditableTableColumn,
+  EditableTableDensity,
   EditableTableInstance,
   EditableTableOptions,
+  EditableTableRowData,
+  EditableTableRowSelectionState,
   editableTableFeatures,
 } from './types';
 
@@ -116,7 +119,7 @@ export type {
 } from './types';
 
 type Callback<TArgs, TResult> = (args: TArgs) => TResult;
-type SelectionBannerContext<TData extends object> = {
+type SelectionBannerContext<TData extends EditableTableRowData> = {
   table: EditableTableInstance<TData>;
   selectedAlert: ReactNode;
   groupedAlert: null;
@@ -127,10 +130,9 @@ type DraftToolbarContext = {
   save: () => Promise<void>;
   cancel: () => void;
 };
-type Density = 'compact' | 'comfortable' | 'spacious';
 const densities = ['compact', 'comfortable', 'spacious'] as const;
 const selectionColumnId = 'mrt-row-select';
-const normalizeSelection = (selection: Record<string, boolean>): RowSelectionState =>
+const normalizeSelection = (selection: EditableTableRowSelectionState): RowSelectionState =>
   Object.fromEntries(
     Object.keys(selection)
       .filter((id) => selection[id])
@@ -153,7 +155,7 @@ const useToolbarState = <T, TInitial>(controlled: T | undefined, initial: TIniti
   return [controlled ?? uncontrolled, update] as const;
 };
 
-export type EditableTableProps<TData extends object> = {
+export type EditableTableProps<TData extends EditableTableRowData> = {
   clearAllFiltersLabel: string;
   columns: EditableTableColumn<TData>[];
   data: TData[];
@@ -177,8 +179,8 @@ export type EditableTableProps<TData extends object> = {
   onShowColumnFiltersChange?: (show: boolean) => void;
   showGlobalFilter?: boolean;
   onShowGlobalFilterChange?: (show: boolean) => void;
-  density?: Density;
-  onDensityChange?: (density: Density) => void;
+  density?: EditableTableDensity;
+  onDensityChange?: (density: EditableTableDensity) => void;
   showDensityButton?: boolean;
   showFullScreenButton?: boolean;
   enableColumnPinning?: boolean;
@@ -267,7 +269,7 @@ const readFilters = (storageKey?: string): ColumnFiltersState | undefined => {
   }
 };
 
-const pinnedStyles = <TData extends object>(
+const pinnedStyles = <TData extends EditableTableRowData>(
   column: Column<typeof editableTableFeatures, TData>,
   theme: Theme,
   offsets: Record<string, number>
@@ -325,7 +327,7 @@ const ColumnActionMenuItem = ({
   </MenuItem>
 );
 
-const ColumnFilter = <TData extends object>({
+const ColumnFilter = <TData extends EditableTableRowData>({
   column,
   definition,
 }: {
@@ -466,7 +468,7 @@ const ColumnFilter = <TData extends object>({
   );
 };
 
-const sameRow = <TData extends object>(previous: TData, next: TData) =>
+const sameRow = <TData extends EditableTableRowData>(previous: TData, next: TData) =>
   previous === next ||
   (Object.keys(previous).length === Object.keys(next).length &&
     (Object.keys(previous) as (keyof TData)[]).every(
@@ -476,7 +478,7 @@ const sameRow = <TData extends object>(previous: TData, next: TData) =>
 const physicalColumnOrder = <T,>(start: T[], center: T[], end: T[], direction: Theme['direction']) =>
   direction === 'rtl' ? [...end.toReversed(), ...center, ...start.toReversed()] : [...start, ...center, ...end];
 
-const EditableTable = <TData extends object>({
+const EditableTable = <TData extends EditableTableRowData>({
   clearAllFiltersLabel,
   columns: dataColumns,
   data,

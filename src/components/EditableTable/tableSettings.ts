@@ -1,19 +1,26 @@
-import type { ColumnFiltersState, ColumnOrderState, ColumnVisibilityState, SortingState } from '@tanstack/react-table';
-
 import { getColumnPinPosition, setColumnPinning, toPublicPinning } from './pinning';
-import type { EditableTableColumnPinning, EditableTableFilterSelectOption, EditableTableInstance } from './types';
+import type {
+  EditableTableColumnFiltersState,
+  EditableTableColumnOrderState,
+  EditableTableColumnPinning,
+  EditableTableColumnVisibilityState,
+  EditableTableFilterSelectOption,
+  EditableTableInstance,
+  EditableTableRowData,
+  EditableTableSortingState,
+} from './types';
 
 export type { EditableTableInstance };
 
-export type EditableTableToolbarContext<TData extends object> = { table: EditableTableInstance<TData> };
+export type EditableTableToolbarContext<TData extends EditableTableRowData> = { table: EditableTableInstance<TData> };
 
 export type TableSettings = {
-  columnFilters: ColumnFiltersState;
-  columnOrder: ColumnOrderState;
+  columnFilters: EditableTableColumnFiltersState;
+  columnOrder: EditableTableColumnOrderState;
   columnPinning: EditableTableColumnPinning;
-  columnVisibility: ColumnVisibilityState;
+  columnVisibility: EditableTableColumnVisibilityState;
   globalFilter: string;
-  sorting: SortingState;
+  sorting: EditableTableSortingState;
 };
 
 export type TableSettingsColumn = {
@@ -36,19 +43,23 @@ const readSettings = (state: Partial<TableSettings>): TableSettings => ({
   sorting: state.sorting ?? [],
 });
 
-export const getTableSettings = <TData extends object>(table: EditableTableInstance<TData>): TableSettings => {
+export const getTableSettings = <TData extends EditableTableRowData>(
+  table: EditableTableInstance<TData>
+): TableSettings => {
   const state = table.store.get();
 
   return readSettings({ ...state, columnPinning: toPublicPinning(state.columnPinning) });
 };
 
-export const getInitialTableSettings = <TData extends object>(table: EditableTableInstance<TData>): TableSettings =>
+export const getInitialTableSettings = <TData extends EditableTableRowData>(
+  table: EditableTableInstance<TData>
+): TableSettings =>
   readSettings({
     ...table.initialState,
     columnPinning: toPublicPinning(table.initialState.columnPinning),
   });
 
-export const applyTableSettings = <TData extends object>(
+export const applyTableSettings = <TData extends EditableTableRowData>(
   table: EditableTableInstance<TData>,
   settings: Partial<TableSettings>
 ): void => {
@@ -72,7 +83,7 @@ export const applyTableSettings = <TData extends object>(
   }
 };
 
-export const getTableColumns = <TData extends object>(
+export const getTableColumns = <TData extends EditableTableRowData>(
   table: EditableTableInstance<TData>,
   order: 'definition' | 'display'
 ): TableSettingsColumn[] =>
@@ -87,7 +98,7 @@ export const getTableColumns = <TData extends object>(
     pinned: getColumnPinPosition(column),
   }));
 
-export const getVisibleTableColumns = <TData extends object>(
+export const getVisibleTableColumns = <TData extends EditableTableRowData>(
   table: EditableTableInstance<TData>
 ): TableSettingsColumn[] => {
   const columns = getTableColumns(table, 'display');

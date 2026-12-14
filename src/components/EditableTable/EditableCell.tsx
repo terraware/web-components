@@ -3,15 +3,15 @@ import React, { useRef, useState } from 'react';
 import { Alert, Box, MenuItem, TextField } from '@mui/material';
 
 import { useStrings } from '../../strings';
-import { EditableTableCell, EditableTableColumn } from './types';
+import { EditableTableCell, EditableTableColumn, EditableTableRowData } from './types';
 
-type Props<TData extends object> = {
+type Props<TData extends EditableTableRowData> = {
   cell: EditableTableCell<TData>;
   column: EditableTableColumn<TData>;
   onClose: () => void;
 };
 
-const EditableCell = <TData extends object>({ cell, column, onClose }: Props<TData>) => {
+const EditableCell = <TData extends EditableTableRowData>({ cell, column, onClose }: Props<TData>) => {
   const strings = useStrings();
   const [value, setValue] = useState(() => cell.getValue<string | number | null>() ?? '');
   const [isSaving, setIsSaving] = useState(false);
