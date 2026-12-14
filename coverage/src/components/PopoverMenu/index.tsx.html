@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/11</span>
+                <span class='fraction'>11/11</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">75% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>3/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/11</span>
+                <span class='fraction'>11/11</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -164,24 +164,24 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -232,7 +232,7 @@ export type PopoverMenuProps = {
   selectedValue?: any;
 };
 &nbsp;
-export default function <span class="fstat-no" title="function not covered" >PopoverMenu(</span>{
+export default function PopoverMenu({
   anchor,
   container,
   menuSections,
@@ -240,24 +240,24 @@ export default function <span class="fstat-no" title="function not covered" >Pop
   showChevron = true,
   selectedValue,
 }: PopoverMenuProps): JSX.Element {
-  const theme = <span class="cstat-no" title="statement not covered" >useTheme();</span>
-  const [anchorEl, setAnchorEl] = <span class="cstat-no" title="statement not covered" >useState&lt;null | HTMLElement&gt;(null);</span>
+  const theme = useTheme();
+  const [anchorEl, setAnchorEl] = useState&lt;null | HTMLElement&gt;(null);
 &nbsp;
-  const handleClick = <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >(event: React.MouseEvent&lt;HTMLElement&gt;) =&gt; {</span></span>
-<span class="cstat-no" title="statement not covered" >    setAnchorEl(event.currentTarget);</span>
+  const handleClick = (event: React.MouseEvent&lt;HTMLElement&gt;) =&gt; {
+    setAnchorEl(event.currentTarget);
   };
-  const handleClose = <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
-<span class="cstat-no" title="statement not covered" >    setAnchorEl(null);</span>
+  const handleClose = () =&gt; {
+    setAnchorEl(null);
   };
 &nbsp;
-  const onItemClick = <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >(selectedItem: DropdownItem) =&gt; {</span></span>
-<span class="cstat-no" title="statement not covered" >    if (onClick) {</span>
-<span class="cstat-no" title="statement not covered" >      onClick(selectedItem);</span>
+  const onItemClick = (selectedItem: DropdownItem) =&gt; {
+    <span class="missing-if-branch" title="else path not taken" >E</span>if (onClick) {
+      onClick(selectedItem);
     }
-<span class="cstat-no" title="statement not covered" >    handleClose();</span>
+    handleClose();
   };
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  return (
     &lt;div&gt;
       &lt;IconButton
         onClick={handleClick}
@@ -298,7 +298,7 @@ export default function <span class="fstat-no" title="function not covered" >Pop
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T19:49:45.241Z
+                at 2026-12-14T20:06:56.077Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
