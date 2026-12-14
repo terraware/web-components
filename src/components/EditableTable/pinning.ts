@@ -1,6 +1,11 @@
 import { Column, ColumnPinningState, Updater, functionalUpdate } from '@tanstack/react-table';
 
-import { EditableTableColumnPinning, EditableTableInstance, editableTableFeatures } from './types';
+import {
+  EditableTableColumnPinning,
+  EditableTableInstance,
+  EditableTableRowData,
+  editableTableFeatures,
+} from './types';
 
 export const toInternalPinning = (pinning: EditableTableColumnPinning): ColumnPinningState => ({
   start: pinning.left ?? [],
@@ -12,17 +17,17 @@ export const toPublicPinning = (pinning: ColumnPinningState): EditableTableColum
   right: pinning.end,
 });
 
-export const getColumnPinning = <TData extends object>(
+export const getColumnPinning = <TData extends EditableTableRowData>(
   table: EditableTableInstance<TData>
 ): EditableTableColumnPinning => toPublicPinning(table.store.get().columnPinning);
 
-export const setColumnPinning = <TData extends object>(
+export const setColumnPinning = <TData extends EditableTableRowData>(
   table: EditableTableInstance<TData>,
   updater: Updater<EditableTableColumnPinning>
 ): void =>
   table.setColumnPinning((previous) => toInternalPinning(functionalUpdate(updater, toPublicPinning(previous))));
 
-export const getColumnPinPosition = <TData extends object>(
+export const getColumnPinPosition = <TData extends EditableTableRowData>(
   column: Column<typeof editableTableFeatures, TData>
 ): 'left' | 'right' | false => {
   const position = column.getIsPinned();

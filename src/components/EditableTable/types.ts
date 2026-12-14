@@ -3,6 +3,12 @@ import { ReactNode } from 'react';
 import {
   Cell,
   ColumnDef,
+  ColumnFiltersState,
+  ColumnOrderState,
+  ColumnVisibilityState,
+  FilterFn,
+  PaginationState,
+  SortingState,
   Table,
   TableOptions,
   Updater,
@@ -52,12 +58,25 @@ export const editableTableFeatures = tableFeatures({
 });
 
 type Features = typeof editableTableFeatures;
-export type EditableTableCell<TData extends object> = Cell<Features, TData>;
-export type EditableTableInstance<TData extends object> = Table<Features, TData>;
+export type EditableTableRowData = Record<string, any>;
+export type EditableTableColumnFiltersState = ColumnFiltersState;
+export type EditableTableColumnOrderState = ColumnOrderState;
+export type EditableTableColumnVisibilityState = ColumnVisibilityState;
+export type EditableTableDensity = 'compact' | 'comfortable' | 'spacious';
+export type EditableTablePaginationState = PaginationState;
+export type EditableTableRowSelectionState = Record<string, boolean>;
+export type EditableTableSortingState = SortingState;
+export type EditableTableCell<TData extends EditableTableRowData> = Cell<Features, TData>;
+export type EditableTableInstance<TData extends EditableTableRowData> = Table<Features, TData>;
 export type EditableTableColumnPinning = { left?: string[]; right?: string[] };
-type RowSelection = Record<string, boolean>;
+export type EditableTableColumnFilterFn<TData extends EditableTableRowData> = (
+  row: TData,
+  columnId: string,
+  filterValue: any
+) => boolean;
+export type EditableTableGlobalFilterFn<TData extends EditableTableRowData> = FilterFn<Features, TData>;
 
-export type EditableTableOptions<TData extends object> = Partial<
+export type EditableTableOptions<TData extends EditableTableRowData> = Partial<
   Omit<
     TableOptions<Features, TData>,
     'features' | 'columns' | 'data' | 'initialState' | 'state' | 'onColumnPinningChange' | 'onRowSelectionChange'
@@ -65,19 +84,19 @@ export type EditableTableOptions<TData extends object> = Partial<
 > & {
   initialState?: Omit<NonNullable<TableOptions<Features, TData>['initialState']>, 'columnPinning' | 'rowSelection'> & {
     columnPinning?: EditableTableColumnPinning;
-    rowSelection?: RowSelection;
+    rowSelection?: EditableTableRowSelectionState;
   };
   state?: Omit<NonNullable<TableOptions<Features, TData>['state']>, 'columnPinning' | 'rowSelection'> & {
     columnPinning?: EditableTableColumnPinning;
-    rowSelection?: RowSelection;
+    rowSelection?: EditableTableRowSelectionState;
   };
   onColumnPinningChange?: (updater: Updater<EditableTableColumnPinning>) => void;
-  onRowSelectionChange?: (updater: Updater<RowSelection>) => void;
+  onRowSelectionChange?: (updater: Updater<EditableTableRowSelectionState>) => void;
   enableSelectAll?: boolean;
   selectAllMode?: 'page' | 'all';
 };
 
-export type EditableTableCellContext<TData extends object> = {
+export type EditableTableCellContext<TData extends EditableTableRowData> = {
   cell: { getValue: () => unknown };
   row: { original: TData };
   column: { id: string };
@@ -87,13 +106,13 @@ export type EditableTableCellContext<TData extends object> = {
   renderedCellValue?: ReactNode;
 };
 
-export type EditableTableEditContext<TData extends object> = EditableTableCellContext<TData> & {
+export type EditableTableEditContext<TData extends EditableTableRowData> = EditableTableCellContext<TData> & {
   save: (value: unknown) => Promise<void>;
   cancel: () => void;
   isSaving: boolean;
 };
 
-export type EditableTableDraftCellContext<TData extends object> = {
+export type EditableTableDraftCellContext<TData extends EditableTableRowData> = {
   row: { id: 'mrt-row-create'; original: TData };
   column: { id: string };
   isEditing: true;
@@ -103,7 +122,7 @@ export type EditableTableDraftCellContext<TData extends object> = {
 
 type Renderer<TContext, TResult = ReactNode> = { render(context: TContext): TResult }['render'];
 
-export type ColumnEditConfig<TData extends object> = {
+export type ColumnEditConfig<TData extends EditableTableRowData> = {
   /** Function to call when a cell value is saved (on blur) */
   onSave?: (row: TData, value: any, columnId: string) => void | Promise<void>;
   /** Edit variant: 'text' (default), 'select', or 'custom' */
@@ -114,7 +133,7 @@ export type ColumnEditConfig<TData extends object> = {
   customEditComponent?: Renderer<EditableTableEditContext<TData>>;
 };
 
-export type EditableTableColumn<TData extends object> = {
+export type EditableTableColumn<TData extends EditableTableRowData> = {
   id: string;
   /** Column header text */
   header: string;
@@ -143,7 +162,7 @@ export type EditableTableColumn<TData extends object> = {
   /** Options for select/multi-select filters */
   filterSelectOptions?: EditableTableFilterSelectOption[];
   /** Custom filter function */
-  filterFn?: 'fuzzy' | 'between' | 'arrIncludesSome' | ((row: TData, columnId: string, filterValue: any) => boolean);
+  filterFn?: 'fuzzy' | 'between' | 'arrIncludesSome' | EditableTableColumnFilterFn<TData>;
   /** Custom sorting function */
   sortingFn?: ColumnDef<Features, TData>['sortFn'];
   sortFn?: ColumnDef<Features, TData>['sortFn'];

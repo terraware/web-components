@@ -15,7 +15,7 @@ import {
 import { Box, BoxProps, IconButton, Tooltip } from '@mui/material';
 
 import { useStrings } from '../../strings';
-import { EditableTableInstance } from './types';
+import { EditableTableInstance, EditableTableRowData } from './types';
 
 type ToolbarState = {
   table: object;
@@ -39,10 +39,13 @@ export const EditableTableToolbarRoot = ({ value, ...props }: BoxProps & { value
   </ToolbarContext.Provider>
 );
 
-type ButtonProps<TData extends object> = { table: EditableTableInstance<TData> };
+type ButtonProps<TData extends EditableTableRowData> = { table: EditableTableInstance<TData> };
 type Action = 'globalFilter' | 'filters' | 'columns' | 'density' | 'fullScreen';
 
-const ToolbarButton = <TData extends object>({ table, action }: ButtonProps<TData> & { action: Action }) => {
+const ToolbarButton = <TData extends EditableTableRowData>({
+  table,
+  action,
+}: ButtonProps<TData> & { action: Action }) => {
   const state = useContext(ToolbarContext);
   const strings = useStrings();
   const registerColumnsButton = state?.registerColumnsButton;
@@ -98,18 +101,18 @@ const ToolbarButton = <TData extends object>({ table, action }: ButtonProps<TDat
   return action === 'columns' ? button : <Tooltip title={label}>{button}</Tooltip>;
 };
 
-export const EditableTableToggleGlobalFilterButton = <TData extends object>(props: ButtonProps<TData>) => (
-  <ToolbarButton {...props} action='globalFilter' />
-);
-export const EditableTableToggleFiltersButton = <TData extends object>(props: ButtonProps<TData>) => (
+export const EditableTableToggleGlobalFilterButton = <TData extends EditableTableRowData>(
+  props: ButtonProps<TData>
+) => <ToolbarButton {...props} action='globalFilter' />;
+export const EditableTableToggleFiltersButton = <TData extends EditableTableRowData>(props: ButtonProps<TData>) => (
   <ToolbarButton {...props} action='filters' />
 );
-export const EditableTableShowHideColumnsButton = <TData extends object>(props: ButtonProps<TData>) => (
+export const EditableTableShowHideColumnsButton = <TData extends EditableTableRowData>(props: ButtonProps<TData>) => (
   <ToolbarButton {...props} action='columns' />
 );
-export const EditableTableToggleDensePaddingButton = <TData extends object>(props: ButtonProps<TData>) => (
-  <ToolbarButton {...props} action='density' />
-);
-export const EditableTableToggleFullScreenButton = <TData extends object>(props: ButtonProps<TData>) => (
+export const EditableTableToggleDensePaddingButton = <TData extends EditableTableRowData>(
+  props: ButtonProps<TData>
+) => <ToolbarButton {...props} action='density' />;
+export const EditableTableToggleFullScreenButton = <TData extends EditableTableRowData>(props: ButtonProps<TData>) => (
   <ToolbarButton {...props} action='fullScreen' />
 );
