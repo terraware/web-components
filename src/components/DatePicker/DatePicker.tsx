@@ -152,12 +152,12 @@ export default function DatePicker(props: Props): JSX.Element {
                   },
                 },
                 helperText: props.errorText ? (
-                  <div className='textfield-error-text-container'>
+                  <span className='textfield-error-text-container'>
                     <Icon name='error' className='textfield-error-text--icon' />
                     <label htmlFor={props.id} className='textfield-error-text'>
                       {props.errorText}
                     </label>
-                  </div>
+                  </span>
                 ) : (
                   props.helperText
                 ),
@@ -199,12 +199,12 @@ export default function DatePicker(props: Props): JSX.Element {
                   },
                 },
                 helperText: props.errorText ? (
-                  <div className='textfield-error-text-container'>
+                  <span className='textfield-error-text-container'>
                     <Icon name='error' className='textfield-error-text--icon' />
                     <label htmlFor={props.id} className='textfield-error-text'>
                       {props.errorText}
                     </label>
-                  </div>
+                  </span>
                 ) : (
                   props.helperText
                 ),

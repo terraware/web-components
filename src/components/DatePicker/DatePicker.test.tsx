@@ -16,6 +16,14 @@ const renderDatePicker = (defaultTimeZone?: string) =>
     />
   );
 
+test.each([false, true])('describes the input with its error when showTime is %s', (showTime) => {
+  const { getByRole } = render(
+    <DatePicker aria-label='date' id='date' label='Date' errorText='Invalid date' showTime={showTime} />
+  );
+
+  expect(getByRole('textbox')).toHaveAccessibleDescription('Invalid date');
+});
+
 test('leaves the Luxon default zone unchanged', () => {
   const originalZone = Settings.defaultZone;
 
