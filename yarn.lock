@@ -2998,6 +2998,9 @@ __metadata:
     react: ^19.0.0
     react-dom: ^19.0.0
     react-map-gl: ^8.0.4
+  dependenciesMeta:
+    swc-plugin-coverage-instrument:
+      unplugged: true
   languageName: unknown
   linkType: soft
 

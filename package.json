@@ -152,5 +152,10 @@
     "wrap-ansi": "10.0.2",
     "string-width": "9.0.0"
   },
+  "dependenciesMeta": {
+    "swc-plugin-coverage-instrument": {
+      "unplugged": true
+    }
+  },
   "packageManager": "yarn@4.19.0"
 }
