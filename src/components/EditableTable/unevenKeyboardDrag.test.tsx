@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import EditableTable from '.';
@@ -27,7 +27,7 @@ test.each([false, true])('steps a wide header to its narrow neighbour and back (
       return { x, y: 0, left: x, right: x + width, top: 0, bottom: 50, width, height: 50, toJSON: () => ({}) };
     };
   });
-  screen.getByLabelText('Drag column: Name').focus();
+  act(() => screen.getByLabelText('Drag column: Name').focus());
   await user.keyboard(rtl ? '[Space][ArrowLeft]' : '[Space][ArrowRight]');
   const boundary = new KeyboardEvent('keydown', {
     key: rtl ? 'ArrowLeft' : 'ArrowRight',
@@ -39,7 +39,7 @@ test.each([false, true])('steps a wide header to its narrow neighbour and back (
   expect(boundary.defaultPrevented).toBe(true);
   await user.keyboard('[Space]');
   await waitFor(() => expect(screen.getAllByRole('columnheader')[0]).toHaveTextContent('Count'));
-  screen.getByLabelText('Drag column: Name').focus();
+  act(() => screen.getByLabelText('Drag column: Name').focus());
   await user.keyboard(rtl ? '[Space][ArrowRight][Space]' : '[Space][ArrowLeft][Space]');
   await waitFor(() => expect(screen.getAllByRole('columnheader')[0]).toHaveTextContent('Name'));
   expect(screen.queryByTestId('column-drag-overlay')).not.toBeInTheDocument();

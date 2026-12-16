@@ -176,7 +176,7 @@ test.each(['left', 'right'] as const)(
       );
     };
     const dragColumn = async (column: string, id: string, direction: string, targetId: string) => {
-      within(screen.getByRole('menu')).getByLabelText(`Drag column: ${column}`).focus();
+      act(() => within(screen.getByRole('menu')).getByLabelText(`Drag column: ${column}`).focus());
       await user.keyboard('[Space]');
       await screen.findByText(`Draggable item ${id} was moved over droppable area ${id}.`);
       await user.keyboard(direction);
@@ -378,7 +378,7 @@ test.each([
       toJSON: () => ({}),
     });
   });
-  screen.getByLabelText('Drag column: Name').focus();
+  act(() => screen.getByLabelText('Drag column: Name').focus());
   await user.keyboard('[Space]');
   expect(screen.getByTestId('column-drag-overlay')).toHaveTextContent('Name');
   expect(headers[0]).toHaveStyle({ borderLeft: '1px dashed #9e9e9e', borderTop: '1px dashed #9e9e9e' });
@@ -417,7 +417,7 @@ test('keeps the first data column in place when dragged toward the selection col
   screen.getAllByRole('columnheader').forEach((header, index) => {
     header.getBoundingClientRect = () => new DOMRect(index * 200, 0, 200, 50);
   });
-  screen.getByLabelText('Drag column: Name').focus();
+  act(() => screen.getByLabelText('Drag column: Name').focus());
   await user.keyboard('[Space][ArrowLeft][Space]');
   expect(screen.getAllByRole('columnheader')[1]).toHaveTextContent('Name');
 });
@@ -1019,7 +1019,7 @@ test('resets column order and hides columns using the column manager', async () 
   const reset = screen.getByRole('button', { name: 'Reset order' });
   expect(reset).toBeDisabled();
   positionManagerRows();
-  within(screen.getByRole('menu')).getByLabelText('Drag column: Name').focus();
+  act(() => within(screen.getByRole('menu')).getByLabelText('Drag column: Name').focus());
   await user.keyboard('[Space][ArrowDown][Space]');
   expect(screen.getAllByRole('columnheader', { hidden: true }).map((header) => header.textContent)).toEqual([
     'Count',
@@ -1208,7 +1208,7 @@ test('focuses the draft and leaves it available for retry after a failed save', 
   expect(onSave).toHaveBeenCalledWith({ id: 'new', name: 'Oak', count: 0 });
   expect(input).toBeDisabled();
   expect(save).toBeDisabled();
-  await act(() => rejectSave(new Error('Failed to save')));
+  await act(async () => rejectSave(new Error('Failed to save')));
   expect(screen.getByRole('alert')).toHaveTextContent(getStrings().UNABLE_TO_SAVE_CHANGES_PLEASE_TRY_AGAIN);
   expect(input).toHaveValue('Oak');
   expect(save).toBeEnabled();

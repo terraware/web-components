@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import EditableTable from '.';
@@ -27,7 +27,7 @@ test('Escape cancels a keyboard manager drag before closing the menu', async () 
       item.scrollIntoView = rs.fn();
     });
   const handle = within(menu).getByLabelText('Drag column: Name');
-  handle.focus();
+  act(() => handle.focus());
   await user.keyboard('[Space]');
   expect(screen.getByTestId('column-drag-overlay')).toBeInTheDocument();
   await user.keyboard('[Escape]');
@@ -43,7 +43,7 @@ test('Escape cancels a keyboard manager drag before closing the menu', async () 
     .forEach((item) => {
       item.scrollIntoView = rs.fn();
     });
-  within(screen.getByRole('menu')).getByLabelText('Drag column: Name').focus();
+  act(() => within(screen.getByRole('menu')).getByLabelText('Drag column: Name').focus());
   await user.keyboard('[Space]');
   expect(screen.getByTestId('column-drag-overlay')).toBeInTheDocument();
   await user.keyboard('[Escape]');
