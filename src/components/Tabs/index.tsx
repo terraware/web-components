@@ -1,7 +1,6 @@
-import React, { type JSX, useEffect, useMemo, useState } from 'react';
+import React, { type JSX, useEffect, useId, useMemo, useState } from 'react';
 
-import { TabContext, TabList, TabPanel } from '@mui/lab';
-import { Box, Tab as MuiTab, SxProps, Theme, Tooltip, useTheme } from '@mui/material';
+import { Box, Tab as MuiTab, Tabs as MuiTabs, SxProps, Theme, Tooltip, styled, useTheme } from '@mui/material';
 
 import { useDeviceInfo } from '../../utils';
 import Icon from '../Icon/Icon';
@@ -26,6 +25,10 @@ export type TabsProps = {
   sx?: SxProps;
 };
 
+const TabPanel = styled('div', { name: 'MuiTabPanel', slot: 'Root' })(({ theme }) => ({
+  padding: theme.spacing(3),
+}));
+
 const Tabs = ({
   activeTab,
   children,
@@ -36,6 +39,7 @@ const Tabs = ({
   sx,
 }: TabsProps): JSX.Element => {
   const [selectedTab, setSelectedTab] = useState<string>(activeTab ?? tabs[0]?.id ?? '');
+  const idPrefix = useId();
   const theme = useTheme();
   const { isMobile } = useDeviceInfo();
 
@@ -101,8 +105,10 @@ const Tabs = ({
         const muiTab = (
           <MuiTab
             key={index}
+            aria-controls={`${idPrefix}-P-${tab.id}`}
             disabled={tab.disabled}
             icon={tab.icon ? <Icon name={tab.icon} /> : undefined}
+            id={`${idPrefix}-T-${tab.id}`}
             label={
               <>
                 {tab.label}
@@ -126,34 +132,43 @@ const Tabs = ({
           muiTab
         );
       }),
-    [tabs]
+    [idPrefix, tabs]
   );
 
   return (
     <Box sx={{ width: '100%', ...sx }}>
-      <TabContext value={selectedTab}>
-        <Box sx={tabHeaderProps} className='tab-header'>
-          <TabList
-            onChange={(unused, value: string) => setTab(value)}
-            sx={{ minHeight: theme.spacing(4.5) }}
-            TabIndicatorProps={{
+      <Box sx={tabHeaderProps} className='tab-header'>
+        <MuiTabs
+          onChange={(unused, value: string) => setTab(value)}
+          sx={{ minHeight: theme.spacing(4.5) }}
+          slotProps={{
+            indicator: {
               style: {
                 background: theme.palette.TwClrBgBrand,
                 height: '4px',
               },
-            }}
-            variant={'scrollable'}
-          >
-            {renderedTabs}
-          </TabList>
-        </Box>
-        {children}
-        {tabs.map((tab, index) => (
-          <TabPanel key={index} sx={tabPanelStyles} value={tab.id}>
-            {tab.children}
-          </TabPanel>
-        ))}
-      </TabContext>
+            },
+          }}
+          value={selectedTab}
+          variant={'scrollable'}
+        >
+          {renderedTabs}
+        </MuiTabs>
+      </Box>
+      {children}
+      {tabs.map((tab, index) => (
+        <TabPanel
+          key={index}
+          aria-labelledby={`${idPrefix}-T-${tab.id}`}
+          className='MuiTabPanel-root'
+          hidden={tab.id !== selectedTab}
+          id={`${idPrefix}-P-${tab.id}`}
+          role='tabpanel'
+          sx={tabPanelStyles}
+        >
+          {tab.id === selectedTab && tab.children}
+        </TabPanel>
+      ))}
     </Box>
   );
 };

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { ReactRenderer } from '@storybook/react';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import type { PreviewWeb } from 'storybook/preview-api';
 
 type PreviewWindow = Window & { __STORYBOOK_PREVIEW__?: PreviewWeb<ReactRenderer> };
@@ -9,10 +10,12 @@ const index = JSON.parse(readFileSync('public/index.json', 'utf8')) as {
   entries: Record<string, { id: string; type: string; tags: string[] }>;
 };
 
+const require = createRequire(`${process.cwd()}/`);
+
 const fontFiles = new Map(
   [400, 500, 600].map((weight) => [
     `/screenshot-fonts/inter-${weight}.woff2`,
-    `node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff2`,
+    require.resolve(`@fontsource/inter/files/inter-latin-${weight}-normal.woff2`),
   ])
 );
 const fontCss = [400, 500, 600]
@@ -120,7 +123,7 @@ for (const story of Object.values(index.entries)) {
       }, story.id)
     ).toEqual([]);
     await page.waitForLoadState('networkidle');
-    if (['editable-table--with-top-toolbar', 'editable-table-v2--with-top-toolbar'].includes(story.id)) {
+    if (story.id === 'editable-table--with-top-toolbar') {
       await expect(page.getByRole('button', { name: 'Export', exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Toggle full screen', exact: true })).toBeVisible();
     }
@@ -141,7 +144,7 @@ for (const story of Object.values(index.entries)) {
         )
       )
     ).toBe(true);
-    if (['editable-table--with-top-toolbar', 'editable-table-v2--with-top-toolbar'].includes(story.id)) {
+    if (story.id === 'editable-table--with-top-toolbar') {
       await page.getByRole('button', { name: /^(Columns|Show\/Hide columns)$/ }).click();
       const menu = page.getByRole('menu');
       await expect(menu.getByLabel('Name', { exact: true })).toBeChecked();
@@ -149,18 +152,14 @@ for (const story of Object.values(index.entries)) {
       const showAll = menu.getByRole('button', { name: 'Show all', exact: true });
       const previousStudies = menu.getByRole('switch', { name: 'Previous Studies' });
       await expect(showAll).toBeDisabled();
-      if (story.id === 'editable-table-v2--with-top-toolbar') {
-        await previousStudies.click();
-        await expect(showAll).toBeEnabled();
-        await page.mouse.move(0, 0);
-        await menu.evaluate(async (element) => {
-          await Promise.allSettled(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
-        });
-      }
+      await previousStudies.click();
+      await expect(showAll).toBeEnabled();
+      await page.mouse.move(0, 0);
+      await menu.evaluate(async (element) => {
+        await Promise.allSettled(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
+      });
       await expect(menu).toHaveScreenshot(`${story.id}-column-manager.png`);
-      if (story.id === 'editable-table-v2--with-top-toolbar') {
-        await previousStudies.click();
-      }
+      await previousStudies.click();
       await page.keyboard.press('Escape');
       await expect(menu).not.toBeVisible();
     }
@@ -245,7 +244,7 @@ for (const story of Object.values(index.entries)) {
       caret: 'hide',
       maxDiffPixelRatio: 0.001,
     });
-    if (['editable-table--with-pinned-columns', 'editable-table-v2--with-pinned-columns'].includes(story.id)) {
+    if (story.id === 'editable-table--with-pinned-columns') {
       const container = page.locator('.MuiTableContainer-root');
       const pinnedHeaders = ['Name', 'Previous Studies'].map((name) =>
         page.getByRole('columnheader', { name: new RegExp(`^${name}`) })
@@ -268,7 +267,7 @@ for (const story of Object.values(index.entries)) {
         await expect(page).toHaveScreenshot(`${story.id}-${label}.png`, { clip });
       }
     }
-    if (['editable-table--with-filters', 'editable-table-v2--with-filters'].includes(story.id)) {
+    if (story.id === 'editable-table--with-filters') {
       await page.getByRole('textbox', { name: /^(Filter: Name|Filter by Name)$/ }).fill('Carlos');
       await expect(page.getByRole('cell', { name: 'Constanza_0', exact: true })).not.toBeVisible();
       const header = page.getByRole('columnheader', { name: /^Name/ });

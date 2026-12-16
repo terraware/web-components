@@ -57,6 +57,16 @@ Default.args = {
   minDate: undefined,
 };
 
+export const InvalidDatePaste = Template.bind({});
+
+InvalidDatePaste.args = {
+  ...Default.args,
+  helperText: 'Paste an invalid date to see the callback in Actions.',
+  onInvalidDate: action('onInvalidDate'),
+  value: '2024-01-01',
+};
+InvalidDatePaste.tags = ['no-screenshot'];
+
 export const StringValueInitializedDate = Template.bind({});
 
 StringValueInitializedDate.args = {
