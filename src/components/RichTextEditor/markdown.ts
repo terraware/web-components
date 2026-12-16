@@ -415,7 +415,9 @@ const serializeBlock = (block: RichTextBlock, afterSameList: boolean): string =>
 
     return items
       .map((item, index) => {
-        const line = serializeInline(item.children as (RichTextText | RichTextLink)[]);
+        // the item's words start a line of their own, where a marker of theirs would open a list
+        // inside this one and take the words that made it out of what the item says
+        const line = writeNodes(item.children as (RichTextText | RichTextLink)[], true).text;
 
         // an item with nothing in it is still an item, but it isn't a line with a space on the end
         return line === '' ? marker(index) : `${marker(index)} ${line}`;
