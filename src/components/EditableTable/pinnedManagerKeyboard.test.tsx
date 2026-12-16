@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import EditableTable from '.';
@@ -37,7 +37,7 @@ test('does not rewrite global column order when reordering a differently ordered
         return { x: 0, y, left: 0, right: 500, top: y, bottom: y + 50, width: 500, height: 50, toJSON: () => ({}) };
       };
     });
-  within(menu).getByLabelText('Drag column: B').focus();
+  act(() => within(menu).getByLabelText('Drag column: B').focus());
   await user.keyboard('[Space][ArrowDown][Space]');
   await waitFor(() =>
     expect(screen.getAllByRole('columnheader', { hidden: true }).map((header) => header.textContent)).toEqual([
@@ -97,7 +97,7 @@ test('keyboard-reorders unpinned manager items in their rendered order', async (
         return { x: 0, y, left: 0, right: 500, top: y, bottom: y + 50, width: 500, height: 50, toJSON: () => ({}) };
       };
     });
-  within(menu).getByLabelText('Drag column: A').focus();
+  act(() => within(menu).getByLabelText('Drag column: A').focus());
   await user.keyboard('[Space][ArrowDown][Space]');
   await waitFor(() => expect(onOrderChange).toHaveBeenCalledWith(['b', 'c', 'a']));
   expect(handles()).toEqual(['Drag column: B', 'Drag column: C', 'Drag column: A']);
