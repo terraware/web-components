@@ -22,16 +22,18 @@ but not everything is ready yet.
 
 ## Requirements
 
-**Make sure you're using Node 24**
+Use the Node.js version pinned in `.nvmrc` and install Corepack:
 
 With `nvm`:
 
 ```shell
-nvm use
+nvm install
+npm install --global corepack@"$(cat .corepack-version)"
+corepack enable yarn
 ```
 
-You also need Yarn. Any version works, because the repo includes the Yarn 4 release it uses. If Yarn isn't installed,
-install standalone Corepack and run `corepack enable yarn`.
+Corepack downloads the Yarn version pinned in `package.json`.
+If you installed Yarn 1 globally, run `npm uninstall --global yarn` before installing Corepack.
 
 ## Running the app in development mode
 
@@ -44,9 +46,6 @@ yarn
 Yarn uses Plug'n'Play, so there's no `node_modules` directory. In VS Code, install the recommended extensions and choose
 "Use Workspace Version" when prompted to pick a TypeScript version. JetBrains IDEs support Plug'n'Play without extra
 setup.
-
-jj only auto-tracks new files up to 1 MiB, so after `yarn set version`, track the new release with
-`jj --config snapshot.max-new-file-size=10MiB file track .yarn/releases/<file>`.
 
 ### Step 2: Running the Storybook
 

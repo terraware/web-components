@@ -26,6 +26,12 @@ jobs:
         with:
           node-version-file: '.nvmrc'
 
+      - name: Enable Corepack
+        run: |
+          corepack_version=$(cat .corepack-version)
+          npm install --global "corepack@$corepack_version"
+          corepack enable yarn
+
       - name: Install Dependencies
         run: |
           yarn install --immutable

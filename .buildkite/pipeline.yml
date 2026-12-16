@@ -15,6 +15,15 @@ common:
     cache#v1.12.0:
       <<: *cache-yarn-args
 
+  - &cache-corepack-args
+    <<: *cache-common-args
+    path: '.yarn/corepack'
+    manifest: 'package.json'
+
+  - &cache-corepack
+    cache#v1.12.0:
+      <<: *cache-corepack-args
+
   - &load-secrets
     seek-oss/aws-sm#v2.4.1:
       json-to-env:
@@ -62,6 +71,11 @@ steps:
           save:
             - file
             - branch
+      - cache#v1.12.0:
+          <<: *cache-corepack-args
+          save:
+            - file
+            - branch
       - artifacts#v1.11.0:
           upload: 'dist'
           compressed: 'dist.tgz'
@@ -73,6 +87,7 @@ steps:
     plugins:
       - *shallow-clone
       - *cache-yarn
+      - *cache-corepack
     command: .buildkite/scripts/run-screenshot-tests.sh
 
   # Previews are opt-in; deploy-vercel.sh checks the PR for the "Vercel preview" label.
@@ -85,6 +100,7 @@ steps:
       - *shallow-clone
       - *load-secrets
       - *cache-yarn
+      - *cache-corepack
     command: .buildkite/scripts/deploy-vercel.sh
 
   - label: ':white_check_mark: Record passing tree'
@@ -111,6 +127,9 @@ steps:
       - cache#v1.12.0:
           <<: *cache-yarn-args
           save: 'pipeline'
+      - cache#v1.12.0:
+          <<: *cache-corepack-args
+          save: 'pipeline'
     command: 'echo --- :buildkite: Promoted caches to pipeline level'
 
   - label: ':label: Auto version bump (merged PR)'
@@ -120,6 +139,7 @@ steps:
     plugins:
       - *shallow-clone
       - *load-secrets
+      - *cache-corepack
     command: .buildkite/scripts/version-bump.sh
 
   - label: ':books: Deploy docs'
@@ -130,6 +150,7 @@ steps:
       - *shallow-clone
       - *load-secrets
       - *cache-yarn
+      - *cache-corepack
     command: .buildkite/scripts/deploy-docs.sh
 
 notify:
