@@ -19,7 +19,6 @@ export default {
 const Template = (args: NavbarProps & { title?: boolean }) => {
   const [selectedItem, setSelectedItem] = React.useState('accessions');
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
   const showNavbar = () => {};
 
   return (

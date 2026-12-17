@@ -230,7 +230,7 @@ const MapBox = (props: MapBoxProps): JSX.Element => {
       const notHoverFilter: FilterSpecification = ['!=', ['get', 'id'], hoverFeatureId ?? null];
 
       return (
-        <>
+        <React.Fragment key={group.layerId}>
           {/* Base fill. This layer is clickable */}
           <Layer
             key={group.layerId}
@@ -317,7 +317,7 @@ const MapBox = (props: MapBoxProps): JSX.Element => {
             }
             filter={['all', groupFilter, hoverFilter, selectedFilter]}
           />
-        </>
+        </React.Fragment>
       );
     });
 

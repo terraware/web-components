@@ -146,6 +146,7 @@ export const ColumnDragTableContainer = ({
 );
 
 const DragHandleContext = createContext<ReactNode>(null);
+DragHandleContext.displayName = 'DragHandleContext';
 export const ColumnDragHandle = () => useContext(DragHandleContext);
 
 const useColumnDragBorders = (id: string, edge?: 'top' | 'bottom') => {
