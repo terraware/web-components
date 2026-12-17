@@ -1,7 +1,4 @@
-import React from 'react';
-
 import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { Descendant, Editor, Transforms, createEditor } from 'slate';
 import { HistoryEditor, withHistory } from 'slate-history';
 import { withReact } from 'slate-react';
@@ -65,7 +62,7 @@ describe('what the editor does to its history when the text is replaced', () => 
   const load = (markdown: string) => {
     const editor = withHistory(withLinks(withReact(createEditor())));
 
-    editor.children = markdownToSlate(markdown) as Descendant[];
+    editor.children = markdownToSlate(markdown);
     editor.selection = null;
 
     return editor;

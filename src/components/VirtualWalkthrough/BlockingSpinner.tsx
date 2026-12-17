@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 
 import { CircularProgress, useTheme } from '@mui/material';
 import { StyledEngineProvider } from '@mui/material/styles';

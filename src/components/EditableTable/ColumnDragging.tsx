@@ -1,4 +1,4 @@
-import React, { ReactNode, createContext, useCallback, useContext, useRef, useState } from 'react';
+import { ReactNode, createContext, useCallback, useContext, useRef, useState } from 'react';
 
 import {
   ClientRect,
@@ -56,6 +56,7 @@ const columnKeyboardCoordinates: KeyboardCoordinateGetter = (event, { currentCoo
     if (!rect || droppableContainers.get(id)?.disabled) {
       return false;
     }
+
     return event.code === 'ArrowRight'
       ? rect.left > current.left
       : event.code === 'ArrowLeft'
@@ -68,6 +69,7 @@ const columnKeyboardCoordinates: KeyboardCoordinateGetter = (event, { currentCoo
   if (!next) {
     return;
   }
+
   return {
     x: currentCoordinates.x + next.left + next.width / 2 - collisionRect.left - collisionRect.width / 2,
     y: currentCoordinates.y + next.top + next.height / 2 - collisionRect.top - collisionRect.height / 2,
@@ -80,6 +82,7 @@ const ColumnDragContext = ({ ids, onDragEnd, children }: DragContextProps & { ch
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: columnKeyboardCoordinates })
   );
+
   return (
     <DndContext
       sensors={sensors}
@@ -126,6 +129,7 @@ const ColumnDragContext = ({ ids, onDragEnd, children }: DragContextProps & { ch
 
 const ColumnDragMenuContent = (props: MenuProps) => {
   const { active } = useDndContext();
+
   return <Menu {...props} disableEscapeKeyDown={!!active || props.disableEscapeKeyDown} />;
 };
 
@@ -158,6 +162,7 @@ const useColumnDragBorders = (id: string, edge?: 'top' | 'bottom') => {
     return {};
   }
   const border = isDragging ? `1px dashed ${theme.palette.grey[500]}` : `2px dashed ${theme.palette.primary.main}`;
+
   return {
     borderLeft: border,
     borderRight: border,
@@ -224,6 +229,7 @@ const useColumnDrag = ({ id, label, enabled, disableDrop = false }: ColumnDragPr
       </IconButton>
     </Tooltip>
   );
+
   return { ref, handle, dragStyles, isDragging };
 };
 
@@ -238,6 +244,7 @@ export const DraggableColumnHeader = ({
   const { ref, handle } = useColumnDrag({ id: dragId, label, enabled, disableDrop });
   const mergedRef = useForkRef(ref, consumerRef);
   const borders = useColumnDragBorders(dragId, 'top');
+
   return (
     <DragHandleContext.Provider value={handle}>
       <TableCell {...props} ref={mergedRef} sx={[...(Array.isArray(props.sx) ? props.sx : [props.sx]), borders]} />
@@ -251,11 +258,13 @@ export const ColumnDragBodyCell = ({
   ...props
 }: TableCellProps & { columnId: string; lastRow: boolean }) => {
   const borders = useColumnDragBorders(columnId, lastRow ? 'bottom' : undefined);
+
   return <TableCell {...props} sx={[...(Array.isArray(props.sx) ? props.sx : [props.sx]), borders]} />;
 };
 
 export const DraggableColumnItem = ({ id, label, enabled, ...props }: ColumnDragProps & MenuItemProps) => {
   const { ref, handle, dragStyles, isDragging } = useColumnDrag({ id, label, enabled }, 2);
+
   return (
     <DragHandleContext.Provider value={handle}>
       <MenuItem

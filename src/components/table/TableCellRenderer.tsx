@@ -190,6 +190,7 @@ export function CellBooleanRenderer({
   title,
 }: {
   id: string;
+  // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
   value?: boolean | string | number | any[] | ReactNode;
   className?: string;
   booleanFalseText: string;
@@ -210,7 +211,10 @@ export function CellBooleanRenderer({
       title={title}
     >
       <Typography component='p' variant='body1' fontSize='16px'>
-        {value?.toString() === 'true' ? booleanTrueText : booleanFalseText}
+        {
+          // eslint-disable-next-line @typescript-eslint/no-base-to-string -- Interpret the displayed value, including custom toString methods.
+          value?.toString() === 'true' ? booleanTrueText : booleanFalseText
+        }
       </Typography>
     </TableCell>
   );

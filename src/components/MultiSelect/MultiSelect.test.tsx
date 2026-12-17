@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import MultiSelect from '.';
@@ -175,7 +173,7 @@ test('fixed options list opens above the field when there is no room below', () 
 test('fixed options list height leaves room for its padding, border, and margin at the viewport edge', () => {
   rstest.spyOn(window, 'innerHeight', 'get').mockReturnValue(200);
   mockLayout({ trigger: { top: 50 }, optionsContainer: { top: 90, width: 302 } });
-  const getComputedStyle = window.getComputedStyle;
+  const getComputedStyle = window.getComputedStyle.bind(window);
   const getComputedStyleSpy = rstest
     .spyOn(window, 'getComputedStyle')
     .mockImplementation((element) =>

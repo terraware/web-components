@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 
 import {
   DensityLarge,
@@ -99,6 +99,7 @@ const ToolbarButton = <TData extends EditableTableRowData>({
       {icon}
     </IconButton>
   );
+
   return action === 'columns' ? button : <Tooltip title={label}>{button}</Tooltip>;
 };
 

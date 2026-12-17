@@ -16,7 +16,7 @@ const PopoverMultiSelectTemplate: Story<Omit<PopoverMultiSelectProps, 'anchorEle
   args
 ) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const handleClick = (event?: React.MouseEvent<HTMLButtonElement, MouseEvent> | undefined) => {
+  const handleClick = (event?: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
     setAnchorEl(event?.currentTarget ?? null);
   };
 

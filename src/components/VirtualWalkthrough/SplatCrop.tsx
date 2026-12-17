@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Script } from '@playcanvas/react/components';
 import { Vec3 } from 'playcanvas';
 import { GSplatCropShaderEffect } from 'playcanvas/scripts/esm/gsplat/shader-effect-crop.mjs';

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { Box, useTheme } from '@mui/material';
-import { Story } from '@storybook/react';
+import { StoryFn } from '@storybook/react';
 
 import Select from '../components/Select/Select';
 import TerrawareTheme from '../style-dictionary-dist/TerrawareTheme';
@@ -13,7 +13,7 @@ export default {
 
 const COLORS = Object.keys(TerrawareTheme.palette);
 
-const Template: Story<{}> = () => {
+const Template: StoryFn = () => {
   const theme = useTheme();
   const [colorValue, setColorValue] = React.useState(theme.palette.TwClrIcnBrand);
   const [colorStr, setColorStr] = React.useState('');

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import TimelineSliderV2, { TimelineSliderV2Mark } from '../components/TimelineSliderV2';
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 
 import { Entity } from '@playcanvas/react';
 import { Script } from '@playcanvas/react/components';
@@ -149,7 +149,7 @@ const Annotation = (props: AnnotationProps & { index: number }) => {
         try {
           gizmoRef.current.detach();
           gizmoRef.current.destroy();
-        } catch (error) {
+        } catch {
           // Ignore cleanup errors
         }
         gizmoRef.current = null;
@@ -161,7 +161,7 @@ const Annotation = (props: AnnotationProps & { index: number }) => {
           if (layer) {
             app.scene.layers.remove(layerRef.current);
           }
-        } catch (error) {
+        } catch {
           // Ignore cleanup errors
         }
         layerRef.current = null;
@@ -170,13 +170,14 @@ const Annotation = (props: AnnotationProps & { index: number }) => {
 
     if (!shouldShowGizmo) {
       cleanupGizmo();
+
       return;
     }
 
     const setupGizmo = () => {
       const annotationEntity = app.root.findByName(entityName) as PcEntity | null;
       const cameraComponent = walkthroughCamera?.camera;
-      const cameraControls = walkthroughCamera?.script?.get(CameraControls.scriptName) as any;
+      const cameraControls = walkthroughCamera?.script?.get(CameraControls.scriptName);
 
       if (!annotationEntity || !cameraComponent) {
         return false;

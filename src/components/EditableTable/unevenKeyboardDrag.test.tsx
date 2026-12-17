@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -24,6 +22,7 @@ test.each([false, true])('steps a wide header to its narrow neighbour and back (
       const first = screen.getAllByRole('columnheader')[0] === header;
       const width = wide ? 400 : 100;
       const x = rtl ? (first ? (wide ? 100 : 400) : 0) : first ? 0 : wide ? 100 : 400;
+
       return { x, y: 0, left: x, right: x + width, top: 0, bottom: 50, width, height: 50, toJSON: () => ({}) };
     };
   });

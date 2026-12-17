@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Story } from '@storybook/react';
 
 import PageForm, { PageFormProps } from '../components/PageForm';

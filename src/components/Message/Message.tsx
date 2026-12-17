@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 
 import { useDeviceInfo } from '../../utils';
 import Icon from '../Icon/Icon';

@@ -1,4 +1,4 @@
-import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useTheme } from '@mui/material';
 import { Entity } from '@playcanvas/react';
@@ -343,6 +343,7 @@ const VirtualWalkthroughViewer = ({
   }, []);
 
   const handleAnnotationView = useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     (annotation: AnnotationProps, annotationIndex: number, screenX: number, screenY: number) => {
       setViewingAnnotation(annotation);
       setViewingAnnotationIndex(annotationIndex);
@@ -509,7 +510,7 @@ const VirtualWalkthroughViewer = ({
               opacity={1}
               hotspotColor={new Color().fromString(theme.palette.TwClrIcnBrand as string)}
               hoverColor={new Color().fromString('#ffffff')}
-              hotspotBackgroundColor={theme.palette.TwClrBaseWhite as string}
+              hotspotBackgroundColor={theme.palette.TwClrBaseWhite}
             />
             {localAnnotations.map((annotation, index) => (
               <Annotation

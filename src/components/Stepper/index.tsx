@@ -1,4 +1,4 @@
-import React, { type JSX, type ReactNode } from 'react';
+import { type JSX, type ReactNode } from 'react';
 
 import {
   Box,
@@ -76,6 +76,7 @@ const Stepper = ({
     if (step.optional) {
       return step.optional.completed;
     }
+
     return completedSteps ? completedSteps.includes(index) : undefined;
   };
 
@@ -94,7 +95,7 @@ const Stepper = ({
   ];
 
   const renderCaption = (content: ReactNode) => (
-    <Typography variant='caption' color={theme.palette.TwClrTxtSecondary as string}>
+    <Typography variant='caption' color={theme.palette.TwClrTxtSecondary}>
       {content}
     </Typography>
   );

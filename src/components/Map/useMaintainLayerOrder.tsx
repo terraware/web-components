@@ -19,7 +19,7 @@ export const useMaintainLayerOrder = (mapRef: MutableRefObject<MapRef | null>, o
       const layerId = existingLayerIds[i];
       try {
         map.moveLayer(layerId, i < existingLayerIds.length - 1 ? existingLayerIds[i + 1] : undefined);
-      } catch (e) {
+      } catch {
         // moveLayer will throw if layer doesn't exist in current style
       }
     }

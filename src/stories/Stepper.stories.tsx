@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { Box, Typography, useTheme } from '@mui/material';
 import { Story } from '@storybook/react';
@@ -35,7 +35,7 @@ const LongDescription = () => {
 
   return (
     <Box display='flex' flexDirection='column' gap={3} marginTop={2} maxWidth='480px'>
-      <Typography fontSize='16px' lineHeight='24px' color={theme.palette.TwClrTxt as string}>
+      <Typography fontSize='16px' lineHeight='24px' color={theme.palette.TwClrTxt}>
         Draw the site boundary of your planting site below. All plantable areas within your project must be contained
         within the site boundary.
       </Typography>
@@ -53,13 +53,13 @@ const LongDescription = () => {
             boxShadow: `0 2px 4px ${theme.palette.TwClrShdw as string}`,
           }}
         >
-          <Icon name='iconEdit' fillColor={theme.palette.TwClrIcn as string} />
+          <Icon name='iconEdit' fillColor={theme.palette.TwClrIcn} />
         </Box>
-        <Typography fontSize='16px' lineHeight='24px' color={theme.palette.TwClrTxt as string}>
+        <Typography fontSize='16px' lineHeight='24px' color={theme.palette.TwClrTxt}>
           Use the drawing tool to draw the boundary of the planting site. about drawing site boundaries.
         </Typography>
       </Box>
-      <Typography fontSize='16px' fontWeight={600} lineHeight='24px' color={theme.palette.TwClrTxt as string}>
+      <Typography fontSize='16px' fontWeight={600} lineHeight='24px' color={theme.palette.TwClrTxt}>
         The site boundary should fit in a bounding box of less than or equal to 20,000 hectares. If it is larger,
         consider splitting the site into multiple planting sites.
       </Typography>
@@ -83,7 +83,6 @@ const InteractiveTemplate: Story<StepperProps> = (args) => {
   const [activeStep, setActiveStep] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const lastStep = args.steps.length - 1;
-  const isOptional = (index: number) => typeof args.steps[index] !== 'string' && !!args.steps[index]?.optional;
 
   const interactiveSteps = args.steps.map((step, index) =>
     typeof step === 'string' || !step.optional

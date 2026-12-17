@@ -10,13 +10,15 @@ export default tseslint.config(
   { ignores: ['dist/', 'public/'] },
   {
     files: ['src/**/*.{ts,tsx}', 'playwright/**/*.{ts,tsx}', 'playwright.config.ts'],
+    extends: [...tseslint.configs.recommended, ...tseslint.configs.recommendedTypeChecked, prettier],
     plugins: {
       '@eslint-react': eslintReact,
       '@stylistic': stylistic,
+      jsdoc,
+      'prefer-arrow': preferArrow,
     },
     languageOptions: {
       globals: globals.browser,
-      parser: tseslint.parser,
       parserOptions: {
         project: 'tsconfig.eslint.json',
         tsconfigRootDir: import.meta.dirname,
@@ -26,6 +28,7 @@ export default tseslint.config(
     settings: {
       'react-x': { version: '19.0.0' },
     },
+    // Formatting is delegated to Prettier, so this list only covers what Prettier cannot express.
     rules: {
       '@eslint-react/dom-no-dangerously-set-innerhtml-with-children': 'error',
       '@eslint-react/dom-no-find-dom-node': 'error',
@@ -48,17 +51,6 @@ export default tseslint.config(
       '@eslint-react/no-missing-context-display-name': 'error',
       '@eslint-react/no-missing-key': 'error',
       '@stylistic/jsx-self-closing-comp': 'error',
-    },
-  },
-  {
-    files: ['src/**/*.ts', 'playwright/**/*.ts', 'playwright.config.ts'],
-    extends: [...tseslint.configs.recommended, ...tseslint.configs.recommendedTypeChecked, prettier],
-    plugins: {
-      jsdoc,
-      'prefer-arrow': preferArrow,
-    },
-    // Formatting is delegated to Prettier, so this list only covers what Prettier cannot express.
-    rules: {
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
       '@typescript-eslint/no-unsafe-argument': 'off',

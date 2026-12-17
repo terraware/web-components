@@ -103,6 +103,7 @@ const AnnotationPanel = ({ annotation, hotspotPosition, onClose }: AnnotationPan
 
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('pointerdown', handlePointerDown);
+
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('pointerdown', handlePointerDown);
@@ -117,6 +118,7 @@ const AnnotationPanel = ({ annotation, hotspotPosition, onClose }: AnnotationPan
     if (!annotation || !hotspotPosition || !panelRef.current || !connectorRef.current) {
       setPanelLeft(null);
       setLineStart(null);
+
       return;
     }
     const panelWidth = panelRef.current.getBoundingClientRect().width;

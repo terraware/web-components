@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { Entity } from '@playcanvas/react';
 import { Render } from '@playcanvas/react/components';

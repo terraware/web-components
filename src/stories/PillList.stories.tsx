@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Story } from '@storybook/react';
 
 import PillList, { PillListProps } from '../components/PillList';

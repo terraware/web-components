@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { ThemeProvider } from '@mui/material';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent, { PointerEventsCheckLevel } from '@testing-library/user-event';

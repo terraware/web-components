@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import BusySpinner from '../BusySpinner';
 import type { PhotoItem } from './index';

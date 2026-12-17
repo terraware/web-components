@@ -1,4 +1,4 @@
-import React, { CSSProperties, type JSX, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CSSProperties, type JSX, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Box, SxProps, TooltipProps } from '@mui/material';
 

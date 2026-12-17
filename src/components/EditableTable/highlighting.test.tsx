@@ -1,12 +1,10 @@
-import React from 'react';
-
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import EditableTable, { EditableTableColumn } from '.';
 
 const data = [{ name: 'Acacia koa', count: 12 }];
 const columns: EditableTableColumn<(typeof data)[number]>[] = [
-  { id: 'name', header: 'Name', accessorKey: 'name', editConfig: { onSave: async () => {} } },
+  { id: 'name', header: 'Name', accessorKey: 'name', editConfig: { onSave: () => Promise.resolve() } },
   { id: 'count', header: 'Count', accessorKey: 'count' },
 ];
 
