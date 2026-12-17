@@ -1,7 +1,8 @@
+import eslintReact from '@eslint-react/eslint-plugin';
+import stylistic from '@stylistic/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import jsdoc from 'eslint-plugin-jsdoc';
 import preferArrow from 'eslint-plugin-prefer-arrow';
-import react from 'eslint-plugin-react';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -9,13 +10,10 @@ export default tseslint.config(
   { ignores: ['dist/', 'public/'] },
   {
     files: ['src/**/*.ts', 'playwright/**/*.ts', 'playwright.config.ts'],
-    extends: [
-      ...tseslint.configs.recommended,
-      ...tseslint.configs.recommendedTypeChecked,
-      react.configs.flat.recommended,
-      prettier,
-    ],
+    extends: [...tseslint.configs.recommended, ...tseslint.configs.recommendedTypeChecked, prettier],
     plugins: {
+      '@eslint-react': eslintReact,
+      '@stylistic': stylistic,
       jsdoc,
       'prefer-arrow': preferArrow,
     },
@@ -28,10 +26,31 @@ export default tseslint.config(
       },
     },
     settings: {
-      react: { version: '19.0' },
+      'react-x': { version: '19.0.0' },
     },
     // Formatting is delegated to Prettier, so this list only covers what Prettier cannot express.
     rules: {
+      '@eslint-react/dom-no-dangerously-set-innerhtml-with-children': 'error',
+      '@eslint-react/dom-no-find-dom-node': 'error',
+      '@eslint-react/dom-no-hydrate': 'error',
+      '@eslint-react/dom-no-render': 'error',
+      '@eslint-react/dom-no-render-return-value': 'error',
+      '@eslint-react/dom-no-unknown-property': 'error',
+      '@eslint-react/dom-no-unsafe-target-blank': 'error',
+      '@eslint-react/jsx-no-children-prop': 'error',
+      '@eslint-react/jsx-no-comment-textnodes': 'error',
+      '@eslint-react/no-component-will-mount': 'error',
+      '@eslint-react/no-component-will-receive-props': 'error',
+      '@eslint-react/no-component-will-update': 'error',
+      '@eslint-react/no-create-ref': 'error',
+      '@eslint-react/no-direct-mutation-state': 'error',
+      '@eslint-react/no-duplicate-key': 'error',
+      '@eslint-react/no-forward-ref': 'error',
+      '@eslint-react/no-implicit-key': 'error',
+      '@eslint-react/no-missing-component-display-name': 'error',
+      '@eslint-react/no-missing-context-display-name': 'error',
+      '@eslint-react/no-missing-key': 'error',
+      '@stylistic/jsx-self-closing-comp': 'error',
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
       '@typescript-eslint/no-unsafe-argument': 'off',
@@ -182,21 +201,6 @@ export default tseslint.config(
       ],
       'prefer-const': 'error',
       radix: 'error',
-      'react/no-unescaped-entities': 'off',
-      'react/jsx-boolean-value': 'off',
-      'react/jsx-curly-spacing': 'off',
-      'react/jsx-equals-spacing': 'off',
-      'react/jsx-key': 'error',
-      'react/jsx-no-bind': 'off',
-      'react/jsx-tag-spacing': [
-        'off',
-        {
-          afterOpening: 'allow',
-          closingSlash: 'allow',
-        },
-      ],
-      'react/jsx-wrap-multilines': 'off',
-      'react/self-closing-comp': 'error',
       'require-await': 'off',
       'spaced-comment': [
         'error',

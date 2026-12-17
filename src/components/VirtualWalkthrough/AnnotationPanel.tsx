@@ -115,7 +115,6 @@ const AnnotationPanel = ({ annotation, hotspotPosition, onClose }: AnnotationPan
   // connector SVG's coordinate space.
   useLayoutEffect(() => {
     if (!annotation || !hotspotPosition || !panelRef.current || !connectorRef.current) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPanelLeft(null);
       setLineStart(null);
       return;

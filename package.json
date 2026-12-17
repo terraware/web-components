@@ -81,6 +81,7 @@
   "devDependencies": {
     "@emotion/react": "^11.11.3",
     "@emotion/styled": "^11.11.3",
+    "@eslint-react/eslint-plugin": "^5.30.9",
     "@fontsource/inter": "^5.3.2",
     "@jsdevtools/version-bump-prompt": "^6.1.0",
     "@mui/icons-material": "^7.3.11",
@@ -97,6 +98,7 @@
     "@storybook/addon-docs": "^11.0.5",
     "@storybook/addon-links": "^11.0.5",
     "@storybook/react": "^11.0.5",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@svgr/cli": "^8.0.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^8.0.0",
@@ -117,7 +119,6 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsdoc": "^65.8.2",
     "eslint-plugin-prefer-arrow": "^1.2.3",
-    "eslint-plugin-react": "^7.37.5",
     "fs": "^0.0.1-security",
     "globals": "^17.15.0",
     "hex-rgb": "^5.0.0",

@@ -12,3 +12,4 @@ import { Entity } from 'playcanvas';
  * Null outside a viewer, where the name lookup is still the only thing to go on.
  */
 export const CameraEntityContext = createContext<Entity | null>(null);
+CameraEntityContext.displayName = 'CameraEntityContext';
