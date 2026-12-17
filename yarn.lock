@@ -2936,7 +2936,7 @@ __metadata:
     luxon: "npm:^3.3.0"
     mapbox-gl: "npm:~3.37.0"
     marked: "npm:^18.4.1"
-    playcanvas: "npm:2.24.3"
+    playcanvas: "npm:2.24.4"
     prettier: "npm:^3.10.3"
     react: "npm:^19.0.0"
     react-dom: "npm:^19.0.0"
@@ -2962,7 +2962,7 @@ __metadata:
     "@mui/x-date-pickers": ^8.29.5
     "@playcanvas/react": 0.11.7
     mapbox-gl: ^3.13.0
-    playcanvas: 2.24.3
+    playcanvas: 2.24.4
     react: ^19.0.0
     react-dom: ^19.0.0
     react-map-gl: ^8.0.4
@@ -7891,13 +7891,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playcanvas@npm:2.24.3":
-  version: 2.24.3
-  resolution: "playcanvas@npm:2.24.3"
+"playcanvas@npm:2.24.4":
+  version: 2.24.4
+  resolution: "playcanvas@npm:2.24.4"
   dependencies:
     "@types/webxr": "npm:^0.5.24"
     "@webgpu/types": "npm:^0.1.70"
-  checksum: 10c0/c55cb4b05dc033f825e2cc0380ca31a12b5b3ea309d60369171eb63c49676ef0060b31e776f5b20e61ddd423ad45cfb3f3538d708aba4d721c3ab185bcdaf825
+  checksum: 10c0/18f6da9555dd3d3232d1b975645d21415551079ea7de933d264eb709f6ab19ae156f54c434d5285f22c0b89bed5d31992b9b04428358f0bf561e87936b626dc3
   languageName: node
   linkType: hard
 
