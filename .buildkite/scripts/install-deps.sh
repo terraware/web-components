@@ -5,8 +5,6 @@
 
 set -euo pipefail
 
-YQ_VERSION=4.45.4
-
 install_node() {
     local node_version
     node_version=$(<"$(dirname "${BASH_SOURCE[0]}")/../../.nvmrc")
@@ -40,16 +38,6 @@ install_jq() {
     sudo dnf install -y jq
 }
 
-install_yq() {
-    if command -v yq &>/dev/null && yq --version 2>&1 | grep -q "${YQ_VERSION}"; then
-        return
-    fi
-    echo "Installing yq ${YQ_VERSION}..."
-    sudo curl -sL -o /usr/local/bin/yq \
-        "https://github.com/mikefarah/yq/releases/download/v${YQ_VERSION}/yq_linux_amd64"
-    sudo chmod +x /usr/local/bin/yq
-}
-
 install_rsync() {
     if command -v rsync &>/dev/null; then
         return
@@ -63,7 +51,8 @@ echo "--- :linux: Install system packages"
 for arg in "$@"; do
     case "$arg" in
         --node)             install_node ;;
-        --tools)            install_jq && install_yq && install_rsync ;;
+        --jq)               install_jq ;;
+        --rsync)            install_rsync ;;
         *)
             echo "Unknown argument: $arg"
             exit 1
