@@ -38,6 +38,7 @@ export default tseslint.config(
       '@eslint-react/dom-no-unknown-property': 'error',
       '@eslint-react/dom-no-unsafe-target-blank': 'error',
       '@eslint-react/jsx-no-children-prop': 'error',
+      '@eslint-react/jsx-no-children-prop-with-children': 'error',
       '@eslint-react/jsx-no-comment-textnodes': 'error',
       '@eslint-react/no-component-will-mount': 'error',
       '@eslint-react/no-component-will-receive-props': 'error',
