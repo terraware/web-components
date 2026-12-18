@@ -11,7 +11,6 @@ export default {
 };
 
 const Template: Story<NavItemProps> = (args: NavItemProps) => {
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
   const showNavbar = () => {};
 
   return (

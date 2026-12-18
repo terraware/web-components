@@ -32,6 +32,7 @@ type ToolbarState = {
 };
 
 const ToolbarContext = createContext<ToolbarState | null>(null);
+ToolbarContext.displayName = 'ToolbarContext';
 
 export const EditableTableToolbarRoot = ({ value, ...props }: BoxProps & { value: ToolbarState }) => (
   <ToolbarContext.Provider value={value}>
