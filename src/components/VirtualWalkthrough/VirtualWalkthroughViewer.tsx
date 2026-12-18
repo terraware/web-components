@@ -343,7 +343,6 @@ const VirtualWalkthroughViewer = ({
   }, []);
 
   const handleAnnotationView = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     (annotation: AnnotationProps, annotationIndex: number, screenX: number, screenY: number) => {
       setViewingAnnotation(annotation);
       setViewingAnnotationIndex(annotationIndex);

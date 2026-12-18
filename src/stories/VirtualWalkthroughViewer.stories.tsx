@@ -129,7 +129,6 @@ const AutoStartVrTemplate: Story<Partial<VirtualWalkthroughViewerProps>> = (args
   const handleXrExit = useCallback((error?: Error) => {
     setIsMounted(false);
     if (error) {
-      // eslint-disable-next-line no-alert
       window.alert(error.message);
     }
   }, []);

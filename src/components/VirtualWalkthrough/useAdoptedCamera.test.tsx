@@ -36,6 +36,7 @@ const attachCamera = (entity: Entity) => {
 };
 
 const ParentContext = createContext<Entity | null>(null);
+ParentContext.displayName = 'ParentContext';
 
 /**
  * Stands in for `@playcanvas/react`'s Entity, whose whole teardown is the layout effect below: it
