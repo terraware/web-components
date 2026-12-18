@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Story } from '@storybook/react';
 
 import NavItem, { NavItemProps } from '../components/Navbar/NavItem';
@@ -11,7 +9,7 @@ export default {
 };
 
 const Template: Story<NavItemProps> = (args: NavItemProps) => {
-  const showNavbar = () => {};
+  const showNavbar = () => undefined;
 
   return (
     <Navbar setShowNavBar={showNavbar}>

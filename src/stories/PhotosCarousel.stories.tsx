@@ -1,4 +1,4 @@
-import React, { type JSX, useState } from 'react';
+import { type JSX, useState } from 'react';
 
 import { Typography } from '@mui/material';
 import { StoryFn } from '@storybook/react';
@@ -29,6 +29,7 @@ export const BuiltInArrows = (): JSX.Element => <PhotosCarousel photos={SAMPLE_P
 // Controlled by external Prev/Next buttons (as ViewPhotosDialog uses it).
 const ControlledTemplate: StoryFn<PhotosCarouselProps> = (args: PhotosCarouselProps) => {
   const [slide, setSlide] = useState(0);
+
   return (
     <>
       <PhotosCarousel {...args} selectedSlide={slide} onSlideChange={setSlide} />

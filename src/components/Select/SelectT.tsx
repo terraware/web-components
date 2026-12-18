@@ -226,7 +226,7 @@ export default function SelectT<T>(props: SelectTProps<T>): JSX.Element {
         for (const item of arrayOfItems) {
           if (item.dataset.key === pressedLetter) {
             if (dropdownRef.current) {
-              dropdownRef.current.scrollTop = (item as HTMLLIElement).offsetTop;
+              dropdownRef.current.scrollTop = item.offsetTop;
             }
 
             return;

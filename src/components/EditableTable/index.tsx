@@ -141,6 +141,7 @@ const normalizeSelection = (selection: EditableTableRowSelectionState): RowSelec
 
 const selectionFirst = <T,>(items: T[], getId: (item: T) => string): T[] => {
   const index = items.findIndex((item) => getId(item) === selectionColumnId);
+
   return index > 0 ? [items[index], ...items.slice(0, index), ...items.slice(index + 1)] : items;
 };
 
@@ -152,6 +153,7 @@ const useToolbarState = <T, TInitial>(controlled: T | undefined, initial: TIniti
     }
     onChange?.(value);
   };
+
   return [controlled ?? uncontrolled, update] as const;
 };
 
@@ -243,6 +245,7 @@ export type EditableTableProps<TData extends EditableTableRowData> = {
 
 const isActiveFilter = (filter: { value: unknown }) => {
   const values = Array.isArray(filter.value) ? filter.value : [filter.value];
+
   return values.some((value) => value !== null && value !== undefined && value !== '');
 };
 
@@ -277,6 +280,7 @@ const pinnedStyles = <TData extends EditableTableRowData>(
   const position = column.getIsPinned();
   const background = theme.palette.background.default;
   const baseBackground = theme.palette.mode === 'dark' ? lighten(background, 0.05) : background;
+
   return {
     width: column.getSize(),
     minWidth: column.getSize(),
@@ -341,11 +345,13 @@ const ColumnFilter = <TData extends EditableTableRowData>({
   const openedDateBounds = useRef<Record<number, unknown>>({});
   if (definition.filterVariant === 'date-range') {
     const range = Array.isArray(value) ? value : ['', ''];
+
     return (
       <LocalizationProvider dateAdapter={AdapterLuxon} adapterLocale={getLocale()}>
         <Box display='grid' gridTemplateColumns='1fr 1fr' gap='1rem'>
           {[strings.MIN, strings.MAX].map((bound, index) => {
             const date = DateTime.fromISO(toDateInputValue(range[index]));
+
             return (
               <DatePicker
                 key={index}
@@ -385,6 +391,7 @@ const ColumnFilter = <TData extends EditableTableRowData>({
   }
   if (definition.filterVariant === 'range') {
     const range = Array.isArray(value) ? value : ['', ''];
+
     return (
       <Box display='flex' gap={1}>
         {[0, 1].map((index) => (
@@ -411,6 +418,7 @@ const ColumnFilter = <TData extends EditableTableRowData>({
   const multiple = definition.filterVariant === 'multi-select';
   const select = multiple || definition.filterVariant === 'select';
   const optionLabel = (optionValue: unknown) => getFilterOptionLabel(definition.filterSelectOptions, optionValue);
+
   return (
     <TextField
       fullWidth
@@ -458,6 +466,7 @@ const ColumnFilter = <TData extends EditableTableRowData>({
       {select &&
         definition.filterSelectOptions?.map((option) => {
           const optionValue = getFilterOptionValue(option);
+
           return (
             <MenuItem key={optionValue} value={optionValue}>
               {typeof option === 'string' ? option : option.label}
@@ -544,11 +553,12 @@ const EditableTable = <TData extends EditableTableRowData>({
   const saveRequest = useRef<object | null>(null);
   const [isSavingDraft, setIsSavingDraft] = useState(false);
   const [draftSaveFailed, setDraftSaveFailed] = useState(false);
-  const hasDraft = creatingRow != null;
+  const hasDraft = creatingRow !== null && creatingRow !== undefined;
   useLayoutEffect(() => {
     if (!hasDraft) {
       setIsSavingDraft(false);
       setDraftSaveFailed(false);
+
       return;
     }
     const row = draftRef.current;
@@ -559,44 +569,44 @@ const EditableTable = <TData extends EditableTableRowData>({
         )
         ?.focus();
     }
+
     return () => {
       saveRequest.current = null;
     };
   }, [hasDraft]);
-  const draft =
-    creatingRow == null
-      ? null
-      : {
-          canSave: !!onCreatingRowSave && canSaveCreatingRow && !isSavingDraft,
-          isSaving: isSavingDraft,
-          cancel: () => {
-            if (!saveRequest.current) {
-              onCreatingRowCancel?.();
+  const draft = !hasDraft
+    ? null
+    : {
+        canSave: !!onCreatingRowSave && canSaveCreatingRow && !isSavingDraft,
+        isSaving: isSavingDraft,
+        cancel: () => {
+          if (!saveRequest.current) {
+            onCreatingRowCancel?.();
+          }
+        },
+        save: async () => {
+          if (!onCreatingRowSave || !canSaveCreatingRow || saveRequest.current) {
+            return;
+          }
+          const request = {};
+          saveRequest.current = request;
+          setIsSavingDraft(true);
+          setDraftSaveFailed(false);
+          try {
+            await onCreatingRowSave(creatingRow);
+          } catch {
+            if (saveRequest.current === request) {
+              setDraftSaveFailed(true);
             }
-          },
-          save: async () => {
-            if (!onCreatingRowSave || !canSaveCreatingRow || saveRequest.current) {
-              return;
+          } finally {
+            if (saveRequest.current === request) {
+              saveRequest.current = null;
+              setIsSavingDraft(false);
             }
-            const request = {};
-            saveRequest.current = request;
-            setIsSavingDraft(true);
-            setDraftSaveFailed(false);
-            try {
-              await onCreatingRowSave(creatingRow);
-            } catch {
-              if (saveRequest.current === request) {
-                setDraftSaveFailed(true);
-              }
-            } finally {
-              if (saveRequest.current === request) {
-                saveRequest.current = null;
-                setIsSavingDraft(false);
-              }
-            }
-          },
-        };
-  const theme = useTheme();
+          }
+        },
+      };
+  const tableTheme = useTheme();
   const selectionEnabled = !!tableOptions?.enableRowSelection;
   const columns = useMemo<EditableTableColumn<TData>[]>(
     () =>
@@ -636,6 +646,7 @@ const EditableTable = <TData extends EditableTableRowData>({
   const [columnsButtonCount, setColumnsButtonCount] = useState(0);
   const registerColumnsButton = useCallback(() => {
     setColumnsButtonCount((count) => count + 1);
+
     return () => setColumnsButtonCount((count) => count - 1);
   }, []);
   const [initialColumnFilters] = useState(() => tableOptions?.initialState?.columnFilters ?? []);
@@ -675,7 +686,7 @@ const EditableTable = <TData extends EditableTableRowData>({
                 (typeof column.sortingFn === 'function'
                   ? (column.sortingFn as unknown as ColumnDef<typeof editableTableFeatures, TData>['sortFn'])
                   : column.sortingFn && column.sortingFn !== 'auto'
-                    ? (namedSortFns[column.sortingFn as keyof typeof namedSortFns] as unknown as ColumnDef<
+                    ? (namedSortFns[column.sortingFn] as unknown as ColumnDef<
                         typeof editableTableFeatures,
                         TData
                       >['sortFn'])
@@ -697,6 +708,7 @@ const EditableTable = <TData extends EditableTableRowData>({
             if (column.filterFn) {
               const filter = namedFilterFns[column.filterFn];
               const resolvedValue = filter.resolveFilterValue?.(filterValue) ?? filterValue;
+
               return (
                 filter as unknown as (
                   filterRow: typeof row,
@@ -708,6 +720,7 @@ const EditableTable = <TData extends EditableTableRowData>({
             }
             const value = row.getValue<unknown>(id);
             if (column.filterVariant === 'select') {
+              // eslint-disable-next-line @typescript-eslint/no-base-to-string -- Preserve coercion for user-defined column values.
               return String(value ?? '') === String(filterValue);
             }
             if (column.filterVariant === 'multi-select') {
@@ -715,6 +728,7 @@ const EditableTable = <TData extends EditableTableRowData>({
                 !Array.isArray(filterValue) ||
                 !filterValue.length ||
                 filterValue.some((selected) =>
+                  // eslint-disable-next-line @typescript-eslint/no-base-to-string -- Preserve coercion for user-defined column values.
                   Array.isArray(value) ? value.includes(selected) : String(value ?? '') === String(selected)
                 )
               );
@@ -724,6 +738,7 @@ const EditableTable = <TData extends EditableTableRowData>({
               const normalize = (entry: unknown) =>
                 column.filterVariant === 'date-range' ? Date.parse(String(entry)) : Number(entry);
               const numeric = normalize(value);
+
               return (
                 value !== null &&
                 value !== undefined &&
@@ -738,6 +753,7 @@ const EditableTable = <TData extends EditableTableRowData>({
                     : numeric <= normalize(max)))
               );
             }
+
             return namedFilterFns.fuzzy(row, id, filterValue, addMeta);
           },
           {
@@ -796,6 +812,7 @@ const EditableTable = <TData extends EditableTableRowData>({
       onColumnPinningChange: (updater) =>
         onColumnPinningChange((previous) => {
           const next = functionalUpdate(updater, toInternalPinning(previous));
+
           return toPublicPinning(next);
         }),
     }),
@@ -812,6 +829,7 @@ const EditableTable = <TData extends EditableTableRowData>({
           } catch {
             // Tables remain usable when browser storage is unavailable.
           }
+
           return next;
         });
         options.onColumnFiltersChange?.(updater);
@@ -845,11 +863,11 @@ const EditableTable = <TData extends EditableTableRowData>({
       ? selectionFirst(table.getCenterVisibleLeafColumns(), (column) => column.id)
       : table.getCenterVisibleLeafColumns(),
     table.getEndVisibleLeafColumns(),
-    theme.direction
+    tableTheme.direction
   );
   const rows = table.getRowModel().rows;
   const draftRowId = 'mrt-row-create';
-  const draftRow = creatingRow == null ? null : constructRow(table, draftRowId, creatingRow, rows.length, 0);
+  const draftRow = hasDraft ? constructRow(table, draftRowId, creatingRow, rows.length, 0) : null;
   const getOrderedCells = (row: Row<typeof editableTableFeatures, TData>) =>
     physicalColumnOrder(
       row.getStartVisibleCells(),
@@ -857,7 +875,7 @@ const EditableTable = <TData extends EditableTableRowData>({
         ? selectionFirst(row.getCenterVisibleCells(), (cell) => cell.column.id)
         : row.getCenterVisibleCells(),
       row.getEndVisibleCells(),
-      theme.direction
+      tableTheme.direction
     );
   const getBodyCellProps = (cell: EditableTableCell<TData>) =>
     typeof muiTableBodyCellProps === 'function'
@@ -888,6 +906,7 @@ const EditableTable = <TData extends EditableTableRowData>({
         typeof muiToolbarAlertBannerProps === 'function'
           ? muiToolbarAlertBannerProps({ table })
           : muiToolbarAlertBannerProps;
+
       return (
         <Alert
           severity='info'
@@ -925,7 +944,8 @@ const EditableTable = <TData extends EditableTableRowData>({
       }
       table.setRowSelection((previous) => {
         const next = { ...previous };
-        selectAllRows.forEach((row) => delete next[row.id]);
+        selectAllRows.forEach((selectedRow) => delete next[selectedRow.id]);
+
         return next;
       });
     }
@@ -941,6 +961,7 @@ const EditableTable = <TData extends EditableTableRowData>({
         slotProps={{ input: { 'aria-label': strings.TABLE_SELECT_ROW } }}
       />
     );
+
     return (
       <Box onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
         {renderRowSelectionCheckbox ? renderRowSelectionCheckbox({ row: row.original, checkbox }) : checkbox}
@@ -953,8 +974,13 @@ const EditableTable = <TData extends EditableTableRowData>({
     row.getVisibleCells().some((cell) => cell.id === editingCell.id);
   const getBodyRowProps = (row: Row<typeof editableTableFeatures, TData>): TableRowProps => {
     const isSelected = selectionEnabled && row.getIsSelected();
-    const { onClick, sx, ...props } =
-      (typeof muiTableBodyRowProps === 'function' ? muiTableBodyRowProps({ row, table }) : muiTableBodyRowProps) ?? {};
+    const {
+      onClick,
+      sx: rowSx,
+      ...props
+    } = (typeof muiTableBodyRowProps === 'function' ? muiTableBodyRowProps({ row, table }) : muiTableBodyRowProps) ??
+    {};
+
     return {
       'aria-selected': selectionEnabled && row.getCanSelect() ? isSelected : undefined,
       ...props,
@@ -979,6 +1005,7 @@ const EditableTable = <TData extends EditableTableRowData>({
                 : darken(background, 0.3),
             0.3
           );
+
           return {
             cursor: onRowClick || onClick ? 'pointer' : 'default',
             ...(isSelected && {
@@ -987,7 +1014,7 @@ const EditableTable = <TData extends EditableTableRowData>({
             '&:hover > td': { backgroundImage: `linear-gradient(${hoverColor}, ${hoverColor})` },
           };
         },
-        ...(Array.isArray(sx) ? sx : [sx]),
+        ...(Array.isArray(rowSx) ? rowSx : [rowSx]),
       ],
     };
   };
@@ -1037,6 +1064,7 @@ const EditableTable = <TData extends EditableTableRowData>({
     }
     const observer = new ResizeObserver(measure);
     headers.forEach((header) => observer.observe(header));
+
     return () => observer.disconnect();
   }, [visibleColumnIds, hasPinnedColumns]);
   const pinnedOffsets: Record<string, number> = {};
@@ -1050,6 +1078,7 @@ const EditableTable = <TData extends EditableTableRowData>({
   const controlsEnabled = enableHiding || enableColumnOrdering || enableColumnPinning;
   const hasColumnActions = (column: Column<typeof editableTableFeatures, TData>) => {
     const enabled = definitions.get(column.id)?.enableColumnActions;
+
     return (
       (enableColumnActions || enabled) &&
       enabled !== false &&
@@ -1076,6 +1105,7 @@ const EditableTable = <TData extends EditableTableRowData>({
     }
     fullScreenTableCount += 1;
     document.addEventListener('keydown', onKeyDown);
+
     return () => {
       fullScreenTableCount -= 1;
       if (fullScreenTableCount === 0) {
@@ -1098,6 +1128,7 @@ const EditableTable = <TData extends EditableTableRowData>({
     if (pin) {
       table.setColumnPinning((previous) => {
         const group = previous[pin] ?? [];
+
         return { ...previous, [pin]: arrayMove(group, group.indexOf(source.id), group.indexOf(target.id)) };
       });
     } else {
@@ -1401,6 +1432,7 @@ const EditableTable = <TData extends EditableTableRowData>({
                     { direction: 'start', title: strings.TABLE_PIN_LEFT, rotation: 90 },
                     { direction: 'end', title: strings.TABLE_PIN_RIGHT, rotation: -90 },
                   ] as const);
+
               return (
                 <DraggableColumnItem
                   key={column.id}
@@ -1499,6 +1531,7 @@ const EditableTable = <TData extends EditableTableRowData>({
                         )}
                       </>
                     );
+
                   return (
                     <DraggableColumnHeader
                       {...headCellProps}
@@ -1608,6 +1641,7 @@ const EditableTable = <TData extends EditableTableRowData>({
                         : undefined,
                       highlightColumnFilter ? definition.filterFn !== 'fuzzy' : true
                     );
+
                     return (
                       <ColumnDragBodyCell
                         {...bodyCellProps}
@@ -1680,6 +1714,7 @@ const EditableTable = <TData extends EditableTableRowData>({
                     const { column } = cell;
                     const definition = definitions.get(column.id)!;
                     const bodyCellProps = getBodyCellProps(cell);
+
                     return (
                       <TableCell
                         {...bodyCellProps}
@@ -1706,7 +1741,7 @@ const EditableTable = <TData extends EditableTableRowData>({
                   })}
                 </TableRow>
               )}
-              {!isLoading && rows.length === 0 && creatingRow == null && (
+              {!isLoading && rows.length === 0 && !hasDraft && (
                 <TableRow>
                   <TableCell colSpan={Math.max(1, visibleColumns.length)}>
                     {renderEmptyRowsFallback?.({ table }) ?? strings.NO_RECORDS_TO_DISPLAY}
@@ -1740,7 +1775,7 @@ const EditableTable = <TData extends EditableTableRowData>({
               ...(pageCountWithoutRowCount
                 ? {
                     actions:
-                      theme.direction === 'rtl'
+                      tableTheme.direction === 'rtl'
                         ? { previousButton: nextPageButton, firstButton: lastPageButton }
                         : { nextButton: nextPageButton, lastButton: lastPageButton },
                   }

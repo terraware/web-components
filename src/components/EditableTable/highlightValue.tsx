@@ -1,12 +1,18 @@
-import React, { ReactNode } from 'react';
+import { ReactNode } from 'react';
 
 import { Box } from '@mui/material';
 import { darken, lighten } from '@mui/material/styles';
 import highlightWords from 'highlight-words';
 
 export const highlightValue = (value: unknown, query: unknown, matchExactly: boolean): ReactNode => {
+  // eslint-disable-next-line @typescript-eslint/no-base-to-string -- Preserve the fallback text for user-defined cell values.
   const text = String(value ?? '');
-  if (!text || !query || !['string', 'number'].includes(typeof value) || !['string', 'number'].includes(typeof query)) {
+  if (
+    !text ||
+    !query ||
+    !['string', 'number'].includes(typeof value) ||
+    (typeof query !== 'string' && typeof query !== 'number')
+  ) {
     return text;
   }
   let chunks: ReturnType<typeof highlightWords>;
@@ -18,6 +24,7 @@ export const highlightValue = (value: unknown, query: unknown, matchExactly: boo
   if (!chunks.some((chunk) => chunk.match)) {
     return text;
   }
+
   return (
     <span aria-label={text} role='note'>
       {chunks.map(({ key, match, text: chunkText }) => (

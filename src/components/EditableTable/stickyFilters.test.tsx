@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import EditableTable from '.';
@@ -18,11 +16,13 @@ test.each([
   if (saved !== null) {
     localStorage.setItem('sticky-defaults_columnFilters', saved);
   }
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- The mock calls the original with the same receiver.
   const getItem = Storage.prototype.getItem;
   const storage = rstest.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, key) {
     if (scenario === 'unreadable' && key === 'sticky-defaults_columnFilters') {
       throw new Error('Storage unavailable');
     }
+
     return getItem.call(this, key);
   });
   try {
@@ -35,8 +35,8 @@ test.each([
         stickyFilters
         storageKey={storageKey}
         tableOptions={{ initialState: { columnFilters: [{ id: 'name', value: 'Alpha' }] } }}
-        renderToolbarInternalActions={({ table }) => (
-          <button onClick={() => table.getColumn('name')?.setFilterValue('Beta')}>Filter Beta</button>
+        renderToolbarInternalActions={({ table: instance }) => (
+          <button onClick={() => instance.getColumn('name')?.setFilterValue('Beta')}>Filter Beta</button>
         )}
       />
     );

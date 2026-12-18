@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 
 import { Script } from '@playcanvas/react/components';
 import { Color, Script as PcScript, Vec3 } from 'playcanvas';

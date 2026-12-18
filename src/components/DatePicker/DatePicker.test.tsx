@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { act, fireEvent, render } from '@testing-library/react';
 import { Settings } from 'luxon';
 

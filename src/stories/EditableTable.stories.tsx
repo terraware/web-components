@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { Box, Button, TextField } from '@mui/material';
 import { StoryFn } from '@storybook/react';
@@ -208,6 +208,7 @@ const EditableTableWithState = ({
         : withoutPagination
           ? ['name', 'lastname', 'occupation']
           : ['name', 'occupation', 'available'];
+
     return allColumns.filter((column) => columnIds.includes(column.id));
   }, [filtered, scenario, withoutPagination]);
 
@@ -259,7 +260,10 @@ const EditableTableWithState = ({
           ? { initialState: { columnPinning: { left: ['name', 'middlename'], right: ['pets', 'previousStudies'] } } }
           : undefined
       }
-      onClearAllFilters={scenario === 'clearAllFilters' ? () => console.log('All filters cleared') : undefined}
+      onClearAllFilters={
+        // eslint-disable-next-line no-console -- Demonstrate the callback in this story.
+        scenario === 'clearAllFilters' ? () => console.log('All filters cleared') : undefined
+      }
     />
   );
 };
@@ -398,6 +402,7 @@ const CreationExample = ({ open = false }: { open?: boolean }) => {
   const newRow = { id: 'new', name: '' };
   const [creatingRow, setCreatingRow] = useState<{ id: string; name: string } | null>(open ? newRow : null);
   const [rows, setRows] = useState([{ id: 'existing', name: 'Acacia' }]);
+
   return (
     <EditableTable
       clearAllFiltersLabel='Clear'
@@ -463,6 +468,7 @@ export const Editable = () => {
       setData((previous) =>
         previous.map((item) => (item.id === row.id ? { ...item, [id]: id === 'target' ? Number(value) : value } : item))
       );
+
     return [
       { id: 'name', header: 'Indicator', accessorKey: 'name', filterVariant: 'text', editConfig: { onSave } },
       {
@@ -490,6 +496,7 @@ export const Editable = () => {
       },
     ];
   }, []);
+
   return (
     <EditableTable
       columns={columns}

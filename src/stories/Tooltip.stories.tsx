@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Box, TooltipProps } from '@mui/material';
 import { Story } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';

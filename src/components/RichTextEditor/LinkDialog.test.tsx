@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -10,6 +8,7 @@ const openLinkDialog = async (value = 'Some text') => {
   const user = userEvent.setup();
   render(<RichTextEditor id='highlights' onChange={() => undefined} value={value} />);
   await user.click(screen.getByRole('button', { name: strings.LINK }));
+
   return { user };
 };
 

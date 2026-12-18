@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -10,6 +10,7 @@ test('keeps stable-ID custom editors mounted when parent drafts rebuild nested r
   const user = userEvent.setup();
   const Example = () => {
     const [draft, setDraft] = useState('');
+
     return (
       <EditableTable
         clearAllFiltersLabel='Clear'
@@ -59,6 +60,7 @@ test('keeps custom editor inputs mounted and saves values equal to the display v
   const onSave = rs.fn().mockRejectedValueOnce(new Error('failed')).mockResolvedValue(undefined);
   const Example = () => {
     const [value, setValue] = useState('');
+
     return (
       <EditableTable
         clearAllFiltersLabel='Clear'
