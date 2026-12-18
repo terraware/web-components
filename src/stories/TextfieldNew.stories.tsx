@@ -30,7 +30,7 @@ export default {
 const Template: Story<TextFieldProps> = (args) => {
   const [value, setValue] = React.useState(args.value ?? 0);
   const handleChange = (v: unknown) => {
-    setValue(v as string);
+    setValue(v);
   };
 
   return (

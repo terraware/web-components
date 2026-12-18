@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { render, screen } from '@testing-library/react';
 
 import TimelineSliderV2 from '.';
@@ -13,7 +11,7 @@ class ResizeObserverMock {
 }
 
 beforeAll(() => {
-  global.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
+  global.ResizeObserver = ResizeObserverMock;
 
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: CONTAINER_WIDTH });
 });

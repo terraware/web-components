@@ -84,7 +84,7 @@ const RichTextEditor = ({ id, value, onChange, disabled, placeholder }: RichText
   const theme = useTheme();
   // Slate keeps the document inside the editor, so both of these are read once and then owned by it
   const [editor] = useState(() => withHistory(withLinks(withReact(createEditor()))));
-  const [initialValue] = useState<Descendant[]>(() => markdownToSlate(value) as Descendant[]);
+  const [initialValue] = useState<Descendant[]>(() => markdownToSlate(value));
 
   // What the editor last handed back. Anything else arriving in `value` came from outside it — a
   // different report, or a save that was undone — and replaces what is on screen.

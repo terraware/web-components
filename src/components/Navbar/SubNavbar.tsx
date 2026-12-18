@@ -1,4 +1,4 @@
-import React, { type JSX, ReactElement } from 'react';
+import { type JSX, ReactElement } from 'react';
 
 import { NavItemProps } from './NavItem';
 import './styles.scss';

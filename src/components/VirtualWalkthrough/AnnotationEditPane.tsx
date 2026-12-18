@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { Box, Fade, ThemeProvider, Tooltip, Typography, useTheme } from '@mui/material';
 

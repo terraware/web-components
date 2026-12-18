@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { fireEvent, render, screen } from '@testing-library/react';
 
@@ -40,6 +38,7 @@ test.each([
   if (pageCount === -1) {
     expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Last page' })).not.toBeInTheDocument();
+
     return;
   }
   fireEvent.click(screen.getByRole('button', { name: 'Last page' }));

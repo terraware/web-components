@@ -39,7 +39,7 @@ export default function EnhancedTableHead(props: Props): JSX.Element {
     setHeadCells(columnsToHeadCells(props.columns));
   }, [props.columns]);
 
-  function columnsToHeadCells(columns: TableColumnType[]): HeadCell[] {
+  const columnsToHeadCells = (columns: TableColumnType[]): HeadCell[] => {
     return columns.map((c) => ({
       id: c.key,
       disablePadding: false,
@@ -49,7 +49,7 @@ export default function EnhancedTableHead(props: Props): JSX.Element {
       alignment: c.alignment,
       sx: [headerCellStyles, ...(Array.isArray(c.sx) ? c.sx : [c.sx])],
     }));
-  }
+  };
   const [headCells, setHeadCells] = React.useState<HeadCell[]>(columnsToHeadCells(props.columns));
 
   return (

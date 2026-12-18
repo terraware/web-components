@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { Box } from '@mui/material';
 import { Story } from '@storybook/react';

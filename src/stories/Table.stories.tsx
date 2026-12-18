@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useMemo, useState } from 'react';
+import { type JSX, useCallback, useMemo, useState } from 'react';
 
 import { Box } from '@mui/material';
 import { Story } from '@storybook/react';
@@ -177,7 +177,7 @@ ShowTopBar.args = {
 };
 
 const enhancedTopBarSelectionConfig: EnhancedTopBarSelectionProps = {
-  renderEnhancedNumSelectedText(selectedCount: number, pageCount: number): string {
+  renderEnhancedNumSelectedText: (selectedCount: number, pageCount: number): string => {
     switch (true) {
       case selectedCount === 1 && pageCount === 1: {
         return `${selectedCount} row selected.`;
@@ -195,12 +195,8 @@ const enhancedTopBarSelectionConfig: EnhancedTopBarSelectionProps = {
 
     return '';
   },
-  renderSelectAllText(rowsCount: number): string {
-    return `Select all ${rowsCount} rows`;
-  },
-  renderSelectNoneText(): string {
-    return 'Clear selection';
-  },
+  renderSelectAllText: (rowsCount: number): string => `Select all ${rowsCount} rows`,
+  renderSelectNoneText: (): string => 'Clear selection',
 };
 
 ShowTopBarV2.args = {

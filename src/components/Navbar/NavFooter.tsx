@@ -1,4 +1,4 @@
-import React, { type JSX, ReactNode } from 'react';
+import { type JSX, ReactNode } from 'react';
 
 import './styles.scss';
 

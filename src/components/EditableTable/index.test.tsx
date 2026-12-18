@@ -4,12 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 
 import EditableTable, { EditableTableColumn, EditableTableColumnPinning, EditableTableInstance } from '.';
-import {
-  WithColumnDragging,
-  WithCustomToolbarOrder,
-  WithMrtProps,
-  WithTopToolbar,
-} from '../../stories/EditableTable.stories';
+import { WithCustomToolbarOrder, WithTopToolbar } from '../../stories/EditableTable.stories';
 import { getStrings } from '../../strings';
 import { EditableTableToggleDensePaddingButton } from './ToolbarButtons';
 import { EditableTableToolbarContext } from './tableSettings';
@@ -30,6 +25,10 @@ const rowNames = () =>
     .slice(1)
     .map((row) => within(row).getAllByRole('cell')[0].textContent);
 
+const follows = (earlier: Node, later: Node) =>
+  // eslint-disable-next-line no-bitwise -- compareDocumentPosition returns a bitmask.
+  Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING);
+
 const positionManagerRows = () => {
   within(screen.getByRole('menu'))
     .getAllByRole('menuitem')
@@ -43,6 +42,7 @@ test('uses controlled selection and does not activate the row when selecting it'
   let opened = false;
   const Table = () => {
     const [rowSelection, onRowSelectionChange] = useState({ b: false } as Record<string, boolean>);
+
     return (
       <EditableTable
         clearAllFiltersLabel='Clear'
@@ -214,13 +214,8 @@ test.each(['left', 'right'] as const)(
     );
     const search = screen.getByRole('textbox', { name: 'Search' });
     const actions = screen.getByRole('button', { name: 'Rows: 2' });
-    expect(!!(search.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(
-      positionGlobalFilter === 'left'
-    );
-    expect(
-      actions.compareDocumentPosition(screen.getByRole('button', { name: 'Internal' })) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+    expect(follows(search, actions)).toBe(positionGlobalFilter === 'left');
+    expect(follows(actions, screen.getByRole('button', { name: 'Internal' }))).toBeTruthy();
     expect(custom).toHaveBeenCalled();
   }
 );
@@ -264,12 +259,14 @@ test.each([false, true])('merges cell props and preserves table interactions (fu
   const bodyProps = { title: 'Custom body', sx: [{ padding: '5px' }], onClick, onDoubleClick, onKeyDown };
   const head = rs.fn(({ column, table }) => {
     expect(table.getColumn(column.id)).toBe(column);
+
     return headProps;
   });
   const body = rs.fn(({ cell, column, row, table }) => {
     expect(cell.column).toBe(column);
     expect(cell.row).toBe(row);
     expect(table.getRowModel().rows).toContain(row);
+
     return bodyProps;
   });
   const view = render(
@@ -601,6 +598,7 @@ test('opens and focuses a controlled column filter from the column menu', async 
   const ControlledTable = () => {
     const [showColumnFilters, setShowColumnFilters] = useState(false);
     const [showGlobalFilter, setShowGlobalFilter] = useState(false);
+
     return (
       <EditableTable
         columns={columns}
@@ -771,6 +769,7 @@ test('requires a save handler for built-in editors but permits self-saving custo
   const user = userEvent.setup();
   const Example = () => {
     const [rows, setRows] = useState(data);
+
     return (
       <EditableTable
         columns={[
@@ -841,7 +840,7 @@ test.each([false, true])('keeps the current editor open when an older save resol
   }
   const currentInput = screen.getByLabelText('Name');
   fireEvent.change(currentInput, { target: { value: 'Unsaved edit' } });
-  await act(async () => resolveSave());
+  await act(() => Promise.resolve(resolveSave()));
   expect(screen.getByLabelText('Name')).toBe(currentInput);
   expect(currentInput).toHaveValue('Unsaved edit');
   expect(onSave).toHaveBeenCalledTimes(1);
@@ -869,7 +868,7 @@ test.each([false, true])('clears the edit session when its row leaves view (savi
   rerender(table([]));
   expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
   if (saving) {
-    await act(async () => resolveSave());
+    await act(() => Promise.resolve(resolveSave()));
   }
   rerender(table(data));
   expect(screen.getByText('Zebra')).toBeInTheDocument();
@@ -1158,6 +1157,7 @@ test('focuses the draft and leaves it available for retry after a failed save', 
   );
   const DraftTable = () => {
     const [draft, setDraft] = useState<Item | null>(null);
+
     return (
       <EditableTable
         columns={[
@@ -1208,7 +1208,7 @@ test('focuses the draft and leaves it available for retry after a failed save', 
   expect(onSave).toHaveBeenCalledWith({ id: 'new', name: 'Oak', count: 0 });
   expect(input).toBeDisabled();
   expect(save).toBeDisabled();
-  await act(async () => rejectSave(new Error('Failed to save')));
+  await act(() => Promise.resolve(rejectSave(new Error('Failed to save'))));
   expect(screen.getByRole('alert')).toHaveTextContent(getStrings().UNABLE_TO_SAVE_CHANGES_PLEASE_TRY_AGAIN);
   expect(input).toHaveValue('Oak');
   expect(save).toBeEnabled();
@@ -1464,6 +1464,7 @@ test('exposes typed filter metadata on generated TanStack columns', () => {
       expect(variant).toBe(variants[index]);
       expect(options).toEqual(definitions[index].filterSelectOptions);
     });
+
     return null;
   });
   const { rerender } = render(
@@ -1492,6 +1493,7 @@ test('round trips controlled left/right pinning through menus and raw TanStack u
   let table: EditableTableInstance<Item>;
   const Controlled = () => {
     const [columnPinning, setColumnPinning] = useState<EditableTableColumnPinning>(initialPinning);
+
     return (
       <EditableTable
         columns={columns}
@@ -1501,6 +1503,7 @@ test('round trips controlled left/right pinning through menus and raw TanStack u
         showColumnsButton
         renderTopToolbarCustomActions={({ table: instance }) => {
           table = instance;
+
           return <output aria-label='Pinning state'>{JSON.stringify(columnPinning)}</output>;
         }}
         tableOptions={{
@@ -1572,7 +1575,7 @@ test('marks filtered columns and clears search independently from column filters
   const filterIcon = screen.getByLabelText('Filtered: Name');
   const header = screen.getByRole('columnheader', { name: /Name/ });
   const sortIcon = header.querySelector('.MuiTableSortLabel-icon')!;
-  expect(filterIcon.compareDocumentPosition(sortIcon) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(follows(filterIcon, sortIcon)).toBeTruthy();
   fireEvent.click(filterIcon);
   expect(header).not.toHaveAttribute('aria-sort');
   fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'missing' } });

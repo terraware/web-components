@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useState } from 'react';
+import { type JSX, useEffect, useState } from 'react';
 
 import DialogBox from '../DialogBox/DialogBox';
 import PhotosCarousel, { PhotoItem } from '../PhotosCarousel';

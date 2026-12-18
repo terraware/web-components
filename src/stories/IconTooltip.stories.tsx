@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Story } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
@@ -15,7 +13,7 @@ const Template: Story<IconTooltipProps> = (args) => {
 };
 
 const showTooltip: NonNullable<Story<IconTooltipProps>['play']> = async ({ canvasElement }) => {
-  await userEvent.hover(canvasElement.querySelector('span')!);
+  await userEvent.hover(canvasElement.querySelector('span'));
   const tooltip = await within(canvasElement.ownerDocument.body).findByRole('tooltip');
   await expect(tooltip).toBeVisible();
   await waitFor(() => expect(tooltip.firstElementChild).toHaveStyle({ opacity: '1', transform: 'none' }));

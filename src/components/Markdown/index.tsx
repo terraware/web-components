@@ -1,4 +1,4 @@
-import React, { type CSSProperties, type JSX, useCallback, useEffect, useState } from 'react';
+import { type CSSProperties, type JSX, useCallback, useEffect, useState } from 'react';
 
 import { marked } from 'marked';
 

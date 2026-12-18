@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -34,6 +34,7 @@ test('does not rewrite global column order when reordering a differently ordered
       item.scrollIntoView = rs.fn();
       item.getBoundingClientRect = () => {
         const y = within(menu).getAllByRole('menuitem').indexOf(item) * 50;
+
         return { x: 0, y, left: 0, right: 500, top: y, bottom: y + 50, width: 500, height: 50, toJSON: () => ({}) };
       };
     });

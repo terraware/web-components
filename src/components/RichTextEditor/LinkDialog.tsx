@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useState } from 'react';
+import { type JSX, useCallback, useState } from 'react';
 
 import { Box } from '@mui/material';
 
@@ -47,6 +47,7 @@ const LinkDialog = ({
   const apply = useCallback(() => {
     if (url.trim() === '') {
       setShowErrors(true);
+
       return;
     }
 
@@ -90,7 +91,10 @@ const LinkDialog = ({
           errorText={showErrors && url.trim() === '' ? strings.REQUIRED_FIELD : undefined}
           id='linkUrl'
           label={strings.URL}
-          onChange={(value) => setUrl(String(value ?? ''))}
+          onChange={
+            // eslint-disable-next-line @typescript-eslint/no-base-to-string -- Textfield emits a text value when type is text.
+            (value) => setUrl(String(value ?? ''))
+          }
           type='text'
           value={url}
         />
@@ -99,7 +103,10 @@ const LinkDialog = ({
           <Textfield
             id='linkText'
             label={strings.LINK_TEXT}
-            onChange={(value) => setText(String(value ?? ''))}
+            onChange={
+              // eslint-disable-next-line @typescript-eslint/no-base-to-string -- Textfield emits a text value when type is text.
+              (value) => setText(String(value ?? ''))
+            }
             type='text'
             value={text}
           />

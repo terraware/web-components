@@ -1,4 +1,4 @@
-import React, { ReactNode, useCallback, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
 
 import { Entity } from '@playcanvas/react';
 import { Camera } from '@playcanvas/react/components';

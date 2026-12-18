@@ -1,5 +1,4 @@
 import { type JSX, useState } from 'react';
-import React from 'react';
 
 import { Typography } from '@mui/material';
 import { StoryFn } from '@storybook/react';

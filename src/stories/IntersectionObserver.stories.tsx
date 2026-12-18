@@ -1,4 +1,4 @@
-import React, { type JSX, useState } from 'react';
+import { type JSX, useState } from 'react';
 import { InView } from 'react-intersection-observer';
 
 import { Snackbar, Typography } from '@mui/material';

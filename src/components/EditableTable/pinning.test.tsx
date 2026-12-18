@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { act, render, screen } from '@testing-library/react';
@@ -38,6 +38,7 @@ test.each([false, true])('round trips public pinning helpers (controlled=%s)', (
   let table: EditableTableInstance<Item>;
   const Example = () => {
     const [pinning, setPinning] = useState<EditableTableColumnPinning>({ left: ['name'], right: [] });
+
     return (
       <EditableTable
         columns={columns}
@@ -50,6 +51,7 @@ test.each([false, true])('round trips public pinning helpers (controlled=%s)', (
         }
         renderToolbarInternalActions={({ table: instance }) => {
           table = instance;
+
           return null;
         }}
       />

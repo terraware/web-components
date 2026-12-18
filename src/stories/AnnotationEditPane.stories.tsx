@@ -43,6 +43,7 @@ export const WithImageUpload = Template.bind({});
 WithImageUpload.args = {
   maxImages: 3,
   onImagesChange: (files: File[]) => {
+    // eslint-disable-next-line no-console
     console.log('annotation images changed', files);
   },
 };
@@ -52,6 +53,7 @@ WithExistingImages.args = {
   maxImages: 3,
   initialImageUrls: [SAMPLE_IMAGE],
   onImagesChange: (files: File[]) => {
+    // eslint-disable-next-line no-console
     console.log('annotation images changed', files);
   },
 };

@@ -19,7 +19,7 @@ export default {
 const Template = (args: NavbarProps & { title?: boolean }) => {
   const [selectedItem, setSelectedItem] = React.useState('accessions');
 
-  const showNavbar = () => {};
+  const showNavbar = () => undefined;
 
   return (
     <Navbar setShowNavBar={showNavbar} backgroundTransparent={args.backgroundTransparent}>

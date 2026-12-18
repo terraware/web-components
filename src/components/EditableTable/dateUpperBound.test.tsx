@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import EditableTable from '.';
@@ -45,15 +43,16 @@ test.each(['2025-01-02', '2025-01-02T12:00:00Z'])('applies the date upper bound 
 });
 
 test('restores a precise saved upper bound when the mobile calendar is cancelled', () => {
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- Save the original for restoration, not invocation.
   const matchMedia = window.matchMedia;
   window.matchMedia = (media) => ({
     matches: false,
     media,
     onchange: null,
-    addListener() {},
-    removeListener() {},
-    addEventListener() {},
-    removeEventListener() {},
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
     dispatchEvent: () => true,
   });
   try {

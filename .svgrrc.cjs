@@ -1,4 +1,5 @@
 module.exports = {
+  jsxRuntime: 'automatic',
   runtimeConfig: false,
   prettierConfig: {
     trailingComma: 'es5',

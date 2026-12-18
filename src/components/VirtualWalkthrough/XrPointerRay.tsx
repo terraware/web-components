@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Entity } from '@playcanvas/react';
 import { Script } from '@playcanvas/react/components';
 import { Color } from 'playcanvas';
