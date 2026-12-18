@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-.buildkite/scripts/install-deps.sh --node --tools
+.buildkite/scripts/install-deps.sh --node --jq
 
 if [[ -z "${MERGED_PR_NUMBER:-}" ]]; then
     echo "No merged PR detected; skipping version bump."

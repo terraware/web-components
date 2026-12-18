@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-.buildkite/scripts/install-deps.sh --node --tools
+.buildkite/scripts/install-deps.sh --node --rsync
 
 echo "--- :yarn: Install dependencies"
 yarn install --immutable

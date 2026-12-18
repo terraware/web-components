@@ -7,7 +7,7 @@ set -euo pipefail
 
 # jq is needed for the label check below. Node is only needed if we actually deploy,
 # so it's installed after the check rather than before it.
-.buildkite/scripts/install-deps.sh --tools
+.buildkite/scripts/install-deps.sh --jq
 
 echo "--- :github: Check for the \"Vercel preview\" label"
 
