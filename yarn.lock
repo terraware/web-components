@@ -2123,9 +2123,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playcanvas/react@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@playcanvas/react@npm:0.11.7"
+"@playcanvas/react@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@playcanvas/react@npm:0.12.0"
   dependencies:
     dedent: "npm:^1.6.0"
   peerDependencies:
@@ -2136,7 +2136,7 @@ __metadata:
   peerDependenciesMeta:
     sync-ammo:
       optional: true
-  checksum: 10c0/94d79ff75eb61dd60c1495b124992193f3bda2dbdfb9f5ae9def18633d29f724e41ceb449b2686221416ec5d782c3f634c1e6f2d77a86ab94d5426c062f90403
+  checksum: 10c0/3a46a7d21200c80b14a6d0271525c596560c50f3fdfd333af55c37f811dae7abf2e2f16d829098b3bf4f3507dbf58f722dbfb86f1b0125a5d8c87e28e78b31d1
   languageName: node
   linkType: hard
 
@@ -3045,7 +3045,7 @@ __metadata:
     "@mui/material": "npm:^7.3.11"
     "@mui/system": "npm:^7.3.11"
     "@mui/x-date-pickers": "npm:^8.29.6"
-    "@playcanvas/react": "npm:0.11.7"
+    "@playcanvas/react": "npm:0.12.0"
     "@playwright/test": "npm:^1.66.0"
     "@rsbuild/core": "npm:^2.3.10"
     "@rsbuild/plugin-react": "npm:^2.1.0"
@@ -3119,7 +3119,7 @@ __metadata:
     "@mui/icons-material": ^7.3.11
     "@mui/material": ^7.3.11
     "@mui/x-date-pickers": ^8.29.5
-    "@playcanvas/react": 0.11.7
+    "@playcanvas/react": 0.12.0
     mapbox-gl: ^3.13.0
     playcanvas: 2.24.4
     react: ^19.0.0
