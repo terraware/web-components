@@ -32,7 +32,7 @@
     "prettier": "^3.10.3",
     "react-intersection-observer": "^11.0.0",
     "react-responsive": "^10.0.0",
-    "sass": "^1.109.0",
+    "sass": "^2.0.0",
     "slate": "^0.147.8",
     "slate-dom": "^0.147.10",
     "slate-history": "^0.144.0",
