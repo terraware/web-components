@@ -3095,7 +3095,7 @@ __metadata:
     luxon: "npm:^3.3.0"
     mapbox-gl: "npm:~3.37.0"
     marked: "npm:^18.4.1"
-    playcanvas: "npm:2.24.4"
+    playcanvas: "npm:2.25.0"
     prettier: "npm:^3.10.3"
     react: "npm:^19.0.0"
     react-dom: "npm:^19.0.0"
@@ -3121,7 +3121,7 @@ __metadata:
     "@mui/x-date-pickers": ^8.29.5
     "@playcanvas/react": 0.11.7
     mapbox-gl: ^3.13.0
-    playcanvas: 2.24.4
+    playcanvas: 2.25.0
     react: ^19.0.0
     react-dom: ^19.0.0
     react-map-gl: ^8.0.4
@@ -3637,13 +3637,6 @@ __metadata:
     maplibre-gl:
       optional: true
   checksum: 10c0/d1bee5b3d8b2251709565f71d6ea1d216b65d141a2dbd999ced6dd12e34a55cbedd76d7883ce9a7f976de83b0bd99336cfb61f5a048dffd1f75b645a138e63ba
-  languageName: node
-  linkType: hard
-
-"@webgpu/types@npm:^0.1.70":
-  version: 0.1.74
-  resolution: "@webgpu/types@npm:0.1.74"
-  checksum: 10c0/590d475d81f8468e207d1cc8230aa6444d5b2d96dff81279e2a864f3b9197b94bf9572043f9726ca7108ad305e3f5c6b3c86e8ee9b2b652bc83e050dc6bf69fe
   languageName: node
   linkType: hard
 
@@ -7531,13 +7524,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playcanvas@npm:2.24.4":
-  version: 2.24.4
-  resolution: "playcanvas@npm:2.24.4"
+"playcanvas@npm:2.25.0":
+  version: 2.25.0
+  resolution: "playcanvas@npm:2.25.0"
   dependencies:
     "@types/webxr": "npm:^0.5.24"
-    "@webgpu/types": "npm:^0.1.70"
-  checksum: 10c0/18f6da9555dd3d3232d1b975645d21415551079ea7de933d264eb709f6ab19ae156f54c434d5285f22c0b89bed5d31992b9b04428358f0bf561e87936b626dc3
+  checksum: 10c0/f03936a7d8187798b5fa28115f283a29a1e0cf725b384b931e25ca18692e0a92d52545b76a6179f562af3a4d1f32f63865357f342e72bbf36a0a0153df52b670
   languageName: node
   linkType: hard
 
