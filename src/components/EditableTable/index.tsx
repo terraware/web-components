@@ -324,7 +324,12 @@ const ColumnActionMenuItem = ({
   ...props
 }: React.ComponentProps<typeof MenuItem> & { icon: ReactNode }) => (
   <MenuItem sx={{ minWidth: '120px', my: 0, py: '6px' }} {...props}>
-    <Box display='flex' alignItems='center'>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+      }}
+    >
       <ListItemIcon>{icon}</ListItemIcon>
       {children}
     </Box>
@@ -348,7 +353,13 @@ const ColumnFilter = <TData extends EditableTableRowData>({
 
     return (
       <LocalizationProvider dateAdapter={AdapterLuxon} adapterLocale={getLocale()}>
-        <Box display='grid' gridTemplateColumns='1fr 1fr' gap='1rem'>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '1rem',
+          }}
+        >
           {[strings.MIN, strings.MAX].map((bound, index) => {
             const date = DateTime.fromISO(toDateInputValue(range[index]));
 
@@ -377,7 +388,7 @@ const ColumnFilter = <TData extends EditableTableRowData>({
                   clearButton: { 'aria-label': `${strings.CLEAR_FILTER}: ${definition.header} ${bound}` },
                   textField: {
                     fullWidth: true,
-                    InputProps: { 'aria-label': `${label} ${bound}` },
+                    slotProps: { input: { 'aria-label': `${label} ${bound}` } },
                     variant: 'standard',
                     sx: { minWidth: '160px', mx: '-2px', p: 0, width: 'calc(100% + 4px)' },
                   },
@@ -393,7 +404,12 @@ const ColumnFilter = <TData extends EditableTableRowData>({
     const range = Array.isArray(value) ? value : ['', ''];
 
     return (
-      <Box display='flex' gap={1}>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: 1,
+        }}
+      >
         {[0, 1].map((index) => (
           <TextField
             key={index}
@@ -892,7 +908,13 @@ const EditableTable = <TData extends EditableTableRowData>({
     (() => {
       const totalRowCount = options.rowCount ?? (options.manualPagination ? undefined : data.length);
       const selectedAlert = (
-        <Box display='flex' alignItems='center' gap={2}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
+          }}
+        >
           {(totalRowCount === undefined
             ? strings.TABLE_X_ROWS_SELECTED
             : strings.TABLE_X_OF_Y_ROWS_SELECTED.replace('{rowCount}', totalRowCount.toLocaleString(getLocale()))
@@ -1191,10 +1213,9 @@ const EditableTable = <TData extends EditableTableRowData>({
           setMenuAnchor(anchor);
         },
       }}
-      minHeight='160px'
-      padding={2}
       sx={[
-        ...(Array.isArray(sx) ? sx : [sx]),
+        { minHeight: '160px', p: 2 },
+        ...(Array.isArray(sx) ? sx : [sx ?? false]),
         ...(showDensityButton || density !== undefined
           ? [{ '& td': { py: density === 'compact' ? '4px' : density === 'spacious' ? '24px' : '16px' } }]
           : []),
@@ -1223,12 +1244,21 @@ const EditableTable = <TData extends EditableTableRowData>({
           >
             {positionGlobalFilter === 'left' && searchField}
             {renderTopToolbarCustomActions?.({ table })}
-            <Box flexGrow={1} />
+            <Box
+              sx={{
+                flexGrow: 1,
+              }}
+            />
             {positionGlobalFilter === 'right' && searchField}
             {enableClearAllFilters && hasFilters && (
               <Button label={clearAllFiltersLabel} priority='ghost' size='small' onClick={clearFilters} />
             )}
-            <Box display='flex' alignItems='center'>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
               {renderToolbarInternalActions ? (
                 renderToolbarInternalActions({ table })
               ) : (
@@ -1388,7 +1418,14 @@ const EditableTable = <TData extends EditableTableRowData>({
             </ColumnActionMenuItem>
           )}
           {!menuColumnId && controlsEnabled && (
-            <Box display='flex' justifyContent='space-between' px={1} pb={1}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                px: 1,
+                pb: 1,
+              }}
+            >
               {enableHiding && (
                 <MuiButton
                   disabled={
@@ -1444,7 +1481,12 @@ const EditableTable = <TData extends EditableTableRowData>({
                 >
                   <ColumnDragHandle />
                   {enableColumnPinning && (
-                    <Box minWidth={70} textAlign='center'>
+                    <Box
+                      sx={{
+                        minWidth: 70,
+                        textAlign: 'center',
+                      }}
+                    >
                       {column.getCanPin() &&
                         pins.map(({ direction, title, rotation }) => (
                           <Tooltip key={title} title={title}>
@@ -1557,7 +1599,14 @@ const EditableTable = <TData extends EditableTableRowData>({
                         ...(Array.isArray(headCellProps?.sx) ? headCellProps.sx : [headCellProps?.sx]),
                       ]}
                     >
-                      <Box key='content' display='flex' alignItems='center' sx={{ minHeight: '24px' }}>
+                      <Box
+                        key='content'
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          minHeight: '24px',
+                        }}
+                      >
                         {column.getCanSort() ? (
                           <TableSortLabel
                             active={!!column.getIsSorted()}
