@@ -170,11 +170,7 @@ const Toolbar = (): JSX.Element => {
         label={strings.LINK}
         onPress={() => setLinkOpen(true)}
       >
-        <LinkIcon
-          sx={{
-            fontSize: 'small',
-          }}
-        />
+        <LinkIcon fontSize='small' />
       </ToolbarButton>
 
       {linkOpen && (
