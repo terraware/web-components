@@ -68,26 +68,8 @@
     }
   }
 
-  .MuiPickersInputBase-root:not(:focus-within) .MuiPickersInputBase-sectionsContainer:not(:has([aria-valuenow])) {
-    > * {
-      opacity: 0.42;
-    }
-
-    &[data-placeholder] {
-      position: relative;
-
-      &::after {
-        position: absolute;
-        content: attr(data-placeholder);
-        white-space: pre;
-        opacity: 0.42;
-        pointer-events: none;
-      }
-
-      > * {
-        opacity: 0;
-      }
-    }
+  .MuiPickersInputBase-root:not(:focus-within) .MuiPickersInputBase-sectionsContainer:not(:has([aria-valuenow])) > * {
+    opacity: 0.42;
   }
 
   .MuiIconButton-root {

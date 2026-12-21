@@ -48,6 +48,7 @@ export interface Props {
   sx?: SxProps;
   value?: DatePickerDateType;
   showTime?: boolean;
+  /** Use a year-first date-time hint of the form YYYY-MM-DD hh:mm, with 24-hour time. */
   placeholder?: string;
 }
 
@@ -70,6 +71,7 @@ export default function DatePicker(props: Props): JSX.Element {
   const locale = props.locale ?? 'en';
   const timezone = tz(props.defaultTimeZone);
   const dateFormat = 'yyyy-MM-dd';
+  const dateTimeHint = props.showTime ? /^(yyyy)-(mm)-(dd)( +)(hh):(mm)$/i.exec(props.placeholder ?? '') : null;
 
   React.useEffect(() => {
     setTemporalValue((prev) => {
@@ -133,7 +135,7 @@ export default function DatePicker(props: Props): JSX.Element {
         'aria-label': props['aria-label'],
         'aria-labelledby': labelId,
         slotProps: {
-          input: { 'data-placeholder': props.placeholder, className: props.showTime ? 'date-picker-time' : undefined },
+          input: { className: props.showTime ? 'date-picker-time' : undefined },
         },
       },
     },
@@ -154,6 +156,19 @@ export default function DatePicker(props: Props): JSX.Element {
         {props.showTime ? (
           <DesktopDateTimePicker
             disabled={props.disabled}
+            ampm={dateTimeHint ? false : undefined}
+            format={dateTimeHint ? `${dateFormat}${dateTimeHint[4]}HH:mm` : undefined}
+            localeText={
+              dateTimeHint
+                ? {
+                    fieldYearPlaceholder: () => dateTimeHint[1],
+                    fieldMonthPlaceholder: () => dateTimeHint[2],
+                    fieldDayPlaceholder: () => dateTimeHint[3],
+                    fieldHoursPlaceholder: () => dateTimeHint[5],
+                    fieldMinutesPlaceholder: () => dateTimeHint[6],
+                  }
+                : undefined
+            }
             minDate={minDateTime && minDateTime.isValid ? minDateTime : undefined}
             maxDate={maxDateTime && maxDateTime.isValid ? maxDateTime : undefined}
             onChange={(newValue: DateTime | null) => {

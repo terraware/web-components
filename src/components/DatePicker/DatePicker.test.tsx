@@ -28,6 +28,19 @@ test.each([false, true])('describes the input with its error when showTime is %s
   expect(getByRole('group', { name: 'Date' })).toHaveAccessibleDescription('Invalid date');
 });
 
+test('aligns a custom year-first date-time hint with the editable sections', () => {
+  const { getByRole } = render(
+    <DatePicker aria-label='date' id='date' label='Date' showTime placeholder='yyyy-mm-dd  hh:mm' />
+  );
+  const sections = within(getByRole('group', { name: 'Date' })).getAllByRole('spinbutton');
+
+  expect(sections).toHaveLength(5);
+  expect(sections[0]).toHaveAccessibleName('Year');
+  expect(sections[0]).toHaveTextContent('yyyy');
+  expect(sections[4]).toHaveAccessibleName('Minutes');
+  expect(sections[4]).toHaveTextContent('mm');
+});
+
 test('leaves the Luxon default zone unchanged', () => {
   const originalZone = Settings.defaultZone;
 
