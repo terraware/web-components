@@ -73,11 +73,13 @@ const MapLegend = ({ legends }: MapLegendProps): JSX.Element => {
 
     const titleComponent = (
       <Typography
-        fontSize='16px'
-        fontWeight={600}
-        width={isMobile ? '100%' : undefined}
-        marginRight={isMobile ? 0 : theme.spacing(4)}
-        paddingLeft={switchComponent ? theme.spacing(1) : theme.spacing(0)}
+        sx={{
+          fontSize: '16px',
+          fontWeight: 600,
+          width: isMobile ? '100%' : undefined,
+          marginRight: isMobile ? 0 : theme.spacing(4),
+          paddingLeft: switchComponent ? theme.spacing(1) : theme.spacing(0),
+        }}
       >
         {legend.title}
         {legend.tooltip && (
@@ -89,7 +91,11 @@ const MapLegend = ({ legends }: MapLegendProps): JSX.Element => {
               marginLeft: theme.spacing(1),
             }}
           >
-            <Box display='flex'>
+            <Box
+              sx={{
+                display: 'flex',
+              }}
+            >
               <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
             </Box>
           </Tooltip>
@@ -139,8 +145,8 @@ const MapLegend = ({ legends }: MapLegendProps): JSX.Element => {
         } else {
           return (
             <Box
-              display={'flex'}
               sx={{
+                display: 'flex',
                 border: `2px solid ${item.style.borderColor ?? theme.palette.TwClrBaseGreen300}`,
                 opacity: disabled ? 0.7 : 1.0,
                 height: '16px',
@@ -150,9 +156,9 @@ const MapLegend = ({ legends }: MapLegendProps): JSX.Element => {
               }}
             >
               <Box
-                height={'16px'}
-                width={'24px'}
                 sx={{
+                  height: '16px',
+                  width: '24px',
                   backgroundColor: item.style.fillColor,
                   backgroundImage: item.style.fillPatternUrl ? `url('${item.style.fillPatternUrl}')` : undefined,
                   backgroundRepeat: 'repeat',
@@ -171,12 +177,25 @@ const MapLegend = ({ legends }: MapLegendProps): JSX.Element => {
 
             const visibleIcon = featureItem.visible ? <Icon name='iconEye' /> : <Icon name='iconEyeOff' />;
 
-            return <Box display='flex'>{visibleIcon}</Box>;
+            return (
+              <Box
+                sx={{
+                  display: 'flex',
+                }}
+              >
+                {visibleIcon}
+              </Box>
+            );
           case 'layer':
             const layerItem = item as MapLayerLegendItem;
 
             return (
-              <Box display='flex' sx={{ visibility: layerItem.id === legend.selectedLayer ? 'visible' : 'hidden' }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  visibility: layerItem.id === legend.selectedLayer ? 'visible' : 'hidden',
+                }}
+              >
                 <Icon name='checkmark' style={{ marginRight: theme.spacing(1) }} />
               </Box>
             );
@@ -189,25 +208,42 @@ const MapLegend = ({ legends }: MapLegendProps): JSX.Element => {
       return (
         <Box
           onClick={onClick}
-          display='flex'
-          alignItems='center'
+          key={`${index}-${itemIndex}`}
           sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             cursor: onClick ? 'pointer' : 'default',
             background: selected ? theme.palette.TwClrBgSecondary : 'none',
             borderRadius: theme.spacing(1),
             padding: theme.spacing(1, 1),
             opacity: disabled ? '0.5' : 1,
           }}
-          justifyContent={'space-between'}
-          key={`${index}-${itemIndex}`}
         >
-          <Box display='flex' alignItems='center' paddingRight={theme.spacing(1)}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              paddingRight: theme.spacing(1),
+            }}
+          >
             {logoComponent()}
-            <Typography fontSize='14px' fontWeight={400}>
+            <Typography
+              sx={{
+                fontSize: '14px',
+                fontWeight: 400,
+              }}
+            >
               {item.label}
             </Typography>
           </Box>
-          <Box display='flex'>{visibleComponent()}</Box>
+          <Box
+            sx={{
+              display: 'flex',
+            }}
+          >
+            {visibleComponent()}
+          </Box>
         </Box>
       );
     });
@@ -215,11 +251,25 @@ const MapLegend = ({ legends }: MapLegendProps): JSX.Element => {
     return (
       <Box
         key={legend.title}
-        sx={{ opacity: legend.disabled ? 0.7 : 1 }}
-        borderBottom={isLast ? 'none' : `1px solid ${theme.palette.TwClrBrdrTertiary}`}
+        sx={{
+          borderBottom: isLast ? 'none' : `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+          opacity: legend.disabled ? 0.7 : 1,
+        }}
       >
-        <Box paddingBottom={2} paddingTop={isFirst ? 0 : 2} flexDirection={'column'}>
-          <Box display='flex' alignItems={'center'} paddingLeft={theme.spacing(1)}>
+        <Box
+          sx={{
+            paddingBottom: 2,
+            paddingTop: isFirst ? 0 : 2,
+            flexDirection: 'column',
+          }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              paddingLeft: theme.spacing(1),
+            }}
+          >
             {switchComponent}
             {titleComponent}
           </Box>
@@ -232,16 +282,18 @@ const MapLegend = ({ legends }: MapLegendProps): JSX.Element => {
 
   return (
     <Box
-      bgcolor={theme.palette.TwClrBaseWhite}
-      display='flex'
-      justifyItems='flex-start'
-      padding={theme.spacing(2, 1)}
-      flexDirection={'column'}
-      maxWidth={isDesktop ? '184px' : 'stretch'}
-      minWidth={isDesktop ? '160px' : undefined}
-      width={isDesktop ? 'auto' : 'stretch'}
-      margin={0}
-      overflow={'scroll'}
+      sx={{
+        bgcolor: theme.palette.TwClrBaseWhite,
+        display: 'flex',
+        justifyItems: 'flex-start',
+        padding: theme.spacing(2, 1),
+        flexDirection: 'column',
+        maxWidth: isDesktop ? '184px' : 'stretch',
+        minWidth: isDesktop ? '160px' : undefined,
+        width: isDesktop ? 'auto' : 'stretch',
+        margin: 0,
+        overflow: 'scroll',
+      }}
     >
       {legendComponents}
     </Box>
