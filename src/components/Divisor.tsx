@@ -8,9 +8,17 @@ export interface Props {
 export default function Divisor({ mt = 3 }: Props): JSX.Element {
   return (
     <>
-      <Box mt={mt} />
-      <Divider light={true} />
-      <Box mt={mt} />
+      <Box
+        sx={{
+          mt,
+        }}
+      />
+      <Divider sx={(theme) => ({ borderColor: theme.alpha((theme.vars || theme).palette.divider, 0.08) })} />
+      <Box
+        sx={{
+          mt,
+        }}
+      />
     </>
   );
 }

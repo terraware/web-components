@@ -63,12 +63,12 @@ const Tabs = ({
         display: 'flex',
         flexDirection: 'row',
       },
-      '& .MuiTab-iconWrapper': {
+      '& .MuiTab-icon': {
         fill: theme.palette.TwClrIcnSecondary as string,
         marginBottom: 0,
         marginRight: theme.spacing(1),
       },
-      '&.Mui-selected .MuiTab-iconWrapper': {
+      '&.Mui-selected .MuiTab-icon': {
         fill: theme.palette.TwClrIcnBrand as string,
       },
     },

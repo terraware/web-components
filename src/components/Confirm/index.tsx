@@ -94,16 +94,18 @@ export default function Confirm({
       return (
         <Typography
           color={theme.palette.TwClrTxt}
-          fontSize='16px'
-          fontWeight={400}
           key={key}
-          lineHeight='24px'
-          textAlign='center'
           sx={{
+            fontSize: '16px',
+            fontWeight: 400,
+            lineHeight: '24px',
+            textAlign: 'center',
             marginBottom: theme.spacing(1),
+
             '&:last-child': {
               marginBottom: 0,
             },
+
             ...(textStyle || {}),
           }}
         >
