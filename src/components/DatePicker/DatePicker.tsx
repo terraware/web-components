@@ -129,14 +129,16 @@ export default function DatePicker(props: Props): JSX.Element {
     autoFocus: props.autoFocus,
     onKeyPress: props.onKeyPress,
     slotProps: {
-      input: { 'aria-label': props['aria-label'], 'aria-labelledby': labelId },
-      htmlInput: { placeholder: props.placeholder },
+      input: {
+        'aria-label': props['aria-label'],
+        'aria-labelledby': labelId,
+        slotProps: {
+          input: { 'data-placeholder': props.placeholder, className: props.showTime ? 'date-picker-time' : undefined },
+        },
+      },
     },
   };
 
-  // TODO: Localize the yyyy-mm-dd placeholder string that is shown to users when the input is
-  //       empty. It appears to be generated programmatically deep in the guts of the MUI DatePicker
-  //       code, and it most likely uses the browser's locale.
   return (
     <Box
       className={`date-picker ${props.className} ${props.errorText ? 'date-picker--error' : ''}`}

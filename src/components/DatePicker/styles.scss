@@ -56,6 +56,38 @@
     padding: calc(#{terraware.$tw-spc-base-xx-small} * 2.5) calc(#{terraware.$tw-spc-base-xx-small} * 3);
     background-color: terraware.$tw-clr-base-white;
     border-radius: terraware.$tw-sz-base-x-small 0 0 terraware.$tw-sz-base-x-small;
+    align-items: center;
+    opacity: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &.date-picker-time {
+      padding-inline-end: 0;
+      padding-inline-start: terraware.$tw-spc-base-x-small;
+      font-size: 0.8125rem;
+    }
+  }
+
+  .MuiPickersInputBase-root:not(:focus-within) .MuiPickersInputBase-sectionsContainer:not(:has([aria-valuenow])) {
+    > * {
+      opacity: 0.42;
+    }
+
+    &[data-placeholder] {
+      position: relative;
+
+      &::after {
+        position: absolute;
+        content: attr(data-placeholder);
+        white-space: pre;
+        opacity: 0.42;
+        pointer-events: none;
+      }
+
+      > * {
+        opacity: 0;
+      }
+    }
   }
 
   .MuiIconButton-root {
@@ -64,6 +96,7 @@
 
   .MuiPickersOutlinedInput-root {
     border-color: terraware.$tw-clr-brdr-secondary;
+    padding-inline-start: 0;
 
     &:hover {
       border-color: terraware.$tw-clr-brdr-hover;
