@@ -28,17 +28,36 @@ test.each([false, true])('describes the input with its error when showTime is %s
   expect(getByRole('group', { name: 'Date' })).toHaveAccessibleDescription('Invalid date');
 });
 
-test('aligns a custom year-first date-time hint with the editable sections', () => {
+test('aligns the year-first hint and accepts a single-space timestamp paste', () => {
+  const onDateChange = rstest.fn();
   const { getByRole } = render(
-    <DatePicker aria-label='date' id='date' label='Date' showTime placeholder='yyyy-mm-dd  hh:mm' />
+    <DatePicker
+      aria-label='date'
+      id='date'
+      label='Date'
+      showTime
+      placeholder='yyyy-mm-dd  hh:mm'
+      onDateChange={onDateChange}
+    />
   );
-  const sections = within(getByRole('group', { name: 'Date' })).getAllByRole('spinbutton');
+  const field = getByRole('group', { name: 'Date' });
+  const sections = within(field).getAllByRole('spinbutton');
 
   expect(sections).toHaveLength(5);
   expect(sections[0]).toHaveAccessibleName('Year');
   expect(sections[0]).toHaveTextContent('yyyy');
   expect(sections[4]).toHaveAccessibleName('Minutes');
   expect(sections[4]).toHaveTextContent('mm');
+
+  act(() => sections[0].focus());
+  fireEvent.keyDown(sections[0], { key: 'a', ctrlKey: true });
+  fireEvent.paste(field.querySelector('[contenteditable="true"]')!, {
+    clipboardData: { getData: () => '2025-12-31 17:52' },
+  });
+
+  expect(onDateChange).toHaveBeenCalledWith(
+    expect.objectContaining({ year: 2025, month: 12, day: 31, hour: 17, minute: 52 })
+  );
 });
 
 test('leaves the Luxon default zone unchanged', () => {

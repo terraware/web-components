@@ -71,7 +71,7 @@ export default function DatePicker(props: Props): JSX.Element {
   const locale = props.locale ?? 'en';
   const timezone = tz(props.defaultTimeZone);
   const dateFormat = 'yyyy-MM-dd';
-  const dateTimeHint = props.showTime ? /^(yyyy)-(mm)-(dd)( +)(hh):(mm)$/i.exec(props.placeholder ?? '') : null;
+  const dateTimeHint = props.showTime ? /^(yyyy)-(mm)-(dd) +(hh):(mm)$/i.exec(props.placeholder ?? '') : null;
 
   React.useEffect(() => {
     setTemporalValue((prev) => {
@@ -157,15 +157,15 @@ export default function DatePicker(props: Props): JSX.Element {
           <DesktopDateTimePicker
             disabled={props.disabled}
             ampm={dateTimeHint ? false : undefined}
-            format={dateTimeHint ? `${dateFormat}${dateTimeHint[4]}HH:mm` : undefined}
+            format={dateTimeHint ? `${dateFormat} HH:mm` : undefined}
             localeText={
               dateTimeHint
                 ? {
                     fieldYearPlaceholder: () => dateTimeHint[1],
                     fieldMonthPlaceholder: () => dateTimeHint[2],
                     fieldDayPlaceholder: () => dateTimeHint[3],
-                    fieldHoursPlaceholder: () => dateTimeHint[5],
-                    fieldMinutesPlaceholder: () => dateTimeHint[6],
+                    fieldHoursPlaceholder: () => dateTimeHint[4],
+                    fieldMinutesPlaceholder: () => dateTimeHint[5],
                   }
                 : undefined
             }
