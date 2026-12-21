@@ -45,28 +45,40 @@
     }
   }
 
-  .MuiInputBase-root {
+  .MuiPickersInputBase-root {
     border: 1px solid terraware.$tw-clr-bg-info;
     border-radius: terraware.$tw-sz-base-x-small;
     position: unset;
   }
 
-  .MuiInputBase-input {
+  .MuiPickersInputBase-sectionsContainer {
     height: 18px;
+    padding: calc(#{terraware.$tw-spc-base-xx-small} * 2.5) calc(#{terraware.$tw-spc-base-xx-small} * 3);
+    background-color: terraware.$tw-clr-base-white;
+    border-radius: terraware.$tw-sz-base-x-small 0 0 terraware.$tw-sz-base-x-small;
+    align-items: center;
+    opacity: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &.date-picker-time {
+      padding-inline-end: 0;
+      padding-inline-start: terraware.$tw-spc-base-x-small;
+      font-size: 0.8125rem;
+    }
+  }
+
+  .MuiPickersInputBase-root:not(:focus-within) .MuiPickersInputBase-sectionsContainer:not(:has([aria-valuenow])) > * {
+    opacity: 0.42;
   }
 
   .MuiIconButton-root {
     color: terraware.$tw-clr-icn-secondary;
   }
 
-  input {
-    padding: calc(#{terraware.$tw-spc-base-xx-small} * 2.5) calc(#{terraware.$tw-spc-base-xx-small} * 3);
-    background-color: terraware.$tw-clr-base-white;
-    border-radius: terraware.$tw-sz-base-x-small 0 0 terraware.$tw-sz-base-x-small;
-  }
-
-  .MuiOutlinedInput-root {
+  .MuiPickersOutlinedInput-root {
     border-color: terraware.$tw-clr-brdr-secondary;
+    padding-inline-start: 0;
 
     &:hover {
       border-color: terraware.$tw-clr-brdr-hover;
@@ -77,7 +89,7 @@
   }
 
   &--error {
-    .MuiInputBase-root {
+    .MuiPickersInputBase-root {
       border: terraware.$tw-sz-frm-fld-text-input-stroke solid terraware.$tw-clr-brdr-danger;
       background-color: terraware.$tw-clr-bg-danger-tertiary;
 
@@ -90,7 +102,7 @@
       }
     }
 
-    input {
+    .MuiPickersInputBase-sectionsContainer {
       background-color: terraware.$tw-clr-bg-danger-tertiary;
     }
   }
