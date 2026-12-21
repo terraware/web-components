@@ -93,19 +93,45 @@ export default function DatePicker(props: Props): JSX.Element {
   }, [props.defaultTimeZone, props.maxDate]);
 
   const onPasteCapture = (event: React.ClipboardEvent) => {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
+    const target = event.target;
+    if (!(target instanceof HTMLElement) || !target.closest('[contenteditable="true"]')) {
       return;
     }
 
     const text = event.clipboardData.getData('text');
-    const isSectionPaste =
-      (input.selectionStart !== 0 || input.selectionEnd !== input.value.length) && /^\d{1,4}$/.test(text);
+    const isSectionPaste = target.matches('[role="spinbutton"][contenteditable="true"]') && /^\d{1,4}$/.test(text);
     if (!isSectionPaste && !DateTime.fromFormat(text.trim(), dateFormat, { locale }).isValid) {
       event.preventDefault();
       event.stopPropagation();
       props.onInvalidDate?.();
     }
+  };
+
+  const labelId = props.label ? `${props.id}-label` : undefined;
+  const textField = {
+    sx: {
+      '& fieldset': {
+        border: 'none',
+      },
+      '& .MuiFormHelperText-root': {
+        marginLeft: 0,
+      },
+    },
+    helperText: props.errorText ? (
+      <span className='textfield-error-text-container'>
+        <Icon name='error' className='textfield-error-text--icon' />
+        <span className='textfield-error-text'>{props.errorText}</span>
+      </span>
+    ) : (
+      props.helperText
+    ),
+    id: props.id,
+    autoFocus: props.autoFocus,
+    onKeyPress: props.onKeyPress,
+    slotProps: {
+      input: { 'aria-label': props['aria-label'], 'aria-labelledby': labelId },
+      htmlInput: { placeholder: props.placeholder },
+    },
   };
 
   // TODO: Localize the yyyy-mm-dd placeholder string that is shown to users when the input is
@@ -119,13 +145,12 @@ export default function DatePicker(props: Props): JSX.Element {
     >
       <LocalizationProvider dateAdapter={AdapterLuxon} adapterLocale={locale}>
         {props.label && (
-          <label htmlFor={props.id} className='textfield-label'>
+          <label id={labelId} htmlFor={props.id} className='textfield-label'>
             {props.label}
           </label>
         )}
         {props.showTime ? (
           <DesktopDateTimePicker
-            enableAccessibleFieldDOMStructure={false}
             disabled={props.disabled}
             minDate={minDateTime && minDateTime.isValid ? minDateTime : undefined}
             maxDate={maxDateTime && maxDateTime.isValid ? maxDateTime : undefined}
@@ -141,37 +166,11 @@ export default function DatePicker(props: Props): JSX.Element {
             }}
             onError={props.onError}
             timezone={timezone}
-            slotProps={{
-              textField: {
-                sx: {
-                  '& fieldset': {
-                    border: 'none',
-                  },
-                  '& .MuiFormHelperText-root': {
-                    marginLeft: 0,
-                  },
-                },
-                helperText: props.errorText ? (
-                  <span className='textfield-error-text-container'>
-                    <Icon name='error' className='textfield-error-text--icon' />
-                    <label htmlFor={props.id} className='textfield-error-text'>
-                      {props.errorText}
-                    </label>
-                  </span>
-                ) : (
-                  props.helperText
-                ),
-                id: props.id,
-                placeholder: props.placeholder,
-                autoFocus: props.autoFocus,
-                onKeyPress: props.onKeyPress,
-              },
-            }}
+            slotProps={{ textField }}
             value={temporalValue}
           />
         ) : (
           <DesktopDatePicker
-            enableAccessibleFieldDOMStructure={false}
             disabled={props.disabled}
             format={dateFormat}
             minDate={minDateTime && minDateTime.isValid ? minDateTime : undefined}
@@ -188,32 +187,7 @@ export default function DatePicker(props: Props): JSX.Element {
             }}
             onError={props.onError}
             timezone={timezone}
-            slotProps={{
-              textField: {
-                sx: {
-                  '& fieldset': {
-                    border: 'none',
-                  },
-                  '& .MuiFormHelperText-root': {
-                    marginLeft: 0,
-                  },
-                },
-                helperText: props.errorText ? (
-                  <span className='textfield-error-text-container'>
-                    <Icon name='error' className='textfield-error-text--icon' />
-                    <label htmlFor={props.id} className='textfield-error-text'>
-                      {props.errorText}
-                    </label>
-                  </span>
-                ) : (
-                  props.helperText
-                ),
-                id: props.id,
-                placeholder: props.placeholder,
-                autoFocus: props.autoFocus,
-                onKeyPress: props.onKeyPress,
-              },
-            }}
+            slotProps={{ textField }}
             value={temporalValue}
           />
         )}

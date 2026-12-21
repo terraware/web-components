@@ -377,7 +377,7 @@ const ColumnFilter = <TData extends EditableTableRowData>({
                   clearButton: { 'aria-label': `${strings.CLEAR_FILTER}: ${definition.header} ${bound}` },
                   textField: {
                     fullWidth: true,
-                    InputProps: { 'aria-label': `${label} ${bound}` },
+                    slotProps: { input: { 'aria-label': `${label} ${bound}` } },
                     variant: 'standard',
                     sx: { minWidth: '160px', mx: '-2px', p: 0, width: 'calc(100% + 4px)' },
                   },

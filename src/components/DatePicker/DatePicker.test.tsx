@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, within } from '@testing-library/react';
 import { Settings } from 'luxon';
 
 import DatePicker from './DatePicker';
@@ -14,12 +14,18 @@ const renderDatePicker = (defaultTimeZone?: string) =>
     />
   );
 
+const pasteIntoSection = (field: HTMLElement, text: string, section = 'Year', types?: string[]) => {
+  const target = within(field).getByRole('spinbutton', { name: section });
+  act(() => target.focus());
+  fireEvent.paste(target, { clipboardData: { types, getData: () => text } });
+};
+
 test.each([false, true])('describes the input with its error when showTime is %s', (showTime) => {
   const { getByRole } = render(
     <DatePicker aria-label='date' id='date' label='Date' errorText='Invalid date' showTime={showTime} />
   );
 
-  expect(getByRole('textbox')).toHaveAccessibleDescription('Invalid date');
+  expect(getByRole('group', { name: 'Date' })).toHaveAccessibleDescription('Invalid date');
 });
 
 test('leaves the Luxon default zone unchanged', () => {
@@ -45,7 +51,7 @@ test('shows the date in UTC without a default time zone', () => {
 test.each([undefined, '2024-01-01'])('rejects an invalid date paste without changing %s', (value) => {
   const onDateChange = rstest.fn();
   const onInvalidDate = rstest.fn();
-  const { getByRole } = render(
+  const { container, getByRole } = render(
     <DatePicker
       aria-label='date'
       id='date'
@@ -55,24 +61,27 @@ test.each([undefined, '2024-01-01'])('rejects an invalid date paste without chan
       value={value}
     />
   );
-  const input = getByRole('textbox');
-
-  fireEvent.paste(input, { clipboardData: { getData: () => '2024-02-30' } });
+  pasteIntoSection(getByRole('group', { name: 'Date' }), '2024-02-30');
 
   expect(onInvalidDate).toHaveBeenCalledTimes(1);
   expect(onDateChange).not.toHaveBeenCalled();
-  expect(input).toHaveValue(value ?? '');
+  expect(container.querySelector('input')).toHaveValue(value ?? '');
 });
 
 test('accepts a valid date paste with invalid date handling enabled', () => {
   const onInvalidDate = rstest.fn();
-  const { getByRole } = render(<DatePicker aria-label='date' id='date' label='Date' onInvalidDate={onInvalidDate} />);
-  const input = getByRole('textbox');
-
-  fireEvent.paste(input, { clipboardData: { getData: () => '2024-02-29' } });
+  const { container, getByRole } = render(
+    <DatePicker aria-label='date' id='date' label='Date' onInvalidDate={onInvalidDate} />
+  );
+  const field = getByRole('group', { name: 'Date' });
+  const year = within(field).getByRole('spinbutton', { name: 'Year' });
+  act(() => year.focus());
+  fireEvent.keyDown(year, { key: 'a', ctrlKey: true });
+  const selection = field.querySelector('[contenteditable="true"]')!;
+  fireEvent.paste(selection, { clipboardData: { getData: () => '2024-02-29' } });
 
   expect(onInvalidDate).not.toHaveBeenCalled();
-  expect(input).toHaveValue('2024-02-29');
+  expect(container.querySelector('input')).toHaveValue('2024-02-29');
 });
 
 test.each([
@@ -81,7 +90,7 @@ test.each([
 ])('handles a paste of $text into the month section', ({ text, expected, invalid }) => {
   const onDateChange = rstest.fn();
   const onInvalidDate = rstest.fn();
-  const { getByRole } = render(
+  const { container, getByRole } = render(
     <DatePicker
       aria-label='date'
       id='date'
@@ -91,27 +100,19 @@ test.each([
       value='2024-01-01'
     />
   );
-  const input = getByRole('textbox');
-  if (!(input instanceof HTMLInputElement)) {
-    throw new Error('DatePicker textbox must be an input');
-  }
-  act(() => input.focus());
-  const monthStart = input.value.indexOf('-') + 1;
-  input.setSelectionRange(monthStart, monthStart);
-  fireEvent.click(input);
-  expect(input.value.slice(input.selectionStart!, input.selectionEnd!)).toBe('01');
-
-  fireEvent.paste(input, { clipboardData: { getData: () => text } });
+  const field = getByRole('group', { name: 'Date' });
+  expect(within(field).getByRole('spinbutton', { name: 'Month' })).toHaveTextContent('01');
+  pasteIntoSection(field, text, 'Month');
 
   expect(onDateChange).toHaveBeenCalledTimes(invalid ? 0 : 1);
   expect(onInvalidDate).toHaveBeenCalledTimes(invalid ? 1 : 0);
-  expect(input).toHaveValue(expected);
+  expect(container.querySelector('input')).toHaveValue(expected);
 });
 
 test('rejects an image-only paste without clearing the date', () => {
   const onDateChange = rstest.fn();
   const onInvalidDate = rstest.fn();
-  const { getByRole } = render(
+  const { container, getByRole } = render(
     <DatePicker
       aria-label='date'
       id='date'
@@ -121,13 +122,11 @@ test('rejects an image-only paste without clearing the date', () => {
       value='2024-01-01'
     />
   );
-  const input = getByRole('textbox');
-
-  fireEvent.paste(input, { clipboardData: { types: ['Files'], getData: () => '' } });
+  pasteIntoSection(getByRole('group', { name: 'Date' }), '', 'Year', ['Files']);
 
   expect(onDateChange).not.toHaveBeenCalled();
   expect(onInvalidDate).toHaveBeenCalledTimes(1);
-  expect(input).toHaveValue('2024-01-01');
+  expect(container.querySelector('input')).toHaveValue('2024-01-01');
 });
 
 test('accepts a valid paste using the configured numbering system', () => {
@@ -144,7 +143,7 @@ test('accepts a valid paste using the configured numbering system', () => {
     />
   );
 
-  fireEvent.paste(getByRole('textbox'), { clipboardData: { getData: () => '٢٠٢٤-٠٢-٢٩' } });
+  pasteIntoSection(getByRole('group', { name: 'Date' }), '٢٠٢٤-٠٢-٢٩');
 
   expect(onInvalidDate).not.toHaveBeenCalled();
   expect(onDateChange).toHaveBeenCalledTimes(1);
