@@ -118,6 +118,7 @@ const makeSessionNavigation = (inputSources: unknown[]) => {
   navigation.app = { xr: { active: true, input: { inputSources } } };
   navigation.entity = { findComponent: () => null };
   Object.assign(navigation, {
+    _climb: 0,
     _gestures: new TeleportGestureLatch(),
     _inputSources: new Set(),
     _inputHandlers: new Map(),
