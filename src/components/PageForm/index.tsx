@@ -51,8 +51,10 @@ export default function PageForm(props: PageFormProps): JSX.Element {
       {processing && <BusySpinner withSkrim={true} />}
       <Box
         className={className}
-        paddingBottom={hideEdit ? theme.spacing(4) : theme.spacing(isMobile ? 25 : 15)}
         style={style}
+        sx={{
+          paddingBottom: hideEdit ? theme.spacing(4) : theme.spacing(isMobile ? 25 : 15),
+        }}
       >
         {children}
       </Box>

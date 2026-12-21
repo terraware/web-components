@@ -27,7 +27,14 @@ const Badge = (props: BadgeProps): JSX.Element => {
         width: 'fit-content',
       }}
     >
-      <Typography color={labelColor} component='span' fontSize='14px' fontWeight={500}>
+      <Typography
+        color={labelColor}
+        component='span'
+        sx={{
+          fontSize: '14px',
+          fontWeight: 500,
+        }}
+      >
         {props.label}
       </Typography>
     </Box>

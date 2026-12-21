@@ -84,7 +84,11 @@ const LinkDialog = ({
       size='medium'
       title={strings.LINK}
     >
-      <Box textAlign='left'>
+      <Box
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <Textfield
           autoFocus
           disabled={!canApply}

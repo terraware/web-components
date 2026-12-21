@@ -22,6 +22,14 @@ test.each([false, true])('describes the input with its error when showTime is %s
   expect(getByRole('textbox')).toHaveAccessibleDescription('Invalid date');
 });
 
+test.each([false, true])('shows the default format or custom placeholder when showTime is %s', (showTime) => {
+  const { getByRole, rerender } = render(<DatePicker aria-label='date' id='date' label='Date' showTime={showTime} />);
+  expect(getByRole('textbox')).toHaveAttribute('placeholder', expect.stringMatching(/YYYY.*MM.*DD|MM.*DD.*YYYY/));
+
+  rerender(<DatePicker aria-label='date' id='date' label='Date' showTime={showTime} placeholder='Enter a date' />);
+  expect(getByRole('textbox')).toHaveAttribute('placeholder', 'Enter a date');
+});
+
 test('leaves the Luxon default zone unchanged', () => {
   const originalZone = Settings.defaultZone;
 

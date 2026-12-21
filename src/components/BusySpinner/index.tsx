@@ -31,12 +31,14 @@ export default function BusySpinner({ withSkrim, noBackground }: BusySpinnerProp
       }}
     >
       <Box
-        display='flex'
-        justifyContent='center'
-        alignItems='center'
-        padding={theme.spacing(5)}
-        flexDirection='column'
-        height='100%'
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: theme.spacing(5),
+          flexDirection: 'column',
+          height: '100%',
+        }}
       >
         <CircularProgress
           sx={{
