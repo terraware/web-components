@@ -65,7 +65,14 @@ export default function EnhancedTableToolbar(props: EnhancedTableToolbarProps): 
         borderRadius: theme.spacing(0.5),
       }}
     >
-      <Typography color='inherit' variant='subtitle1' component='div' sx={{ flex: '1 1 auto' }}>
+      <Typography
+        variant='subtitle1'
+        component='div'
+        sx={{
+          color: 'inherit',
+          flex: '1 1 auto',
+        }}
+      >
         {topBarSelection}
       </Typography>
       {topBarButtons?.map((tbButton: TopBarButton | JSX.Element, index) =>
