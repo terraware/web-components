@@ -28,7 +28,7 @@ test.each([false, true])('describes the input with its error when showTime is %s
   expect(getByRole('group', { name: 'Date' })).toHaveAccessibleDescription('Invalid date');
 });
 
-test('aligns the year-first hint and accepts a single-space timestamp paste', () => {
+test.each(['2025-12-31 17:52', '2025-12-31  17:52'])('aligns the year-first hint and accepts a paste of %s', (text) => {
   const onDateChange = rstest.fn();
   const { getByRole } = render(
     <DatePicker
@@ -52,7 +52,7 @@ test('aligns the year-first hint and accepts a single-space timestamp paste', ()
   act(() => sections[0].focus());
   fireEvent.keyDown(sections[0], { key: 'a', ctrlKey: true });
   fireEvent.paste(field.querySelector('[contenteditable="true"]')!, {
-    clipboardData: { getData: () => '2025-12-31 17:52' },
+    clipboardData: { getData: () => text },
   });
 
   expect(onDateChange).toHaveBeenCalledWith(

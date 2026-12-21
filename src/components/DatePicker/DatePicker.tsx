@@ -52,6 +52,17 @@ export interface Props {
   placeholder?: string;
 }
 
+const dateFormat = 'yyyy-MM-dd';
+const dateTimeFormat = `${dateFormat} HH:mm`;
+
+class DateTimeHintAdapter extends AdapterLuxon {
+  constructor(...args: ConstructorParameters<typeof AdapterLuxon>) {
+    super(...args);
+    const parse = this.parse;
+    this.parse = (value, format) => parse(format === dateTimeFormat ? value.replace(/\s+/g, ' ') : value, format);
+  }
+}
+
 const initializeDate = (value?: DatePickerDateType, timeZoneId?: string): DateTime | null => {
   if (!value) {
     return null;
@@ -70,7 +81,6 @@ export default function DatePicker(props: Props): JSX.Element {
   const [maxDateTime, setMaxDateTime] = useState<DateTime | null>(initializeDate(props.maxDate, props.defaultTimeZone));
   const locale = props.locale ?? 'en';
   const timezone = tz(props.defaultTimeZone);
-  const dateFormat = 'yyyy-MM-dd';
   const dateTimeHint = props.showTime ? /^(yyyy)-(mm)-(dd) +(hh):(mm)$/i.exec(props.placeholder ?? '') : null;
 
   React.useEffect(() => {
@@ -147,7 +157,7 @@ export default function DatePicker(props: Props): JSX.Element {
       onPasteCapture={!props.showTime && props.onInvalidDate ? onPasteCapture : undefined}
       sx={props.sx}
     >
-      <LocalizationProvider dateAdapter={AdapterLuxon} adapterLocale={locale}>
+      <LocalizationProvider dateAdapter={dateTimeHint ? DateTimeHintAdapter : AdapterLuxon} adapterLocale={locale}>
         {props.label && (
           <label id={labelId} htmlFor={props.id} className='textfield-label'>
             {props.label}
@@ -157,7 +167,7 @@ export default function DatePicker(props: Props): JSX.Element {
           <DesktopDateTimePicker
             disabled={props.disabled}
             ampm={dateTimeHint ? false : undefined}
-            format={dateTimeHint ? `${dateFormat} HH:mm` : undefined}
+            format={dateTimeHint ? dateTimeFormat : undefined}
             localeText={
               dateTimeHint
                 ? {
