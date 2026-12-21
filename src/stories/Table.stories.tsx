@@ -72,7 +72,14 @@ const TableWithState = (
   }, [args.rowCount, args.currentPage]);
 
   return (
-    <Box paddingTop={args.showTopBar ? '50px' : 0} display='flex' flexGrow={1} flexDirection='column'>
+    <Box
+      sx={{
+        paddingTop: args.showTopBar ? '50px' : 0,
+        display: 'flex',
+        flexGrow: 1,
+        flexDirection: 'column',
+      }}
+    >
       <Table
         {...args}
         rows={rows}

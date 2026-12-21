@@ -26,7 +26,13 @@ const Template: StoryBook<DatePickerProps> = (args) => {
   const theme = useTheme();
 
   return (
-    <Box sx={{ backgroundColor: theme.palette.gray[200] }} width='200px' padding={2}>
+    <Box
+      sx={{
+        width: '200px',
+        padding: 2,
+        backgroundColor: theme.palette.gray[200],
+      }}
+    >
       <DatePicker
         {...args}
         value={value}
