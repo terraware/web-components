@@ -33,7 +33,15 @@ const MapDateSliderControl = ({ dates, selectedDate, onChange }: MapDateSliderCo
 
   const getDateString = (date: DateTime) => getShortDate(date);
 
-  const getDateLabel = (date: DateTime) => <Typography fontSize='12px'>{getDateString(date)}</Typography>;
+  const getDateLabel = (date: DateTime) => (
+    <Typography
+      sx={{
+        fontSize: '12px',
+      }}
+    >
+      {getDateString(date)}
+    </Typography>
+  );
 
   return (
     <Card
@@ -48,7 +56,13 @@ const MapDateSliderControl = ({ dates, selectedDate, onChange }: MapDateSliderCo
       }}
     >
       {selectedDate && (
-        <Typography fontSize='14px' fontWeight={600} textAlign='right'>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 600,
+            textAlign: 'right',
+          }}
+        >
           {getDateString(selectedDate)}
         </Typography>
       )}
@@ -62,7 +76,12 @@ const MapDateSliderControl = ({ dates, selectedDate, onChange }: MapDateSliderCo
             valueLabelDisplay='off'
             onChange={(value) => onChange(DateTime.fromMillis(value))}
           />
-          <Box display='flex' justifyContent='space-between'>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+            }}
+          >
             {getDateLabel(earliestDate)}
             {getDateLabel(latestDate)}
           </Box>
