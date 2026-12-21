@@ -206,13 +206,34 @@ const InScrollingModalTemplate: Story<MultiSelectProps<number, string>> = (args)
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         sx={{ '& .MuiPaper-root': { borderRadius: '8px', overflow: 'visible', width: '480px' } }}
       >
-        <Box display='flex' flexDirection='column'>
-          <Box padding='16px 24px' borderBottom='1px solid #ccc'>
-            <Typography fontSize='20px' fontWeight={600}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <Box
+            sx={{
+              padding: '16px 24px',
+              borderBottom: '1px solid #ccc',
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: '20px',
+                fontWeight: 600,
+              }}
+            >
               Filters
             </Typography>
           </Box>
-          <Box overflow='auto' maxHeight='380px' padding='14px'>
+          <Box
+            sx={{
+              overflow: 'auto',
+              maxHeight: '380px',
+              padding: '14px',
+            }}
+          >
             <MultiSelect
               {...args}
               selectedOptions={selectedOptions}
@@ -221,7 +242,14 @@ const InScrollingModalTemplate: Story<MultiSelectProps<number, string>> = (args)
               valueRenderer={(v: string) => v}
             />
           </Box>
-          <Box display='flex' justifyContent='flex-end' padding='16px 24px' borderTop='1px solid #ccc'>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              padding: '16px 24px',
+              borderTop: '1px solid #ccc',
+            }}
+          >
             <Button onClick={() => setAnchorEl(null)} type='passive' priority='secondary' label='Cancel' />
             <Button onClick={() => setAnchorEl(null)} label='Apply' />
           </Box>

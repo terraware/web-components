@@ -67,7 +67,13 @@ export const CustomContent = Template.bind({});
 CustomContent.args = {
   confirmButtonText: 'Ok',
   message: (
-    <Box display='flex' flexDirection='column' textAlign='left'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        textAlign: 'left',
+      }}
+    >
       <h2>Welcome</h2>
       <h3>to wherever</h3>
       <h4>you are</h4>

@@ -34,32 +34,65 @@ const LongDescription = () => {
   const theme = useTheme();
 
   return (
-    <Box display='flex' flexDirection='column' gap={3} marginTop={2} maxWidth='480px'>
-      <Typography fontSize='16px' lineHeight='24px' color={theme.palette.TwClrTxt}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 3,
+        marginTop: 2,
+        maxWidth: '480px',
+      }}
+    >
+      <Typography
+        color={theme.palette.TwClrTxt}
+        sx={{
+          fontSize: '16px',
+          lineHeight: '24px',
+        }}
+      >
         Draw the site boundary of your planting site below. All plantable areas within your project must be contained
         within the site boundary.
       </Typography>
-      <Box display='flex' alignItems='flex-start' gap={3}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 3,
+        }}
+      >
         <Box
-          display='flex'
-          alignItems='center'
-          justifyContent='center'
-          flexShrink={0}
-          width='32px'
-          height='32px'
-          borderRadius='4px'
           sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            width: '32px',
+            height: '32px',
+            borderRadius: '4px',
             backgroundColor: theme.palette.TwClrBg as string,
             boxShadow: `0 2px 4px ${theme.palette.TwClrShdw as string}`,
           }}
         >
           <Icon name='iconEdit' fillColor={theme.palette.TwClrIcn} />
         </Box>
-        <Typography fontSize='16px' lineHeight='24px' color={theme.palette.TwClrTxt}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '16px',
+            lineHeight: '24px',
+          }}
+        >
           Use the drawing tool to draw the boundary of the planting site. about drawing site boundaries.
         </Typography>
       </Box>
-      <Typography fontSize='16px' fontWeight={600} lineHeight='24px' color={theme.palette.TwClrTxt}>
+      <Typography
+        color={theme.palette.TwClrTxt}
+        sx={{
+          fontSize: '16px',
+          fontWeight: 600,
+          lineHeight: '24px',
+        }}
+      >
         The site boundary should fit in a bounding box of less than or equal to 20,000 hectares. If it is larger,
         consider splitting the site into multiple planting sites.
       </Typography>
@@ -103,10 +136,19 @@ const InteractiveTemplate: Story<StepperProps> = (args) => {
   return (
     <Box>
       <Stepper {...args} activeStep={activeStep} completedSteps={completedSteps} steps={interactiveSteps} />
-      <Typography marginBottom={2}>
+      <Typography
+        sx={{
+          marginBottom: 2,
+        }}
+      >
         Completing a step and then going back keeps that step marked as completed.
       </Typography>
-      <Box display='flex' gap={1}>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: 1,
+        }}
+      >
         <Button
           label='Back'
           priority='secondary'

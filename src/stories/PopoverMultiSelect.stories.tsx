@@ -23,7 +23,12 @@ const PopoverMultiSelectTemplate: Story<Omit<PopoverMultiSelectProps, 'anchorEle
   return (
     <>
       <PopoverMultiSelect anchorElement={anchorEl} setAnchorElement={setAnchorEl} {...args} />
-      <Box display='flex' justifyContent='center'>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+        }}
+      >
         <Button onClick={handleClick} icon='iconLayers' label='Click Me for a Popover' />
       </Box>
     </>

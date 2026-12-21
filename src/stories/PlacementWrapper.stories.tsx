@@ -31,14 +31,16 @@ export default {
 const WithElements: Story<PlacementWrapperProps> = (args) => (
   <PlacementWrapper {...args} placedObject={<Button icon={'iconComment'} onClick={() => null} />}>
     <Typography
-      width={'100%'}
-      height={'100px'}
-      display={'flex'}
-      border={'1px solid black'}
-      borderRadius={'8px'}
-      padding={'8px'}
-      textAlign={'center'}
       style={{ backgroundColor: 'lightgrey' }}
+      sx={{
+        width: '100%',
+        height: '100px',
+        display: 'flex',
+        border: '1px solid black',
+        borderRadius: '8px',
+        padding: '8px',
+        textAlign: 'center',
+      }}
     >
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
       magna aliqua.

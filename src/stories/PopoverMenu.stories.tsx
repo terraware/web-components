@@ -12,7 +12,12 @@ export default {
 
 const PopoverMenuTemplate: Story<PopoverMenuProps> = (args) => {
   return (
-    <Box display='flex' justifyContent='space-between'>
+    <Box
+      sx={{
+        display: 'flex',
+        justifyContent: 'space-between',
+      }}
+    >
       <PopoverMenu {...args} />
       <PopoverMenu {...args} />
       <PopoverMenu {...args} />
