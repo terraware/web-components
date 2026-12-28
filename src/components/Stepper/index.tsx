@@ -112,7 +112,12 @@ const Stepper = ({
     }
 
     return (
-      <Box display='flex' flexDirection='column'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         {showOptional && renderCaption(strings.OPTIONAL)}
         {showDescription && renderDescription(step.description)}
       </Box>
@@ -121,7 +126,14 @@ const Stepper = ({
 
   const renderLabel = (step: StepperStep): ReactNode =>
     step.optional && optionalPlacement === 'inline' ? (
-      <Box component='span' display='inline-flex' alignItems='baseline' gap={1}>
+      <Box
+        component='span'
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'baseline',
+          gap: 1,
+        }}
+      >
         <span>{step.label}</span>
         {renderCaption(strings.OPTIONAL)}
       </Box>

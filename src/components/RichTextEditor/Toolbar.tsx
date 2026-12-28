@@ -120,11 +120,13 @@ const Toolbar = (): JSX.Element => {
 
   return (
     <Box
-      alignItems='center'
-      borderBottom={`1px solid ${theme.palette.TwClrBrdrSecondary}`}
-      display='flex'
-      gap={theme.spacing(0.5)}
-      padding={theme.spacing(0.5, 1)}
+      sx={{
+        alignItems: 'center',
+        borderBottom: `1px solid ${theme.palette.TwClrBrdrSecondary}`,
+        display: 'flex',
+        gap: theme.spacing(0.5),
+        padding: theme.spacing(0.5, 1),
+      }}
     >
       {/*
         MUI's select rather than the library's own, which can only be opened and chosen from with a

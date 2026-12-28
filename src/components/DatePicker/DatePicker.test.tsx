@@ -60,6 +60,14 @@ test.each(['2025-12-31 17:52', '2025-12-31  17:52'])('aligns the year-first hint
   );
 });
 
+test.each([false, true])('shows the default date-section hints when showTime is %s', (showTime) => {
+  const { getByRole } = render(<DatePicker aria-label='date' id='date' label='Date' showTime={showTime} />);
+  const field = within(getByRole('group', { name: 'Date' }));
+  expect(field.getByRole('spinbutton', { name: 'Year' })).toHaveTextContent(/yyyy/i);
+  expect(field.getByRole('spinbutton', { name: 'Month' })).toHaveTextContent(/mm/i);
+  expect(field.getByRole('spinbutton', { name: 'Day' })).toHaveTextContent(/dd/i);
+});
+
 test('leaves the Luxon default zone unchanged', () => {
   const originalZone = Settings.defaultZone;
 

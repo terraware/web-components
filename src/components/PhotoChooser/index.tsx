@@ -93,12 +93,14 @@ export default function PhotoChooser(props: PhotoChooserProps): JSX.Element {
   }) => (
     <Box
       key={id ?? src}
-      position='relative'
-      height={122}
-      width={122}
-      marginRight={isMobile ? theme.spacing(2) : theme.spacing(3)}
-      marginTop={theme.spacing(1)}
-      border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
+      sx={{
+        position: 'relative',
+        height: 122,
+        width: 122,
+        marginRight: isMobile ? theme.spacing(2) : theme.spacing(3),
+        marginTop: theme.spacing(1),
+        border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+      }}
     >
       {onRemove && (
         <Button
@@ -141,12 +143,24 @@ export default function PhotoChooser(props: PhotoChooserProps): JSX.Element {
     >
       <Box>
         {title && (
-          <Typography fontSize={20} fontWeight={600}>
+          <Typography
+            sx={{
+              fontSize: 20,
+              fontWeight: 600,
+            }}
+          >
             {title}
           </Typography>
         )}
         {description && (
-          <Typography fontSize={14} fontWeight={400} marginTop={theme.spacing(1)} marginBottom={theme.spacing(2)}>
+          <Typography
+            sx={{
+              fontSize: 14,
+              fontWeight: 400,
+              marginTop: theme.spacing(1),
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {Array.isArray(description) ? description.map((txt, i) => <div key={i}>{txt}</div>) : description}
           </Typography>
         )}
@@ -164,13 +178,29 @@ export default function PhotoChooser(props: PhotoChooserProps): JSX.Element {
           />
         )}
         {existingPhotos && existingPhotos.length > 0 && (
-          <Box marginBottom={theme.spacing(2)}>
+          <Box
+            sx={{
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {existingImagesLabel && (
-              <Typography fontSize={14} fontWeight={400} marginBottom={theme.spacing(1)}>
+              <Typography
+                sx={{
+                  fontSize: 14,
+                  fontWeight: 400,
+                  marginBottom: theme.spacing(1),
+                }}
+              >
                 {existingImagesLabel}
               </Typography>
             )}
-            <Box display='flex' flexDirection='row' flexWrap='wrap'>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+              }}
+            >
               {existingPhotos.map((url, index) =>
                 renderThumbnail({
                   src: url,
@@ -183,13 +213,29 @@ export default function PhotoChooser(props: PhotoChooserProps): JSX.Element {
           </Box>
         )}
         {filesData.length > 0 && multipleSelection && (
-          <Box marginBottom={theme.spacing(2)}>
+          <Box
+            sx={{
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {newImagesLabel && (
-              <Typography fontSize={14} fontWeight={400} marginBottom={theme.spacing(1)}>
+              <Typography
+                sx={{
+                  fontSize: 14,
+                  fontWeight: 400,
+                  marginBottom: theme.spacing(1),
+                }}
+              >
                 {newImagesLabel}
               </Typography>
             )}
-            <Box display='flex' flexDirection='row' flexWrap='wrap'>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+              }}
+            >
               {filesData.map((fileData, index) =>
                 renderThumbnail({
                   src: fileData,
