@@ -1,4 +1,4 @@
-import { ReactNode, createContext, useCallback, useContext, useRef, useState } from 'react';
+import { KeyboardEvent, ReactNode, createContext, useCallback, useContext, useRef, useState } from 'react';
 
 import {
   ClientRect,
@@ -127,10 +127,26 @@ const ColumnDragContext = ({ ids, onDragEnd, children }: DragContextProps & { ch
   );
 };
 
-const ColumnDragMenuContent = (props: MenuProps) => {
+const ColumnDragMenuContent = ({ onClose, ...props }: MenuProps) => {
   const { active } = useDndContext();
 
-  return <Menu {...props} disableEscapeKeyDown={!!active || props.disableEscapeKeyDown} />;
+  const handleClose: NonNullable<MenuProps['onClose']> = (event, reason) => {
+    if (active && reason === 'escapeKeyDown') {
+      const { currentTarget, nativeEvent } = event as KeyboardEvent<HTMLElement>;
+      const document = currentTarget.ownerDocument;
+      const NativeKeyboardEvent = document.defaultView?.KeyboardEvent;
+      // MUI stops Escape before it can reach the drag sensors on the document.
+      if (NativeKeyboardEvent) {
+        document.dispatchEvent(new NativeKeyboardEvent('keydown', { key: nativeEvent.key, code: nativeEvent.code }));
+      }
+
+      return;
+    }
+
+    onClose?.(event, reason);
+  };
+
+  return <Menu {...props} onClose={handleClose} />;
 };
 
 export const ColumnDragMenu = ({ ids, onDragEnd, ...props }: DragContextProps & Omit<MenuProps, 'onDragEnd'>) => (
