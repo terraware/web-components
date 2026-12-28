@@ -74,6 +74,7 @@ const TruncatedTextArea = ({ truncateConfig, children }: TruncatedTextAreaProps)
         <div style={{ width: '100%', textAlign: alignment }}>
           <Link
             component='button'
+            aria-expanded={showAll}
             onClick={toggleShowAll}
             onBlur={collapseOnBlur ? () => setShowAll(false) : undefined}
             sx={{ color: theme.palette.TwClrTxtBrand, textDecorationColor: `${theme.palette.TwClrTxtBrand}80` }}

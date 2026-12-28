@@ -97,6 +97,11 @@ export default function TextField(props: Props): JSX.Element {
     warningText,
   } = props;
 
+  const describedBy =
+    [errorText && `${id}-error`, warningText && `${id}-warning`, helperText && `${id}-help`]
+      .filter(Boolean)
+      .join(' ') || undefined;
+
   const textfieldClass = classNames({
     'textfield-value': true,
     'textfield-value--disabled': disabled,
@@ -186,9 +191,12 @@ export default function TextField(props: Props): JSX.Element {
       </label>
       {!display &&
         (type === 'text' || type === 'number' ? (
-          <div id={id} className={textfieldClass}>
+          <div className={textfieldClass}>
             {iconLeft && <Icon name={iconLeft} className='textfield-value--icon-left' />}
             <input
+              id={id}
+              aria-invalid={!!errorText}
+              aria-describedby={describedBy}
               autoFocus={autoFocus}
               value={type === 'number' ? value : value || ''}
               disabled={readonly || disabled}
@@ -206,6 +214,9 @@ export default function TextField(props: Props): JSX.Element {
           </div>
         ) : (
           <textarea
+            id={id}
+            aria-invalid={!!errorText}
+            aria-describedby={describedBy}
             autoFocus={autoFocus}
             className={textfieldClass}
             value={value}
@@ -223,23 +234,23 @@ export default function TextField(props: Props): JSX.Element {
       {errorText && (
         <div className='textfield-label-container'>
           <Icon name='error' className='textfield-error-text--icon' />
-          <label htmlFor={id} className='textfield-error-text'>
+          <span id={`${id}-error`} className='textfield-error-text'>
             {errorText}
-          </label>
+          </span>
         </div>
       )}
       {warningText && (
         <div className='textfield-label-container'>
           <Icon name='warning' className='textfield-warning-text--icon' />
-          <label htmlFor={id} className='textfield-warning-text'>
+          <span id={`${id}-warning`} className='textfield-warning-text'>
             {warningText}
-          </label>
+          </span>
         </div>
       )}
       {helperText && (
-        <label htmlFor={id} className='textfield-help-text'>
+        <span id={`${id}-help`} className='textfield-help-text'>
           {helperText}
-        </label>
+        </span>
       )}
     </Box>
   );
