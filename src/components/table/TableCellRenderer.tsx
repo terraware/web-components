@@ -135,7 +135,13 @@ export function CellDateRenderer({
       sx={[defaultStyles(theme), { whiteSpace: 'nowrap' }, style, ...(Array.isArray(sx) ? sx : [sx])]}
       title={title}
     >
-      <Typography component='p' variant='body1' fontSize='16px'>
+      <Typography
+        component='p'
+        variant='body1'
+        sx={{
+          fontSize: '16px',
+        }}
+      >
         {cellDateFormatter(value)}
       </Typography>
     </TableCell>
@@ -171,7 +177,15 @@ export function CellTextRenderer({
       className={className}
       sx={[defaultStyles(theme), style, ...(Array.isArray(sx) ? sx : [sx])]}
     >
-      <Typography component={component || 'p'} variant='body1' noWrap={true} fontSize='16px' sx={{ maxWidth: 400 }}>
+      <Typography
+        component={component || 'p'}
+        variant='body1'
+        noWrap={true}
+        sx={{
+          fontSize: '16px',
+          maxWidth: 400,
+        }}
+      >
         {value}
       </Typography>
     </TableCell>
@@ -210,7 +224,13 @@ export function CellBooleanRenderer({
       sx={[defaultStyles(theme), style, ...(Array.isArray(sx) ? sx : [sx])]}
       title={title}
     >
-      <Typography component='p' variant='body1' fontSize='16px'>
+      <Typography
+        component='p'
+        variant='body1'
+        sx={{
+          fontSize: '16px',
+        }}
+      >
         {
           // eslint-disable-next-line @typescript-eslint/no-base-to-string -- Interpret the displayed value, including custom toString methods.
           value?.toString() === 'true' ? booleanTrueText : booleanFalseText
@@ -247,7 +267,14 @@ export function CellNotesRenderer({
       sx={[defaultStyles(theme), style, ...(Array.isArray(sx) ? sx : [sx])]}
       title={title}
     >
-      <Typography id={id} component='p' variant='body1' fontSize='16px'>
+      <Typography
+        id={id}
+        component='p'
+        variant='body1'
+        sx={{
+          fontSize: '16px',
+        }}
+      >
         {value && value.length > 0 ? <Notes /> : ''}
       </Typography>
     </TableCell>
@@ -293,8 +320,18 @@ export function CellEditRenderer({
           }
         }}
       >
-        <Box display='flex'>
-          <Typography component='p' variant='body1' fontSize='16px'>
+        <Box
+          sx={{
+            display: 'flex',
+          }}
+        >
+          <Typography
+            component='p'
+            variant='body1'
+            sx={{
+              fontSize: '16px',
+            }}
+          >
             {editText}
           </Typography>
           <Edit fontSize='small' sx={{ marginLeft: theme.spacing(1) }} />

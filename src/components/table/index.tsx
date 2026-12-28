@@ -494,13 +494,32 @@ export default function EnhancedTable<T extends TableRowType>({
         </DndContext>
       </TableContainer>
       {tableComments && (
-        <Typography fontWeight={400} fontSize='14px' color={theme.palette.TwClrTxtSecondary} marginTop={2}>
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontWeight: 400,
+            fontSize: '14px',
+            marginTop: 2,
+          }}
+        >
           {tableComments}
         </Typography>
       )}
       {renderPaginationText && (
-        <Box display='flex' alignItems='center' justifyContent='flex-end' paddingTop='24px'>
-          <Typography paddingRight='24px' fontSize='14px'>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            paddingTop: '24px',
+          }}
+        >
+          <Typography
+            sx={{
+              paddingRight: '24px',
+              fontSize: '14px',
+            }}
+          >
             {renderPaginationText(minRowNumber, maxRowNumber, paginationTotal)}
           </Typography>
           <Pagination

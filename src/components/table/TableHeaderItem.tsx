@@ -44,7 +44,13 @@ export default function TableHeaderItem(props: Props): JSX.Element {
       className={headCell.className || ''}
       sx={headCell.sx}
     >
-      <Box display='flex' alignItems='center' flexDirection='row-reverse'>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          flexDirection: 'row-reverse',
+        }}
+      >
         {headCell.label && (
           <TableSortLabel
             sx={{ flexDirection: 'row-reverse' }}
