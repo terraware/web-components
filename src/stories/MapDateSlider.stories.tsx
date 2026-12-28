@@ -52,15 +52,17 @@ const Template: Story<MapBoxProps> = (args) => {
       }
       legend={
         <Box
-          display={'flex'}
-          minWidth={'184px'}
-          width={isDesktop ? '184px' : 'fill'}
-          minHeight={'700px'}
-          height={'fill'}
-          bgcolor={'#FCF4A3'}
-          alignItems={'center'}
-          justifyContent={'center'}
-          textAlign={'center'}
+          sx={{
+            display: 'flex',
+            minWidth: '184px',
+            width: isDesktop ? '184px' : 'fill',
+            minHeight: '700px',
+            height: 'fill',
+            bgcolor: '#FCF4A3',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+          }}
         >
           Legend Placeholder
         </Box>

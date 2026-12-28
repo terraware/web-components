@@ -110,14 +110,16 @@ const Template: Story<{ clusterRadius: number; token: string }> = (args) => {
       }
       legend={
         <Box
-          bgcolor={'white'}
-          display={'flex'}
-          flexDirection={'column'}
-          padding={'4px'}
-          minWidth={'184px'}
-          width={isDesktop ? '184px' : 'fill'}
-          minHeight={'700px'}
-          height={'fill'}
+          sx={{
+            bgcolor: 'white',
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '4px',
+            minWidth: '184px',
+            width: isDesktop ? '184px' : 'fill',
+            minHeight: '700px',
+            height: 'fill',
+          }}
         >
           <TextField
             id={'latitude'}

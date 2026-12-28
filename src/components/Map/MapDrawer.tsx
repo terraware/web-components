@@ -25,9 +25,11 @@ const MapDrawer = (props: MapDrawerProp) => {
   return open ? (
     <Box
       className={`map-drawer map-drawer${isDesktop ? `--${size}` : '--mobile'}`}
-      borderLeft={isDesktop ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined}
-      borderRight={isDesktop ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined}
       style={style}
+      sx={{
+        borderLeft: isDesktop ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined,
+        borderRight: isDesktop ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined,
+      }}
     >
       <Box className='map-drawer--header'>
         <p className='title'>{title}</p>
