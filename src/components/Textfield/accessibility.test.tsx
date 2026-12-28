@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -27,10 +25,10 @@ test('toggles the expanded state using the keyboard', async () => {
   const height = rstest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100);
   const previousObserver = global.ResizeObserver;
   global.ResizeObserver = class {
-    observe() {}
-    disconnect() {}
-    unobserve() {}
-  } as typeof ResizeObserver;
+    observe = rstest.fn();
+    disconnect = rstest.fn();
+    unobserve = rstest.fn();
+  };
 
   try {
     render(

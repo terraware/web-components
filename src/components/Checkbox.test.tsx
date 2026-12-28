@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -9,6 +9,7 @@ test('selects a named checkbox with Space and exposes its checked state', async 
   const user = userEvent.setup();
   const Example = () => {
     const [checked, setChecked] = useState(false);
+
     return <Checkbox id='agree' name='agree' label='Agree' value={checked} onChange={setChecked} />;
   };
   render(<Example />);
