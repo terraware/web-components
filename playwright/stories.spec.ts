@@ -152,6 +152,9 @@ for (const story of Object.values(index.entries)) {
       const showAll = menu.getByRole('button', { name: 'Show all', exact: true });
       const previousStudies = menu.getByRole('switch', { name: 'Previous Studies' });
       await expect(showAll).toBeDisabled();
+      const paper = page.locator('.MuiMenu-paper');
+      await expect(paper).toHaveCSS('opacity', '1');
+      await expect(paper).toHaveCSS('transform', 'none');
       await previousStudies.click();
       await expect(showAll).toBeEnabled();
       await page.mouse.move(0, 0);
@@ -163,6 +166,15 @@ for (const story of Object.values(index.entries)) {
       await page.keyboard.press('Escape');
       await expect(menu).not.toBeVisible();
     }
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) {
+        const timing = animation.effect!.getTiming();
+        if (timing.iterations === Infinity) {
+          animation.pause();
+          animation.currentTime = Number(timing.duration) / 8;
+        }
+      }
+    });
     const clip = await page.evaluate(() => {
       const bounds: DOMRect[] = [];
       const visible = (element: Element): boolean => {
