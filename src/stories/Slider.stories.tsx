@@ -10,7 +10,13 @@ export default {
 
 const Template: Story<SliderProps> = (args) => {
   return (
-    <Box height='100vh' display='flex' alignItems='center'>
+    <Box
+      sx={{
+        height: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+      }}
+    >
       <Slider {...args} />
     </Box>
   );

@@ -32,19 +32,23 @@ const Template: StoryFn = () => {
   };
 
   return (
-    <Box width={500}>
+    <Box
+      sx={{
+        width: 500,
+      }}
+    >
       <Box
         sx={{
+          width: 500,
+          height: 200,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           color: colorValue,
           backgroundColor: bgColorValue,
           border: '1px solid black',
           marginBottom: '25px',
         }}
-        width={500}
-        height={200}
-        display='flex'
-        alignItems='center'
-        justifyContent='center'
       >
         The quick brown fox jumped over the silly lazy goat!
       </Box>

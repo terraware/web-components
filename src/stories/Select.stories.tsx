@@ -32,9 +32,26 @@ const EditableTemplate: Story<SelectProps> = (args) => {
 
   // the Box hierarchy below is mostly to enable scrolling and test fixedMenu with scrolled content
   return (
-    <Box border='1px solid black' height='400px' width='500px' marginTop='50px' overflow='auto'>
-      <Box height='1000px'>
-        <Box width='200px' margin='0 auto'>
+    <Box
+      sx={{
+        border: '1px solid black',
+        height: '400px',
+        width: '500px',
+        marginTop: '50px',
+        overflow: 'auto',
+      }}
+    >
+      <Box
+        sx={{
+          height: '1000px',
+        }}
+      >
+        <Box
+          sx={{
+            width: '200px',
+            margin: '0 auto',
+          }}
+        >
           <Select {...args} onChange={handleChange} selectedValue={value} options={options} />
           <input />
         </Box>
