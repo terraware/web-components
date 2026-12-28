@@ -14,12 +14,31 @@ const Template: Story<RichTextEditorProps> = (args) => {
   const [value, setValue] = useState(args.value);
 
   return (
-    <Box display='flex' flexDirection='column' gap={2}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2,
+      }}
+    >
       <RichTextEditor {...args} onChange={setValue} value={value} />
 
       <Box>
-        <Typography fontWeight={600}>Stored as</Typography>
-        <Typography component='pre' fontFamily='monospace' fontSize='13px' whiteSpace='pre-wrap'>
+        <Typography
+          sx={{
+            fontWeight: 600,
+          }}
+        >
+          Stored as
+        </Typography>
+        <Typography
+          component='pre'
+          sx={{
+            fontFamily: 'monospace',
+            fontSize: '13px',
+            whiteSpace: 'pre-wrap',
+          }}
+        >
           {value}
         </Typography>
       </Box>

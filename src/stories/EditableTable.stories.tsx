@@ -288,7 +288,12 @@ export const WithCustomToolbarOrder = () => (
     enableGlobalFilter
     enableColumnFilters
     renderToolbarInternalActions={({ table }) => (
-      <Box display='flex' alignItems='center'>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
         <EditableTableToggleFiltersButton table={table} />
         <Button onClick={() => table.resetColumnFilters()}>Reset filters</Button>
         <EditableTableShowHideColumnsButton table={table} />
@@ -385,7 +390,13 @@ export const WithRowSelection = () => (
     ]}
     data={createRows(4)}
     renderToolbarAlertBannerContent={({ selectedAlert, table }) => (
-      <Box display='flex' alignItems='center' gap={2}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+        }}
+      >
         {selectedAlert}
         <Button onClick={() => table.resetRowSelection(true)}>Archive selected</Button>
       </Box>
@@ -433,7 +444,12 @@ const CreationExample = ({ open = false }: { open?: boolean }) => {
       ]}
       renderBottomToolbarCustomActions={({ draft }) =>
         draft ? (
-          <Box display='flex' gap={1}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+            }}
+          >
             <Button disabled={!draft.canSave} onClick={() => void draft.save()}>
               Save
             </Button>
