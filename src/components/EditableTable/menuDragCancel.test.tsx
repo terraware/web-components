@@ -18,6 +18,11 @@ test('Escape cancels a keyboard manager drag before closing the menu', async () 
     />
   );
   await user.click(screen.getByRole('button', { name: 'Columns' }));
+  await user.keyboard('[Escape]');
+  await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+  expect(screen.getByRole('button', { name: 'Columns' })).toHaveFocus();
+
+  await user.click(screen.getByRole('button', { name: 'Columns' }));
   const menu = screen.getByRole('menu');
   within(menu)
     .getAllByRole('menuitem')
