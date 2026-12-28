@@ -6,7 +6,8 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/snapshots/{arg}{ext}',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: 2,
+  fullyParallel: true,
+  workers: 8,
   reporter: process.env.CI
     ? [['line'], ['html', { open: 'never' }], ['json', { outputFile: 'playwright/results.json' }]]
     : [['line'], ['html', { open: 'never' }]],
