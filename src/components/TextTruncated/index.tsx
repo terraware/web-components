@@ -112,7 +112,14 @@ export default function TextTruncated(props: Props): JSX.Element | null {
           open={moreText ? showAllOpen : undefined}
           enterDelay={moreText ? 0 : 400}
           title={
-            <Typography sx={showAllStyle} fontSize='14px'>
+            <Typography
+              sx={[
+                {
+                  fontSize: '14px',
+                },
+                ...(Array.isArray(showAllStyle) ? showAllStyle : [showAllStyle]),
+              ]}
+            >
               {stringList.join(listSeparator)}
             </Typography>
           }

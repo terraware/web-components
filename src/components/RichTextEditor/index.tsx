@@ -155,13 +155,20 @@ const RichTextEditor = ({ id, value, onChange, disabled, placeholder }: RichText
   return (
     <Slate editor={editor} initialValue={initialValue} onChange={handleChange}>
       <Box
-        border={`1px solid ${theme.palette.TwClrBrdrSecondary}`}
-        borderRadius={theme.spacing(1)}
-        sx={{ '&:focus-within': { borderColor: theme.palette.TwClrBrdrHover } }}
+        sx={{
+          border: `1px solid ${theme.palette.TwClrBrdrSecondary}`,
+          borderRadius: theme.spacing(1),
+          '&:focus-within': { borderColor: theme.palette.TwClrBrdrHover },
+        }}
       >
         {!disabled && <Toolbar />}
 
-        <Box padding={theme.spacing(1, 2)} sx={{ '& h1, & h2, & h3, & h4': { margin: theme.spacing(1, 0) } }}>
+        <Box
+          sx={{
+            padding: theme.spacing(1, 2),
+            '& h1, & h2, & h3, & h4': { margin: theme.spacing(1, 0) },
+          }}
+        >
           <Editable
             data-testid={id}
             id={id}

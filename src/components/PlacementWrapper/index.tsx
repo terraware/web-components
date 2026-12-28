@@ -50,8 +50,20 @@ const PlacementWrapper = ({ placedObject, children, objectPlacement }: Placement
   }, [objectPlacement]);
 
   return (
-    <Box display={'flex'} flexDirection={outsideDirection} flexGrow={1} marginBottom={theme.spacing(2)}>
-      <Box alignSelf={insideAlignment} margin={theme.spacing(1)}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: outsideDirection,
+        flexGrow: 1,
+        marginBottom: theme.spacing(2),
+      }}
+    >
+      <Box
+        sx={{
+          alignSelf: insideAlignment,
+          margin: theme.spacing(1),
+        }}
+      >
         {placedObject}
       </Box>
 
