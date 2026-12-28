@@ -176,16 +176,18 @@ const Template: Story<MapLegendProps> = () => {
     <MapContainer
       map={
         <Box
-          display={'flex'}
-          flexDirection={'column'}
-          width={'100%'}
-          minHeight={'700px'}
-          height={'fill'}
-          bgcolor={'#9DC183'}
-          alignItems={'center'}
-          justifyContent={'center'}
-          textAlign={'center'}
-          margin={0}
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            width: '100%',
+            minHeight: '700px',
+            height: 'fill',
+            bgcolor: '#9DC183',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            margin: 0,
+          }}
         >
           Map Placeholder
         </Box>
