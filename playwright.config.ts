@@ -17,7 +17,7 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:6006',
     timezoneId: 'UTC',
     locale: 'en-US',
-    trace: 'retain-on-failure',
+    trace: 'on-first-retry',
   },
   webServer: {
     command: 'node scripts/serve-storybook.mjs',

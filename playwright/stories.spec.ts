@@ -122,7 +122,6 @@ for (const story of Object.values(index.entries)) {
         return preview.getStoryContext(render.story!).reporting.reports.filter((report) => report.status === 'failed');
       }, story.id)
     ).toEqual([]);
-    await page.waitForLoadState('networkidle');
     if (story.id === 'editable-table--with-top-toolbar') {
       await expect(page.getByRole('button', { name: 'Export', exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Toggle full screen', exact: true })).toBeVisible();
