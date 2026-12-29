@@ -43,7 +43,7 @@ const Template: Story<Pick<PopoverProps, 'menuAlign'>> = ({ menuAlign }) => {
         itemRenderer={(item) => (
           <Box sx={{ minWidth: 180 }}>
             <Typography variant='body2'>{item.label}</Typography>
-            <Typography variant='caption' color='text.secondary'>
+            <Typography variant='caption' sx={{ color: 'text.secondary' }}>
               {item.value === 'streets'
                 ? 'Roads and places'
                 : item.value === 'satellite'

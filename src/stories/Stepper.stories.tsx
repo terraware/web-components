@@ -44,8 +44,8 @@ const LongDescription = () => {
       }}
     >
       <Typography
-        color={theme.palette.TwClrTxt}
         sx={{
+          color: theme.palette.TwClrTxt,
           fontSize: '16px',
           lineHeight: '24px',
         }}
@@ -76,8 +76,8 @@ const LongDescription = () => {
           <Icon name='iconEdit' fillColor={theme.palette.TwClrIcn} />
         </Box>
         <Typography
-          color={theme.palette.TwClrTxt}
           sx={{
+            color: theme.palette.TwClrTxt,
             fontSize: '16px',
             lineHeight: '24px',
           }}
@@ -86,8 +86,8 @@ const LongDescription = () => {
         </Typography>
       </Box>
       <Typography
-        color={theme.palette.TwClrTxt}
         sx={{
+          color: theme.palette.TwClrTxt,
           fontSize: '16px',
           fontWeight: 600,
           lineHeight: '24px',

@@ -95,7 +95,7 @@ const Stepper = ({
   ];
 
   const renderCaption = (content: ReactNode) => (
-    <Typography variant='caption' color={theme.palette.TwClrTxtSecondary}>
+    <Typography variant='caption' sx={{ color: theme.palette.TwClrTxtSecondary }}>
       {content}
     </Typography>
   );
