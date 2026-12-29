@@ -28,9 +28,9 @@ const Badge = (props: BadgeProps): JSX.Element => {
       }}
     >
       <Typography
-        color={labelColor}
         component='span'
         sx={{
+          color: labelColor,
           fontSize: '14px',
           fontWeight: 500,
         }}
