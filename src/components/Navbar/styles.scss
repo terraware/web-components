@@ -14,9 +14,14 @@
   width: terraware.$tw-sz-nvgtn-side-nav-width;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
   padding-left: terraware.$tw-sz-base-small;
   padding-right: terraware.$tw-sz-base-small;
   padding-top: terraware.$tw-sz-base-small;
+
+  > * {
+    flex-shrink: 0;
+  }
 
   &.transparent {
     background-color: transparent !important;
