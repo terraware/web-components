@@ -69,7 +69,7 @@ export default function FileChooser(props: FileChooserProps): JSX.Element {
     }
 
     if (newFiles.length) {
-      setFiles([...(files ?? []), ...newFiles].slice(0, maxFiles));
+      setFiles(multipleSelection ? [...(files ?? []), ...newFiles].slice(0, maxFiles) : newFiles.slice(0, 1));
     }
   };
 
@@ -155,7 +155,7 @@ export default function FileChooser(props: FileChooserProps): JSX.Element {
       />
       <Button
         onClick={onChooseFileHandler}
-        disabled={maxFiles !== undefined ? (files || []).length >= maxFiles : false}
+        disabled={multipleSelection && maxFiles !== undefined ? (files || []).length >= maxFiles : maxFiles === 0}
         label={!multipleSelection && ((files || []).length === 1 || editing) ? replaceFileText : chooseFileText}
         priority='secondary'
         type='passive'
