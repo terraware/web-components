@@ -43,7 +43,7 @@ export default function NavItem(props: NavItemProps): JSX.Element {
         return subChildren.some((subChild) => subChild.props && subChild.props.selected);
       }
 
-      return subChildren.props && subChildren.props.selected;
+      return !!(subChildren.props && subChildren.props.selected);
     }
 
     return false;
