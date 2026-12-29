@@ -158,7 +158,15 @@ const FooterExample = () => {
 export const WithFooter = () => <FooterExample />;
 
 export const WithFooterShortViewport = () => (
-  <div style={{ height: 320, position: 'relative', transform: 'translateZ(0)', border: '1px solid #ccc' }}>
+  <div
+    style={{
+      height: 320,
+      position: 'relative',
+      transform: 'translateZ(0)',
+      border: '1px solid #ccc',
+      overflow: 'hidden',
+    }}
+  >
     <FooterExample />
   </div>
 );
