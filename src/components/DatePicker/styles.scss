@@ -46,6 +46,7 @@
   }
 
   .MuiPickersInputBase-root {
+    background-color: terraware.$tw-clr-bg;
     border: 1px solid terraware.$tw-clr-bg-info;
     border-radius: terraware.$tw-sz-base-x-small;
     position: unset;
@@ -54,7 +55,6 @@
   .MuiPickersInputBase-sectionsContainer {
     height: 18px;
     padding: calc(#{terraware.$tw-spc-base-xx-small} * 2.5) calc(#{terraware.$tw-spc-base-xx-small} * 3);
-    background-color: terraware.$tw-clr-base-white;
     border-radius: terraware.$tw-sz-base-x-small 0 0 terraware.$tw-sz-base-x-small;
     align-items: center;
     opacity: 1;
@@ -64,7 +64,6 @@
     &.date-picker-time {
       padding-inline-end: 0;
       padding-inline-start: terraware.$tw-spc-base-x-small;
-      font-size: 0.8125rem;
     }
   }
 
@@ -83,6 +82,7 @@
     &:hover {
       border-color: terraware.$tw-clr-brdr-hover;
     }
+
     &.Mui-focused {
       border-color: terraware.$tw-clr-brdr-hover;
     }

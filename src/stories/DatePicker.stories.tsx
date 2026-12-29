@@ -150,3 +150,31 @@ DateTimePicker.args = {
   showTime: true,
   placeholder: 'yyyy-mm-dd hh:mm',
 };
+
+export const OnTintedBackground: StoryBook<DatePickerProps> = (args) => {
+  const theme = useTheme();
+
+  return (
+    <Box
+      sx={{
+        width: '250px',
+        padding: 2,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2,
+        backgroundColor: theme.palette.TwClrBgInfoTertiary,
+      }}
+    >
+      <DatePicker {...args} id='date' label='Date' />
+      <DatePicker {...args} id='date-time' label='Date and time' showTime={true} />
+      <DatePicker {...args} id='error' label='Error' errorText='Error text' />
+      <DatePicker {...args} id='disabled' label='Disabled' disabled={true} />
+    </Box>
+  );
+};
+
+OnTintedBackground.args = {
+  defaultTimeZone: 'UTC',
+  onError,
+  value: '2024-04-10',
+};
