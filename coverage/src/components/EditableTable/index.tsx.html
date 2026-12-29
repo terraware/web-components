@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">96.55% </span>
+                <span class="strong">96.5% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>364/377</span>
+                <span class='fraction'>359/372</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">93.33% </span>
+                <span class="strong">93.18% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>574/615</span>
+                <span class='fraction'>561/602</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">95.62% </span>
+                <span class="strong">95.55% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>131/137</span>
+                <span class='fraction'>129/135</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">97.22% </span>
+                <span class="strong">97.19% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>350/360</span>
+                <span class='fraction'>346/356</span>
             </div>
         
             
@@ -1913,18 +1913,13 @@
 <a name='L1848'></a><a href='#L1848'>1848</a>
 <a name='L1849'></a><a href='#L1849'>1849</a>
 <a name='L1850'></a><a href='#L1850'>1850</a>
-<a name='L1851'></a><a href='#L1851'>1851</a>
-<a name='L1852'></a><a href='#L1852'>1852</a>
-<a name='L1853'></a><a href='#L1853'>1853</a>
-<a name='L1854'></a><a href='#L1854'>1854</a>
-<a name='L1855'></a><a href='#L1855'>1855</a>
-<a name='L1856'></a><a href='#L1856'>1856</a>
-<a name='L1857'></a><a href='#L1857'>1857</a>
-<a name='L1858'></a><a href='#L1858'>1858</a>
-<a name='L1859'></a><a href='#L1859'>1859</a>
-<a name='L1860'></a><a href='#L1860'>1860</a>
-<a name='L1861'></a><a href='#L1861'>1861</a>
-<a name='L1862'></a><a href='#L1862'>1862</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L1851'></a><a href='#L1851'>1851</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -2170,29 +2165,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">19x</span>
-<span class="cline-any cline-yes">188x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">206x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">19x</span>
 <span class="cline-any cline-yes">281x</span>
 <span class="cline-any cline-yes">281x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">275x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">16x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -3875,7 +3853,13 @@ import {
   EditableTableToolbarRoot,
 } from './ToolbarButtons';
 import { filterTooltip } from './filterTooltip';
-import { getFilterOptionLabel, getFilterOptionValue, toDateInputValue } from './filterValues';
+import {
+  getFilterOptionLabel,
+  getFilterOptionValue,
+  isActiveFilter,
+  normalizeSavedFilters,
+  toDateInputValue,
+} from './filterValues';
 import { namedFilterFns, namedSortFns } from './functions';
 import { highlightValue } from './highlightValue';
 import { toInternalPinning, toPublicPinning } from './pinning';
@@ -4030,30 +4014,13 @@ export type EditableTableProps&lt;TData extends EditableTableRowData&gt; = {
   sx?: SxProps&lt;Theme&gt;;
 };
 &nbsp;
-const isActiveFilter = (filter: { value: unknown }) =&gt; {
-  const values = Array.isArray(filter.value) ? filter.value : [filter.value];
-&nbsp;
-  return values.some((value) =&gt; value !== null &amp;&amp; value !== undefined &amp;&amp; value !== '');
-};
-&nbsp;
 const readFilters = (storageKey?: string): ColumnFiltersState | undefined =&gt; {
   try {
     const saved: unknown = storageKey
       ? JSON.parse(localStorage.getItem(`${storageKey}_columnFilters`) ?? 'null')
       : null;
-    if (
-      Array.isArray(saved) &amp;&amp;
-      saved.every(
-        (filter: unknown): filter is ColumnFiltersState[number] =&gt;
-          typeof filter === 'object' &amp;&amp;
-          filter !== null &amp;&amp;
-          'id' in filter &amp;&amp;
-          typeof filter.id === 'string' &amp;&amp;
-          'value' in filter
-      )
-    ) {
-      return saved.filter(isActiveFilter);
-    }
+&nbsp;
+    return normalizeSavedFilters(saved);
   } catch {
     return undefined;
   }
@@ -5653,7 +5620,7 @@ export default EditableTable;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T20:09:50.069Z
+                at 2026-12-29T20:12:18.802Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
