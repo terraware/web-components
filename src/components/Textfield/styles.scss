@@ -86,6 +86,7 @@
     input {
       border: none;
       width: 100%;
+      min-width: 0;
       font-family: terraware.$tw-fnt-frm-fld-text-value-font-family;
       font-size: terraware.$tw-fnt-frm-fld-text-value-font-size;
       font-weight: terraware.$tw-fnt-frm-fld-text-value-font-weight;
@@ -104,6 +105,15 @@
       &:focus-visible {
         outline: none;
       }
+    }
+
+    &--end-adornment {
+      flex: none;
+      align-self: center;
+      margin-inline-start: terraware.$tw-spc-base-xx-small;
+      font-family: terraware.$tw-fnt-frm-fld-text-value-font-family;
+      font-size: terraware.$tw-fnt-frm-fld-text-value-font-size;
+      color: terraware.$tw-clr-txt-secondary;
     }
 
     &--display {

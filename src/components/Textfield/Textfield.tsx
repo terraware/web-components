@@ -32,11 +32,13 @@ export interface Props {
   disabled?: boolean;
   disabledCharacters?: string[];
   display?: boolean;
+  endAdornment?: string;
   errorText?: string;
   helperText?: string;
   iconLeft?: IconName;
   iconRight?: IconName;
   id: string;
+  inputProps?: Pick<React.InputHTMLAttributes<HTMLInputElement>, 'aria-label' | 'inputMode' | 'pattern'>;
   label: string;
   markdown?: boolean;
   min?: number;
@@ -70,11 +72,13 @@ export default function TextField(props: Props): JSX.Element {
     disabled,
     disabledCharacters,
     display,
+    endAdornment,
     errorText,
     helperText,
     iconLeft,
     iconRight,
     id,
+    inputProps,
     markdown,
     min,
     max,
@@ -97,8 +101,10 @@ export default function TextField(props: Props): JSX.Element {
     warningText,
   } = props;
 
+  const { pattern, ...sharedInputProps } = inputProps ?? {};
+  const adornmentId = !display && type !== 'textarea' && endAdornment ? `${id}-adornment` : undefined;
   const describedBy =
-    [errorText && `${id}-error`, warningText && `${id}-warning`, helperText && `${id}-help`]
+    [errorText && `${id}-error`, warningText && `${id}-warning`, helperText && `${id}-help`, adornmentId]
       .filter(Boolean)
       .join(' ') || undefined;
 
@@ -194,7 +200,9 @@ export default function TextField(props: Props): JSX.Element {
           <div className={textfieldClass}>
             {iconLeft && <Icon name={iconLeft} className='textfield-value--icon-left' />}
             <input
+              {...sharedInputProps}
               id={id}
+              pattern={pattern}
               aria-invalid={!!errorText}
               aria-describedby={describedBy}
               autoFocus={autoFocus}
@@ -210,10 +218,16 @@ export default function TextField(props: Props): JSX.Element {
               maxLength={maxLength}
               {...typeProps}
             />
+            {adornmentId && (
+              <span id={adornmentId} className='textfield-value--end-adornment'>
+                {endAdornment}
+              </span>
+            )}
             {iconRight ? renderRightIcon() : null}
           </div>
         ) : (
           <textarea
+            {...sharedInputProps}
             id={id}
             aria-invalid={!!errorText}
             aria-describedby={describedBy}

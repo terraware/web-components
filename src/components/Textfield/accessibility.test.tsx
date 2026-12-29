@@ -20,6 +20,27 @@ test('exposes disabled fields to assistive technology', () => {
   expect(screen.getByRole('textbox', { name: 'Name' })).toBeDisabled();
 });
 
+test('exposes the unit and validation message without changing the input value', () => {
+  render(
+    <TextField
+      id='limit'
+      label='Stalled after'
+      type='text'
+      value='7'
+      endAdornment='days'
+      errorText='Enter a whole number'
+      inputProps={{ 'aria-label': 'Processing stalled after', inputMode: 'numeric', pattern: '[0-9]+' }}
+    />
+  );
+
+  const field = screen.getByRole('textbox', { name: 'Processing stalled after' });
+  expect(field).toHaveValue('7');
+  expect(field).toHaveAttribute('inputmode', 'numeric');
+  expect(field).toHaveAttribute('pattern', '[0-9]+');
+  expect(screen.getByText('days')).toBeVisible();
+  expect(field).toHaveAccessibleDescription('Enter a whole number days');
+});
+
 test('toggles the expanded state using the keyboard', async () => {
   const user = userEvent.setup();
   const height = rstest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100);
