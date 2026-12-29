@@ -1,58 +1,48 @@
 export function descendingComparator<T>(a: T, b: T, orderBy: keyof T, order: SortOrder): number {
-  // first attempt to parse into a numeric value and compare
-  const numCompare = descendingNumComparator(a, b, orderBy);
-  if (numCompare !== null) {
-    if (numCompare === 0) {
-      return numCompare;
-    } else {
-      return order === 'desc' ? numCompare * -1 : numCompare;
-    }
-  }
-
-  // if non-numeric, compare using the javascript built-in compare for this type
-  const bValue = b[orderBy] ?? '';
   const aValue = a[orderBy] ?? '';
+  const bValue = b[orderBy] ?? '';
+  const aEmpty = isEmptyValue(aValue.toString());
+  const bEmpty = isEmptyValue(bValue.toString());
 
-  // blank values at the end always (any order)
-  if (isEmptyValue(aValue.toString()) && isEmptyValue(bValue.toString())) {
-    return 0;
+  if (aEmpty || bEmpty) {
+    return aEmpty === bEmpty ? 0 : aEmpty ? 1 : -1;
   }
 
-  if (isEmptyValue(aValue.toString())) {
-    return 1;
+  const aNumber = toSortNumber(aValue);
+  const bNumber = toSortNumber(bValue);
+  const aIsNumber = !Number.isNaN(aNumber);
+  const bIsNumber = !Number.isNaN(bNumber);
+
+  if (aIsNumber && bIsNumber) {
+    return order === 'asc' ? aNumber - bNumber : bNumber - aNumber;
+  }
+  if (aIsNumber !== bIsNumber) {
+    return aIsNumber ? -1 : 1;
   }
 
-  if (isEmptyValue(bValue.toString())) {
-    return -1;
+  if (aValue < bValue) {
+    return order === 'asc' ? -1 : 1;
   }
-
-  if (bValue < aValue) {
-    return order === 'desc' ? -1 : 1;
-  }
-  if (bValue > aValue) {
-    return order === 'desc' ? 1 : -1;
+  if (aValue > bValue) {
+    return order === 'asc' ? 1 : -1;
   }
 
   return 0;
 }
 
-function isEmptyValue(value?: string): boolean {
-  if (value === '' || value === null || value?.toString().trim() === '' || value === undefined) {
-    return true;
-  } else {
-    return false;
+const toSortNumber = (value: unknown): number => {
+  if (value === 'true') {
+    return 1;
   }
-}
-
-function descendingNumComparator<T>(a: T, b: T, orderBy: keyof T): number | null {
-  const aNumValue = Number(a[orderBy] ?? '0.0');
-  const bNumValue = Number(b[orderBy] ?? '0.0');
-
-  if (!isNaN(aNumValue) && !isNaN(bNumValue)) {
-    return bNumValue - aNumValue;
+  if (value === 'false') {
+    return 0;
   }
 
-  return null;
+  return Number(value);
+};
+
+function isEmptyValue(value: string): boolean {
+  return value.trim() === '';
 }
 
 export type SortOrder = 'asc' | 'desc';
