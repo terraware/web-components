@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import getDateDisplayValue, { getTodaysDateFormatted, isInTheFuture } from './date';
+import getDateDisplayValue, { getDate, getShortDate, getTodaysDateFormatted, isInTheFuture } from './date';
 
 test('isInTheFuture should handle date ISO string and specified time zones', () => {
   expect(isInTheFuture('2023-01-10', 'Asia/Bangkok')).toBe(false);
@@ -101,4 +101,63 @@ test('should return valid date display value for DateTime object with time zones
   // check that a DateTime with preset zone is a no-op
   expect(getDateDisplayValue(DateTime.fromISO('2021-08-05T19:39:16Z').setZone('America/Los_Angeles'), 'America/Los_Angeles')).toBe('2021-08-05');
   expect(getDateDisplayValue(DateTime.fromISO('2021-08-05T19:39:16Z').setZone('America/Los_Angeles'), 'Asia/Bangkok')).toBe('2021-08-06');
+});
+
+
+test('treats only instants strictly after now as future in every supported representation', () => {
+  const now = Date.parse('2024-03-10T07:59:59.999Z');
+  const clock = rstest.spyOn(Date, 'now').mockReturnValue(now);
+
+  try {
+    for (const delta of [-1, 0, 1]) {
+      const instant = now + delta;
+      const expected = delta > 0;
+      const values = [instant, new Date(instant), new Date(instant).toISOString(), DateTime.fromMillis(instant)];
+      for (const value of values) {
+        expect(isInTheFuture(value)).toBe(expected);
+        expect(isInTheFuture(value, 'America/New_York')).toBe(expected);
+      }
+    }
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+test.each([
+  ['invalid string', 'not a date'],
+  ['invalid Date', new Date(NaN)],
+  ['invalid timestamp', NaN],
+  ['invalid DateTime', DateTime.invalid('invalid input')],
+] as const)('handles %s without reporting it as future', (_description, value) => {
+  expect(getDate(value).isValid).toBe(false);
+  expect(isInTheFuture(value)).toBe(false);
+  expect(getDateDisplayValue(value)).toBe('Invalid DateTime');
+});
+
+test('preserves an ISO-shaped date string in display formatting even if the date is invalid', () => {
+  expect(getDateDisplayValue('2024-02-30')).toBe('2024-02-30');
+  expect(getShortDate(DateTime.invalid('invalid input'))).toBe('Invalid DateTime');
+});
+
+test('handles an invalid timezone for parsed dates and today', () => {
+  expect(getDate('2024-01-01T12:00:00Z', 'Invalid/Zone').isValid).toBe(false);
+  expect(isInTheFuture('2099-01-01T12:00:00Z', 'Invalid/Zone')).toBe(false);
+  expect(getTodaysDateFormatted('Invalid/Zone')).toBe('Invalid DateTime');
+});
+
+test.each([
+  ['2024-01-01T07:59:59.999Z', '2023-12-31', '2024-01-01'],
+  ['2024-01-01T08:00:00.000Z', '2024-01-01', '2024-01-01'],
+  ['2024-01-01T16:59:59.999Z', '2024-01-01', '2024-01-01'],
+  ['2024-01-01T17:00:00.000Z', '2024-01-01', '2024-01-02'],
+])('formats today around midnight at %s', (instant, losAngeles, bangkok) => {
+  const clock = rstest.spyOn(Date, 'now').mockReturnValue(Date.parse(instant));
+
+  try {
+    expect(getTodaysDateFormatted('America/Los_Angeles')).toBe(losAngeles);
+    expect(getTodaysDateFormatted('Asia/Bangkok')).toBe(bangkok);
+    expect(getTodaysDateFormatted()).toBe('2024-01-01');
+  } finally {
+    clock.mockRestore();
+  }
 });
