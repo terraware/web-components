@@ -26,3 +26,27 @@ export const toDateInputValue = (value: unknown): string => {
 
   return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(date) ? date.slice(0, 10) : '';
 };
+
+export const isActiveFilter = (filter: { value: unknown }): boolean => {
+  const values = Array.isArray(filter.value) ? filter.value : [filter.value];
+
+  return values.some((value) => value !== null && value !== undefined && value !== '');
+};
+
+export const normalizeSavedFilters = (value: unknown): { id: string; value: unknown }[] | undefined => {
+  if (
+    !Array.isArray(value) ||
+    !value.every(
+      (filter: unknown): filter is { id: string; value: unknown } =>
+        typeof filter === 'object' &&
+        filter !== null &&
+        'id' in filter &&
+        typeof filter.id === 'string' &&
+        'value' in filter
+    )
+  ) {
+    return undefined;
+  }
+
+  return value.filter(isActiveFilter);
+};

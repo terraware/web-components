@@ -88,7 +88,13 @@ import {
   EditableTableToolbarRoot,
 } from './ToolbarButtons';
 import { filterTooltip } from './filterTooltip';
-import { getFilterOptionLabel, getFilterOptionValue, toDateInputValue } from './filterValues';
+import {
+  getFilterOptionLabel,
+  getFilterOptionValue,
+  isActiveFilter,
+  normalizeSavedFilters,
+  toDateInputValue,
+} from './filterValues';
 import { namedFilterFns, namedSortFns } from './functions';
 import { highlightValue } from './highlightValue';
 import { toInternalPinning, toPublicPinning } from './pinning';
@@ -243,30 +249,13 @@ export type EditableTableProps<TData extends EditableTableRowData> = {
   sx?: SxProps<Theme>;
 };
 
-const isActiveFilter = (filter: { value: unknown }) => {
-  const values = Array.isArray(filter.value) ? filter.value : [filter.value];
-
-  return values.some((value) => value !== null && value !== undefined && value !== '');
-};
-
 const readFilters = (storageKey?: string): ColumnFiltersState | undefined => {
   try {
     const saved: unknown = storageKey
       ? JSON.parse(localStorage.getItem(`${storageKey}_columnFilters`) ?? 'null')
       : null;
-    if (
-      Array.isArray(saved) &&
-      saved.every(
-        (filter: unknown): filter is ColumnFiltersState[number] =>
-          typeof filter === 'object' &&
-          filter !== null &&
-          'id' in filter &&
-          typeof filter.id === 'string' &&
-          'value' in filter
-      )
-    ) {
-      return saved.filter(isActiveFilter);
-    }
+
+    return normalizeSavedFilters(saved);
   } catch {
     return undefined;
   }
