@@ -6,6 +6,9 @@ import FormBottomBar, { Props } from '../components/FormBottomBar';
 export default {
   title: 'FormBottomBar',
   component: FormBottomBar,
+  parameters: {
+    docs: { story: { height: '180px' } },
+  },
 };
 
 const Template: Story<Props> = (args) => (
@@ -38,6 +41,9 @@ export const DisabledSave = Template.bind({});
 DisabledSave.args = { ...commonArgs, saveDisabled: true };
 
 export const MultipleActions = Template.bind({});
+MultipleActions.parameters = {
+  docs: { story: { height: '288px' } },
+};
 MultipleActions.args = {
   ...commonArgs,
   additionalRightButtons: [
