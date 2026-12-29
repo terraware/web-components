@@ -27,6 +27,7 @@ export interface TruncateConfig {
 }
 
 export interface Props {
+  ariaLabel?: string;
   autoFocus?: boolean;
   className?: string;
   disabled?: boolean;
@@ -38,12 +39,12 @@ export interface Props {
   iconLeft?: IconName;
   iconRight?: IconName;
   id: string;
-  inputProps?: Pick<React.InputHTMLAttributes<HTMLInputElement>, 'aria-label' | 'inputMode' | 'pattern'>;
   label: string;
   markdown?: boolean;
   min?: number;
   max?: number;
   maxLength?: number;
+  numeric?: boolean;
   onBlur?: () => void;
   onChange?: Handler;
   onClickRightIcon?: () => void;
@@ -66,6 +67,7 @@ export interface Props {
 
 export default function TextField(props: Props): JSX.Element {
   const {
+    ariaLabel,
     autoFocus,
     label,
     className,
@@ -78,11 +80,11 @@ export default function TextField(props: Props): JSX.Element {
     iconLeft,
     iconRight,
     id,
-    inputProps,
     markdown,
     min,
     max,
     maxLength,
+    numeric,
     onBlur,
     onChange,
     onClickRightIcon,
@@ -101,7 +103,6 @@ export default function TextField(props: Props): JSX.Element {
     warningText,
   } = props;
 
-  const { pattern, ...sharedInputProps } = inputProps ?? {};
   const adornmentId = !display && type !== 'textarea' && endAdornment ? `${id}-adornment` : undefined;
   const describedBy =
     [errorText && `${id}-error`, warningText && `${id}-warning`, helperText && `${id}-help`, adornmentId]
@@ -200,9 +201,10 @@ export default function TextField(props: Props): JSX.Element {
           <div className={textfieldClass}>
             {iconLeft && <Icon name={iconLeft} className='textfield-value--icon-left' />}
             <input
-              {...sharedInputProps}
               id={id}
-              pattern={pattern}
+              aria-label={ariaLabel}
+              inputMode={numeric ? 'numeric' : undefined}
+              pattern={numeric ? '[0-9]*' : undefined}
               aria-invalid={!!errorText}
               aria-describedby={describedBy}
               autoFocus={autoFocus}
@@ -227,8 +229,9 @@ export default function TextField(props: Props): JSX.Element {
           </div>
         ) : (
           <textarea
-            {...sharedInputProps}
             id={id}
+            aria-label={ariaLabel}
+            inputMode={numeric ? 'numeric' : undefined}
             aria-invalid={!!errorText}
             aria-describedby={describedBy}
             autoFocus={autoFocus}
