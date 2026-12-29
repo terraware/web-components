@@ -8,8 +8,8 @@ export function descendingComparator<T>(a: T, b: T, orderBy: keyof T, order: Sor
     return aEmpty === bEmpty ? 0 : aEmpty ? 1 : -1;
   }
 
-  const aNumber = Number(aValue);
-  const bNumber = Number(bValue);
+  const aNumber = toSortNumber(aValue);
+  const bNumber = toSortNumber(bValue);
   const aIsNumber = !Number.isNaN(aNumber);
   const bIsNumber = !Number.isNaN(bNumber);
 
@@ -29,6 +29,17 @@ export function descendingComparator<T>(a: T, b: T, orderBy: keyof T, order: Sor
 
   return 0;
 }
+
+const toSortNumber = (value: unknown): number => {
+  if (value === 'true') {
+    return 1;
+  }
+  if (value === 'false') {
+    return 0;
+  }
+
+  return Number(value);
+};
 
 function isEmptyValue(value: string): boolean {
   return value.trim() === '';

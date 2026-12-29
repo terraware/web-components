@@ -61,6 +61,18 @@ test.each(['asc', 'desc'] as const)('sorts numbers before text and puts blank va
   );
 });
 
+test.each(['asc', 'desc'] as const)('sorts booleans and boolean strings together with blanks last in %s order', (order) => {
+  const values = [true, null, 'false', undefined, 'true', '  ', false, ''];
+  const rows = values.map((available) => ({ available }));
+  const sorted = stableSort(rows, (a, b) => descendingComparator(a, b, 'available', order));
+
+  expect(sorted.map((row) => row.available)).toEqual(
+    order === 'asc'
+      ? ['false', false, true, 'true', null, undefined, '  ', '']
+      : [true, 'true', 'false', false, null, undefined, '  ', '']
+  );
+});
+
 test('keeps equal values in input order and leaves the original array unchanged', () => {
   const rows = [
     { id: 'first', value: '2' },
