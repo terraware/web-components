@@ -1,4 +1,5 @@
 import { act, fireEvent, render, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Settings } from 'luxon';
 
 import DatePicker from './DatePicker';
@@ -188,4 +189,131 @@ test('accepts a valid paste using the configured numbering system', () => {
   expect(onInvalidDate).not.toHaveBeenCalled();
   expect(onDateChange).toHaveBeenCalledTimes(1);
   expect(onDateChange).toHaveBeenCalledWith(expect.objectContaining({ year: 2024, month: 2, day: 29 }));
+});
+
+test('selects a date from the calendar and clears it with the keyboard', async () => {
+  const user = userEvent.setup();
+  const onDateChange = rstest.fn();
+  const onChange = rstest.fn();
+  const { getByRole, container } = render(
+    <DatePicker
+      aria-label='date'
+      id='date'
+      label='Date'
+      value='2024-02-15'
+      onDateChange={onDateChange}
+      onChange={onChange}
+    />
+  );
+  await user.click(getByRole('button', { name: /choose date/i }));
+  await user.click(getByRole('gridcell', { name: '20' }));
+  expect(onDateChange).toHaveBeenLastCalledWith(expect.objectContaining({ year: 2024, month: 2, day: 20 }));
+  expect(onChange).toHaveBeenLastCalledWith(new Date('2024-02-20T00:00:00Z'));
+  expect(container.querySelector('input')).toHaveValue('2024-02-20');
+  const year = within(getByRole('group', { name: 'Date' })).getByRole('spinbutton', { name: 'Year' });
+  await user.click(year);
+  await user.keyboard('{Control>}a{/Control}{Backspace}');
+  expect(onDateChange).toHaveBeenLastCalledWith(undefined);
+  expect(onChange).toHaveBeenLastCalledWith(null);
+});
+
+test('accepts typed date sections and reports the selected date', async () => {
+  const user = userEvent.setup();
+  const onDateChange = rstest.fn();
+  const { getByRole, container } = render(
+    <DatePicker aria-label='date' id='date' label='Date' value='2024-01-15' onDateChange={onDateChange} />
+  );
+  const month = within(getByRole('group', { name: 'Date' })).getByRole('spinbutton', { name: 'Month' });
+  await user.click(month);
+  await user.keyboard('02');
+  expect(container.querySelector('input')).toHaveValue('2024-02-15');
+  expect(onDateChange).toHaveBeenLastCalledWith(expect.objectContaining({ year: 2024, month: 2, day: 15 }));
+});
+
+test('disables dates outside the configured bounds in the calendar', async () => {
+  const user = userEvent.setup();
+  const onDateChange = rstest.fn();
+  const { getByRole } = render(
+    <DatePicker
+      aria-label='date'
+      id='date'
+      label='Date'
+      value='2024-02-15'
+      minDate='2024-02-10'
+      maxDate='2024-02-20'
+      onDateChange={onDateChange}
+    />
+  );
+  await user.click(getByRole('button', { name: /choose date/i }));
+  expect(getByRole('gridcell', { name: '9' })).toBeDisabled();
+  expect(getByRole('gridcell', { name: '10' })).toBeEnabled();
+  expect(getByRole('gridcell', { name: '20' })).toBeEnabled();
+  expect(getByRole('gridcell', { name: '21' })).toBeDisabled();
+  expect(onDateChange).not.toHaveBeenCalled();
+});
+
+test('prevents interaction with a disabled picker', () => {
+  const { getByRole } = render(<DatePicker aria-label='date' id='date' label='Date' disabled value='2024-02-15' />);
+  expect(getByRole('button', { name: /choose date/i })).toBeDisabled();
+  expect(within(getByRole('group', { name: 'Date' })).getByRole('spinbutton', { name: 'Year' })).toHaveAttribute(
+    'aria-disabled',
+    'true'
+  );
+});
+
+test('selects a calendar date in the configured timezone and locale', async () => {
+  const user = userEvent.setup();
+  const onDateChange = rstest.fn();
+  const { getByRole } = render(
+    <DatePicker
+      aria-label='date'
+      id='date'
+      label='Date'
+      locale='fr'
+      defaultTimeZone='America/Los_Angeles'
+      value='2024-02-15'
+      onDateChange={onDateChange}
+    />
+  );
+  await user.click(getByRole('button', { name: /choose date/i }));
+  expect(getByRole('grid', { name: 'février 2024' })).toBeInTheDocument();
+  await user.click(getByRole('gridcell', { name: '20' }));
+  const selected = onDateChange.mock.lastCall?.[0];
+  expect(selected.zoneName).toBe('America/Los_Angeles');
+  expect(selected.toISO()).toBe('2024-02-20T00:00:00.000-08:00');
+});
+
+test('edits the time through the date-time picker in the configured timezone', async () => {
+  const user = userEvent.setup();
+  const onDateChange = rstest.fn();
+  const { getByRole } = render(
+    <DatePicker
+      aria-label='date'
+      id='date'
+      label='Date'
+      showTime
+      placeholder='yyyy-mm-dd hh:mm'
+      defaultTimeZone='America/Los_Angeles'
+      value='2024-02-15T10:30:00'
+      onDateChange={onDateChange}
+    />
+  );
+  const hours = within(getByRole('group', { name: 'Date' })).getByRole('spinbutton', { name: 'Hours' });
+  await user.click(hours);
+  await user.keyboard('17');
+  const selected = onDateChange.mock.lastCall?.[0];
+  expect(selected.zoneName).toBe('America/Los_Angeles');
+  expect(selected.toISO()).toBe('2024-02-15T17:30:00.000-08:00');
+});
+
+test('reports a typed date outside the minimum bound', async () => {
+  const user = userEvent.setup();
+  const onError = rstest.fn();
+  const { getByRole } = render(
+    <DatePicker aria-label='date' id='date' label='Date' value='2024-02-15' minDate='2024-02-10' onError={onError} />
+  );
+  const day = within(getByRole('group', { name: 'Date' })).getByRole('spinbutton', { name: 'Day' });
+  await user.click(day);
+  await user.keyboard('05');
+  expect(onError).toHaveBeenLastCalledWith('minDate', expect.objectContaining({ year: 2024, month: 2, day: 5 }));
 });
