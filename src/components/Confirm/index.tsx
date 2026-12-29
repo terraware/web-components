@@ -93,9 +93,9 @@ export default function Confirm({
     const text = (str: string, key?: string) => {
       return (
         <Typography
-          color={theme.palette.TwClrTxt}
           key={key}
           sx={{
+            color: theme.palette.TwClrTxt,
             fontSize: '16px',
             fontWeight: 400,
             lineHeight: '24px',
