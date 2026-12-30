@@ -5,6 +5,11 @@ name: Publish RC
 on:
   workflow_dispatch:
 
+concurrency:
+  group: publish-rc
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   publish-rc:
     name: Publish RC
@@ -44,16 +49,11 @@ jobs:
       - name: Unit tests
         run: yarn test
 
-      - name: Git config
-        run: |
-          git config --global user.email "${{ secrets.GH_DEPLOY_EMAIL }}"
-          git config --global user.name "${{ secrets.GH_DEPLOY_USER }}"
-
       - name: Apply version bump (rc)
-        run: npm version prerelease --preid=rc -m "Publishing RC - %s"
-
-      - name: Git push version bump
-        run: git push origin ${{ github.ref_name }} --follow-tags --force
+        run: |
+          RC_VERSION=$(node .github/scripts/next-rc-version.mjs)
+          echo "RC_VERSION=${RC_VERSION}" >> "$GITHUB_ENV"
+          npm version "$RC_VERSION" --no-git-tag-version
 
       - name: Build
         run: yarn build-dist
@@ -77,3 +77,11 @@ jobs:
       - name: Publish npm package
         if: env.UPDATE_NPM_PACKAGE == 'true'
         run: cd dist && npm publish --scope @terraware --tag rc
+
+      - name: Tag RC release
+        if: env.UPDATE_NPM_PACKAGE == 'true'
+        run: |
+          git config user.email "${{ secrets.GH_DEPLOY_EMAIL }}"
+          git config user.name "${{ secrets.GH_DEPLOY_USER }}"
+          git tag -a "v${RC_VERSION}" -m "Publishing RC - ${RC_VERSION}"
+          git push origin "refs/tags/v${RC_VERSION}"
