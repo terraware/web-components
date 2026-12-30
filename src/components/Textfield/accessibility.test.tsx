@@ -9,6 +9,8 @@ test.each(['text', 'textarea'] as const)('associates the %s field with its label
   const field = screen.getByRole('textbox', { name: 'Name' });
   expect(field).toHaveAttribute('aria-invalid', 'true');
   expect(field).toHaveAccessibleDescription('Name is required');
+  expect(field).not.toHaveAttribute('inputmode');
+  expect(field).not.toHaveAttribute('pattern');
 
   rerender(<TextField id='name' label='Name' type={type} />);
   expect(field).toHaveAttribute('aria-invalid', 'false');
@@ -18,6 +20,36 @@ test.each(['text', 'textarea'] as const)('associates the %s field with its label
 test('exposes disabled fields to assistive technology', () => {
   render(<TextField id='name' label='Name' type='text' disabled />);
   expect(screen.getByRole('textbox', { name: 'Name' })).toBeDisabled();
+});
+
+test('exposes the unit and validation message without changing the input value', () => {
+  render(
+    <TextField
+      id='limit'
+      label='Stalled after'
+      type='text'
+      value='7'
+      endAdornment='days'
+      errorText='Enter a whole number'
+      ariaLabel='Processing stalled after'
+      numeric
+    />
+  );
+
+  const field = screen.getByRole('textbox', { name: 'Processing stalled after' });
+  expect(field).toHaveValue('7');
+  expect(field).toHaveAttribute('inputmode', 'numeric');
+  expect(field).toHaveAttribute('pattern', '[0-9]*');
+  expect(screen.getByText('days')).toBeVisible();
+  expect(field).toHaveAccessibleDescription('Enter a whole number days');
+});
+
+test('requests a numeric keyboard for a textarea without adding a pattern', () => {
+  render(<TextField id='codes' label='Codes' type='textarea' ariaLabel='Seed codes' numeric />);
+
+  const field = screen.getByRole('textbox', { name: 'Seed codes' });
+  expect(field).toHaveAttribute('inputmode', 'numeric');
+  expect(field).not.toHaveAttribute('pattern');
 });
 
 test('toggles the expanded state using the keyboard', async () => {

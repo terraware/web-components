@@ -27,11 +27,13 @@ export interface TruncateConfig {
 }
 
 export interface Props {
+  ariaLabel?: string;
   autoFocus?: boolean;
   className?: string;
   disabled?: boolean;
   disabledCharacters?: string[];
   display?: boolean;
+  endAdornment?: string;
   errorText?: string;
   helperText?: string;
   iconLeft?: IconName;
@@ -42,6 +44,7 @@ export interface Props {
   min?: number;
   max?: number;
   maxLength?: number;
+  numeric?: boolean;
   onBlur?: () => void;
   onChange?: Handler;
   onClickRightIcon?: () => void;
@@ -64,12 +67,14 @@ export interface Props {
 
 export default function TextField(props: Props): JSX.Element {
   const {
+    ariaLabel,
     autoFocus,
     label,
     className,
     disabled,
     disabledCharacters,
     display,
+    endAdornment,
     errorText,
     helperText,
     iconLeft,
@@ -79,6 +84,7 @@ export default function TextField(props: Props): JSX.Element {
     min,
     max,
     maxLength,
+    numeric,
     onBlur,
     onChange,
     onClickRightIcon,
@@ -97,8 +103,9 @@ export default function TextField(props: Props): JSX.Element {
     warningText,
   } = props;
 
+  const adornmentId = !display && type !== 'textarea' && endAdornment ? `${id}-adornment` : undefined;
   const describedBy =
-    [errorText && `${id}-error`, warningText && `${id}-warning`, helperText && `${id}-help`]
+    [errorText && `${id}-error`, warningText && `${id}-warning`, helperText && `${id}-help`, adornmentId]
       .filter(Boolean)
       .join(' ') || undefined;
 
@@ -195,6 +202,9 @@ export default function TextField(props: Props): JSX.Element {
             {iconLeft && <Icon name={iconLeft} className='textfield-value--icon-left' />}
             <input
               id={id}
+              aria-label={ariaLabel}
+              inputMode={numeric ? 'numeric' : undefined}
+              pattern={numeric ? '[0-9]*' : undefined}
               aria-invalid={!!errorText}
               aria-describedby={describedBy}
               autoFocus={autoFocus}
@@ -210,11 +220,18 @@ export default function TextField(props: Props): JSX.Element {
               maxLength={maxLength}
               {...typeProps}
             />
+            {adornmentId && (
+              <span id={adornmentId} className='textfield-value--end-adornment'>
+                {endAdornment}
+              </span>
+            )}
             {iconRight ? renderRightIcon() : null}
           </div>
         ) : (
           <textarea
             id={id}
+            aria-label={ariaLabel}
+            inputMode={numeric ? 'numeric' : undefined}
             aria-invalid={!!errorText}
             aria-describedby={describedBy}
             autoFocus={autoFocus}
