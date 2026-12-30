@@ -52,8 +52,9 @@ const ToolbarButton = ({ active, children, disabled, label, onPress }: ToolbarBu
       size='small'
       sx={{
         borderRadius: theme.spacing(0.5),
-        color: active ? theme.palette.TwClrIcnBrand : theme.palette.TwClrIcnSecondary,
+        color: active ? theme.palette.TwClrIcnInverse : theme.palette.TwClrIcnSecondary,
         backgroundColor: active ? theme.palette.TwClrBgSelected : 'transparent',
+        ...(active && { '&:hover': { backgroundColor: theme.palette.TwClrBgSelected } }),
       }}
     >
       {children}
