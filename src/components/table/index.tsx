@@ -495,8 +495,8 @@ export default function EnhancedTable<T extends TableRowType>({
       </TableContainer>
       {tableComments && (
         <Typography
-          color={theme.palette.TwClrTxtSecondary}
           sx={{
+            color: theme.palette.TwClrTxtSecondary,
             fontWeight: 400,
             fontSize: '14px',
             marginTop: 2,

@@ -121,8 +121,8 @@ export default function FileChooser(props: FileChooserProps): JSX.Element {
         />
       )}
       <Typography
-        color={theme.palette.TwClrTxt}
         sx={{
+          color: theme.palette.TwClrTxt,
           fontSize: 14,
           fontWeight: 600,
           margin: theme.spacing(0, 0, 1),
@@ -131,8 +131,8 @@ export default function FileChooser(props: FileChooserProps): JSX.Element {
         {!editing && ((files || []).length > 0 && !multipleSelection ? files?.[0].name : uploadText)}
       </Typography>
       <Typography
-        color={theme.palette.TwClrTxt}
         sx={{
+          color: theme.palette.TwClrTxt,
           fontSize: 12,
           fontWeight: 400,
           margin: 0,
